@@ -3,7 +3,7 @@
  * Strategy: Network-First for HTML/JS/SW & Stale-While-Revalidate for Assets
  */
 
-const CACHE_NAME = 'carrot-games-v17-qing-5hair';
+const CACHE_NAME = 'carrot-games-v18-qing-live-select';
 const STATIC_ASSETS = [
   '/carrot-games/',
   '/carrot-games/index.html',
