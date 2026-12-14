@@ -10,7 +10,7 @@ import { showToast } from '../../components/toast.js';
 
 export async function renderQingBattle(container) {
   container.innerHTML = `
-    <div class="bomberman-page animate-fade-in">
+    <div class="bomberman-page qing-battle-page animate-fade-in">
       <!-- Topbar Header -->
       <div class="topbar">
         <div class="topbar-left">
@@ -32,9 +32,31 @@ export async function renderQingBattle(container) {
         </div>
       </div>
 
-      <!-- Main Container with Frame -->
+      <!-- Main Container with Responsive 16:9 & Mobile-Friendly Frame -->
+      <style>
+        .qing-frame-wrapper {
+          aspect-ratio: 16 / 9 !important;
+          max-width: 1360px !important;
+          touch-action: none;
+        }
+        @media (max-width: 820px) {
+          .qing-battle-page .topbar { padding: 0.45rem 0.65rem; }
+          .qing-battle-page .topbar-title .badge { display: none; }
+          .qing-battle-page .bomberman-main { padding: 0.35rem; }
+          .qing-frame-wrapper {
+            width: 100% !important;
+            aspect-ratio: auto !important;
+            height: calc(100dvh - 128px) !important;
+            min-height: 260px;
+            border-radius: 10px !important;
+          }
+          .qing-desktop-hints { display: none !important; }
+          .qing-mobile-hints { display: flex !important; padding: 0.55rem 0.85rem !important; margin-top: 0.4rem !important; }
+        }
+        .qing-mobile-hints { display: none; }
+      </style>
       <main class="bomberman-main">
-        <div class="bomberman-frame-wrapper" id="frame-wrapper">
+        <div class="bomberman-frame-wrapper qing-frame-wrapper" id="frame-wrapper">
           <iframe
             src="./games/qing-battle/index.html"
             id="qing-battle-iframe"
@@ -44,20 +66,27 @@ export async function renderQingBattle(container) {
           ></iframe>
         </div>
 
-        <!-- Quick Controls Bar -->
-        <div class="bomberman-controls-bar">
+        <!-- Desktop Controls Bar -->
+        <div class="bomberman-controls-bar qing-desktop-hints">
           <div class="bomberman-control-group">
             <span class="bomberman-control-item">
               <strong>射擊操作：</strong>
-              滑鼠移動瞄準 · <span class="key-cap">按住左鍵</span> 探出掩體連射 · <span class="key-cap">放開左鍵</span> / <span class="key-cap">Space</span> 躲回掩體補魔擋雷射
+              滑鼠移動瞄準 · <span class="key-cap">按住左鍵</span> 挺身連射 · <span class="key-cap">放開左鍵</span> / <span class="key-cap">Space</span> 低頭開魔力護盾補魔擋雷射
             </span>
           </div>
           <div class="bomberman-control-group">
             <span class="bomberman-control-item">
               <strong>爆裂大招 (100%)：</strong>
-              <span class="key-cap">Q</span> / <span class="key-cap">滑鼠右鍵</span> / 點擊畫面右下角 BURST 按鈕施放「新月星隕」
+              <span class="key-cap">Q</span> / <span class="key-cap">滑鼠右鍵</span> / 點擊右下角 BURST 按鈕施放「新月星隕」
             </span>
           </div>
+        </div>
+
+        <!-- Mobile Touch Controls Bar -->
+        <div class="bomberman-controls-bar qing-mobile-hints">
+          <span class="bomberman-control-item" style="font-size:0.82rem;">
+            📱 <strong>單指按住拖曳</strong> 瞄準連射 · <strong>放開手指</strong> 低頭開魔力護盾擋雷射 · <strong>滿100%</strong> 點右下大招鈕（建議橫放全螢幕更爽！）
+          </span>
         </div>
       </main>
     </div>
