@@ -19,7 +19,7 @@ export async function renderQingBattle(container) {
           </button>
           <div class="topbar-title">
             <span class="game-name">青・新月戰線 (QING BATTLE DEMO)</span>
-            <span class="badge badge-warning">Godot 4.7 + Spine 4.3 · 第一關卡試玩版</span>
+            <span class="badge badge-warning">Godot 4.7 + Spine 4.3 · 5 大關卡＋終極大 BOSS</span>
           </div>
         </div>
         <div class="topbar-actions">
