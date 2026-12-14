@@ -450,6 +450,32 @@ export async function renderHome(container) {
             </div>
           </div>
         </div>
+
+        <!-- Qing Battle Demo Card -->
+        <div class="game-card animate-fade-in-up stagger-6" id="card-qing-battle" data-category="action strategy">
+          <div class="game-card-banner">
+            <img src="./assets/images/cards/card_qing_battle.jpg" alt="青・新月戰線" class="game-card-img" />
+            <div class="game-card-overlay"></div>
+            <span class="badge badge-category">動作 / 射擊</span>
+            <span class="badge badge-warning game-card-status" style="background:linear-gradient(135deg,#0d9488,#0284c7);color:#fff;">NEW DEMO</span>
+          </div>
+          <div class="game-card-content">
+            <h3>青・新月戰線 (QING BATTLE DEMO)</h3>
+            <p>Godot 4.7 + Spine 4.3 妮姬風格掩體射擊！操控魔法師「青」瞄準連射、躲掩體擋雷射並施放新月星隕 FULL BURST！</p>
+
+            <div class="game-card-tags">
+              <span class="tag">${SVG_ICONS.cpu} 滑鼠瞄準連射</span>
+              <span class="tag">${SVG_ICONS.globe} 掩體防禦系統</span>
+              <span class="tag">${SVG_ICONS.smartphone} STAGE 1-1 BOSS戰</span>
+            </div>
+
+            <div class="game-card-actions">
+              <button class="btn btn-primary" id="btn-qing-battle-play" style="width:100%;">
+                ${SVG_ICONS.bot} 立即試玩第一關卡 (STAGE 1-1)
+              </button>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- Realtime Online Lobby & Global Chat -->
@@ -740,6 +766,7 @@ export async function renderHome(container) {
   document.getElementById('btn-fruit-havoc-online')?.addEventListener('click', () => navigate('/fruit-havoc/online'));
   document.getElementById('btn-bomberman-single')?.addEventListener('click', () => navigate('/bomberman/story'));
   document.getElementById('btn-bomberman-multi')?.addEventListener('click', () => navigate('/bomberman/versus'));
+  document.getElementById('btn-qing-battle-play')?.addEventListener('click', () => navigate('/qing-battle'));
 
   // Initialize storage badge
   try {
