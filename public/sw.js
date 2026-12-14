@@ -3,7 +3,7 @@
  * Strategy: Network-First for HTML/JS/SW & Stale-While-Revalidate for Assets
  */
 
-const CACHE_NAME = 'carrot-games-v11-2x-quality';
+const CACHE_NAME = 'carrot-games-v12-qing-battle';
 const STATIC_ASSETS = [
   '/carrot-games/',
   '/carrot-games/index.html',
@@ -61,11 +61,13 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never stale-cache HTML, JS, CSS, or sw.js
+  // Never stale-cache HTML, JS, CSS, Godot PCK/WASM, or sw.js
   const isCodeAsset = url.pathname.endsWith('/') || 
                       url.pathname.endsWith('.html') || 
                       url.pathname.endsWith('.js') || 
                       url.pathname.endsWith('.css') || 
+                      url.pathname.endsWith('.pck') || 
+                      url.pathname.endsWith('.wasm') || 
                       url.pathname.endsWith('sw.js');
 
   if (isCodeAsset) {
