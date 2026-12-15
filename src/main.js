@@ -17,17 +17,8 @@ import './pages/guide/guide.css';
 
 import { registerRoute, initRouter } from './router.js';
 import { renderHome } from './pages/home/home.js';
-import { renderXiangqi } from './pages/xiangqi/xiangqi.js';
-import { renderTetris } from './pages/tetris/tetris.js';
+// 手機安裝指南要一開始就載入：它在載入時就監聽 beforeinstallprompt
 import { renderPwaGuide } from './pages/pwa-guide/pwa-guide.js';
-import { renderPoker } from './pages/poker/poker.js';
-import { renderMagicFighter } from './pages/magic-fighter/magic-fighter.js';
-import { renderFruitHavoc } from './pages/fruit-havoc/fruit-havoc.js';
-import { renderMahjong } from './pages/mahjong/mahjong.js';
-import { renderBigTwo } from './pages/big-two/big-two.js';
-import { renderBomberman } from './pages/bomberman/bomberman.js';
-import { renderQingBattle } from './pages/qing-battle/qing-battle.js';
-import { renderGameGuide } from './pages/guide/guide.js';
 import { showToast } from './components/toast.js';
 import { updateLoadingProgress, hideLoadingScreen } from './utils/loading-manager.js';
 
@@ -35,6 +26,37 @@ import { updateLoadingProgress, hideLoadingScreen } from './utils/loading-manage
 updateLoadingProgress(45, '正在初始化遊戲對戰引擎與模組...');
 
 // ── Register Routes ──
+// 各遊戲頁改成點進去才下載（three.js、AI 引擎等不再擠在首頁一起載入）
+function lazyPage(loader, exportName) {
+  return async (container, params) => {
+    let mod;
+    try {
+      mod = await loader();
+      sessionStorage.removeItem('carrot_chunk_reload');
+    } catch (err) {
+      // 網站剛更新時，舊頁面可能找不到新版的程式檔：自動重新整理一次
+      if (!sessionStorage.getItem('carrot_chunk_reload')) {
+        sessionStorage.setItem('carrot_chunk_reload', '1');
+        window.location.reload();
+        return () => {};
+      }
+      throw err;
+    }
+    return mod[exportName](container, params);
+  };
+}
+
+const renderXiangqi = lazyPage(() => import('./pages/xiangqi/xiangqi.js'), 'renderXiangqi');
+const renderTetris = lazyPage(() => import('./pages/tetris/tetris.js'), 'renderTetris');
+const renderPoker = lazyPage(() => import('./pages/poker/poker.js'), 'renderPoker');
+const renderMagicFighter = lazyPage(() => import('./pages/magic-fighter/magic-fighter.js'), 'renderMagicFighter');
+const renderFruitHavoc = lazyPage(() => import('./pages/fruit-havoc/fruit-havoc.js'), 'renderFruitHavoc');
+const renderMahjong = lazyPage(() => import('./pages/mahjong/mahjong.js'), 'renderMahjong');
+const renderBigTwo = lazyPage(() => import('./pages/big-two/big-two.js'), 'renderBigTwo');
+const renderBomberman = lazyPage(() => import('./pages/bomberman/bomberman.js'), 'renderBomberman');
+const renderQingBattle = lazyPage(() => import('./pages/qing-battle/qing-battle.js'), 'renderQingBattle');
+const renderGameGuide = lazyPage(() => import('./pages/guide/guide.js'), 'renderGameGuide');
+
 registerRoute('/', renderHome);
 registerRoute('/xiangqi/:mode', renderXiangqi);
 registerRoute('/tetris/:mode', renderTetris);

@@ -27,3 +27,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# 新小圖的 Gemini 原圖（只放本機，轉好的檔在 public/assets/images/v2/）
+art_inbox/

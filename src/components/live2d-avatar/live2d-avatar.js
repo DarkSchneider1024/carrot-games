@@ -3,11 +3,13 @@
  * 支援卡洛特 6 大主角立繪與各種情境觸發（思考、強勢出擊/碰槓、過牌、獲勝大贏、放槍慘敗、緊張倒數）
  */
 
+import { characterArt, legacyCharacterArt } from '../../config/art.js';
+
 export const LIVE2D_CHARACTERS = {
   carrot: {
     id: 'carrot',
     name: '新卡洛特',
-    img: './assets/images/characters/live2d_carrot.png',
+    img: characterArt('carrot'),
     title: '首席魔法學者',
     lines: {
       thinking: ['思考中... 計算最優解！', '這步棋理，大有深意...', '讓我想想術式組合...'],
@@ -21,7 +23,7 @@ export const LIVE2D_CHARACTERS = {
   carol: {
     id: 'carol',
     name: '新卡洛兒',
-    img: './assets/images/characters/live2d_carol.png',
+    img: characterArt('carol'),
     title: '甜美守護者',
     lines: {
       thinking: ['嗯～要出哪一張呢？', '等等卡洛兒一下下嘛～', '看我挑一張最厲害的！'],
@@ -35,7 +37,7 @@ export const LIVE2D_CHARACTERS = {
   aubergine: {
     id: 'aubergine',
     name: '新歐蓓樂希',
-    img: './assets/images/characters/live2d_aubergine.png',
+    img: characterArt('aubergine'),
     title: '星象牌理教授',
     lines: {
       thinking: ['星辰之律動，正在推演命運。', '且看星圖，盤算時機。', '萬象變幻，需得靜觀。'],
@@ -49,7 +51,7 @@ export const LIVE2D_CHARACTERS = {
   bobo: {
     id: 'bobo',
     name: '兔子波波',
-    img: './assets/images/characters/live2d_bobo.png',
+    img: characterArt('bobo'),
     title: '軟萌冒險家',
     lines: {
       thinking: ['抖抖兔耳～讓波波選一張！', '胡蘿蔔在哪裡？波波在想要出啥！', '轉動小腦袋，思考思考～'],
@@ -63,7 +65,7 @@ export const LIVE2D_CHARACTERS = {
   frenchie: {
     id: 'frenchie',
     name: '可頌',
-    img: './assets/images/characters/live2d_frenchie.png',
+    img: characterArt('frenchie'),
     title: '鬥牛犬紳士',
     lines: {
       thinking: ['紳士的牌局，講究優雅沉思。', '嗯...品味這一局的起伏。', '不疾不徐，方顯風度。'],
@@ -77,7 +79,7 @@ export const LIVE2D_CHARACTERS = {
   kiwi: {
     id: 'kiwi',
     name: '奇異貓',
-    img: './assets/images/characters/live2d_kiwi.png',
+    img: characterArt('kiwi'),
     title: '機靈小美短',
     lines: {
       thinking: ['喵呼～小爪子撥一撥，選哪張好？', '本喵正在盤算獵物呢，喵～', '胡蘿蔔圍巾動一動，喵想想～'],
@@ -150,7 +152,7 @@ export class Live2dAvatar {
 
         <!-- 角色動態層 -->
         <div class="live2d-char-wrap">
-          <img src="${this.charDef.img}" alt="${this.name}" class="live2d-char-img" />
+          <img src="${this.charDef.img}" alt="${this.name}" class="live2d-char-img" decoding="async" onerror="this.onerror=null;this.src='${legacyCharacterArt(this.charDef.id)}'" />
         </div>
 
         <!-- 底部角色名牌 -->

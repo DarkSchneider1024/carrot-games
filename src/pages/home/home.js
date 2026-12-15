@@ -11,6 +11,18 @@ import { showModal, closeModal } from '../../components/modal.js';
 import { getPlayerName, setPlayerName } from '../../utils/player-profile.js';
 import { initAuth, getUserProfile, getCurrentUser } from '../../network/auth-manager.js';
 import { showAuthModal } from '../../components/auth-modal.js';
+import { CARD_ART, cardArt, legacyCardArt } from '../../config/art.js';
+
+/** 遊戲卡縮圖：前 3 張優先載入，其餘捲到才載入；新圖壞掉時退回舊圖 */
+function cardImg(id, eager = false) {
+  const loading = eager ? 'fetchpriority="high"' : 'loading="lazy"';
+  return `<img src="${cardArt(id)}" alt="${CARD_ART[id].alt}" class="game-card-img" width="800" height="450" ${loading} decoding="async" onerror="this.onerror=null;this.src='${legacyCardArt(id)}'" />`;
+}
+
+/** 把使用者輸入轉成安全的純文字，避免聊天室與房間列表被塞入 HTML */
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
 
 export async function renderHome(container) {
   let unsubRooms = null;
@@ -31,7 +43,7 @@ export async function renderHome(container) {
       <!-- Header -->
       <header class="home-header animate-fade-in-down">
         <div class="home-logo">
-          <img src="./assets/images/logo_carrot.png" alt="Carrot Logo" class="home-logo-img" />
+          <img src="./assets/images/logo_carrot_192.webp" alt="Carrot Logo" class="home-logo-img" width="50" height="50" />
           <div>
             <h1 class="home-title">CARROT <span class="accent-text">GAMES</span></h1>
             <p class="home-subtitle">線上休閒對戰遊戲大廳</p>
@@ -87,7 +99,7 @@ export async function renderHome(container) {
       <aside class="nav-drawer" id="nav-drawer">
         <div class="nav-drawer-header">
           <div class="nav-drawer-brand">
-            <img src="./assets/images/logo_carrot.png" alt="Logo" class="nav-drawer-logo" />
+            <img src="./assets/images/logo_carrot_192.webp" alt="Logo" class="nav-drawer-logo" width="36" height="36" loading="lazy" />
             <span class="nav-drawer-title">功能選單</span>
           </div>
           <button class="nav-drawer-close" id="btn-close-drawer" aria-label="關閉選單">
@@ -183,7 +195,7 @@ export async function renderHome(container) {
       <div class="home-filter-section animate-fade-in-up">
         <div class="home-filter-title">
           <span>遊戲庫分類</span>
-          <span class="home-filter-count" id="filter-count">共 9 款遊戲</span>
+          <span class="home-filter-count" id="filter-count">共 10 款遊戲</span>
         </div>
         <div class="home-filter-pills" id="home-filter-pills">
           <button class="filter-pill active" data-filter="all">全部遊戲</button>
@@ -200,7 +212,7 @@ export async function renderHome(container) {
         <!-- Carrot Town Flagship Sim Card -->
         <div class="game-card animate-fade-in-up stagger-1" id="card-carrot-town" data-category="town strategy party simulation">
           <div class="game-card-banner">
-            <img src="./assets/images/town/town.webp" alt="卡洛特小鎮" class="game-card-img" />
+            ${cardImg('carrot-town', true)}
             <div class="game-card-overlay"></div>
             <span class="badge badge-category">經營模擬 / 冒險</span>
             <span class="badge badge-warning game-card-status" style="background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;">小鎮旗艦</span>
@@ -226,7 +238,7 @@ export async function renderHome(container) {
         <!-- Big Two 13 Cards Card -->
         <div class="game-card animate-fade-in-up stagger-1" id="card-big-two" data-category="board">
           <div class="game-card-banner">
-            <img src="./assets/images/cards/card_bigtwo.png" alt="台灣大老二" class="game-card-img" />
+            ${cardImg('big-two', true)}
             <div class="game-card-overlay"></div>
             <span class="badge badge-category">棋牌對戰</span>
             <span class="badge badge-warning game-card-status" style="background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;">熱門爆發</span>
@@ -255,7 +267,7 @@ export async function renderHome(container) {
         <!-- Taiwan Mahjong 16 Card -->
         <div class="game-card animate-fade-in-up stagger-1" id="card-mahjong" data-category="board mahjong">
           <div class="game-card-banner">
-            <img src="./assets/images/cards/card_mahjong.png" alt="台灣16張麻將" class="game-card-img" />
+            ${cardImg('mahjong', true)}
             <div class="game-card-overlay"></div>
             <span class="badge badge-category">棋牌 / 麻將</span>
             <span class="badge badge-warning game-card-status" style="background:linear-gradient(135deg,#10b981,#047857);color:#fff;">傳統重磅</span>
@@ -284,7 +296,7 @@ export async function renderHome(container) {
         <!-- Chinese Chess Card -->
         <div class="game-card animate-fade-in-up stagger-2" id="card-xiangqi" data-category="board">
           <div class="game-card-banner">
-            <img src="./assets/images/cards/card_xiangqi.png" alt="中國象棋" class="game-card-img" />
+            ${cardImg('xiangqi')}
             <div class="game-card-overlay"></div>
             <span class="badge badge-category">棋牌對戰</span>
             <span class="badge badge-success game-card-status">經典推廣</span>
@@ -313,7 +325,7 @@ export async function renderHome(container) {
         <!-- Tetris Battle Card -->
         <div class="game-card animate-fade-in-up stagger-3" id="card-tetris" data-category="party">
           <div class="game-card-banner">
-            <img src="./assets/images/cards/card_tetris.png" alt="俄羅斯方塊對戰" class="game-card-img" />
+            ${cardImg('tetris')}
             <div class="game-card-overlay"></div>
             <span class="badge badge-category">派對遊戲</span>
             <span class="badge badge-success game-card-status">熱門推薦</span>
@@ -342,7 +354,7 @@ export async function renderHome(container) {
         <!-- Poker Card -->
         <div class="game-card animate-fade-in-up stagger-4" id="card-poker" data-category="board">
           <div class="game-card-banner">
-            <img src="./assets/images/cards/card_poker.png" alt="德州撲克" class="game-card-img" />
+            ${cardImg('poker')}
             <div class="game-card-overlay"></div>
             <span class="badge badge-category">棋牌對戰</span>
             <span class="badge badge-success game-card-status">熱門推薦</span>
@@ -369,7 +381,7 @@ export async function renderHome(container) {
         <!-- Magic Fighter Card -->
         <div class="game-card animate-fade-in-up stagger-5" id="card-magic-fighter" data-category="strategy">
           <div class="game-card-banner">
-            <img src="./assets/images/cards/card_magic_fighter.png" alt="魔法對戰" class="game-card-img" />
+            ${cardImg('magic-fighter')}
             <div class="game-card-overlay"></div>
             <span class="badge badge-category">戰略遊戲</span>
             <span class="badge badge-warning game-card-status">3D上市</span>
@@ -397,7 +409,7 @@ export async function renderHome(container) {
         <!-- Fruit Havoc Card -->
         <div class="game-card animate-fade-in-up stagger-6" id="card-fruit-havoc" data-category="party">
           <div class="game-card-banner">
-            <img src="./assets/images/cards/card_fruit_havoc.png" alt="水果極限闖關" class="game-card-img" />
+            ${cardImg('fruit-havoc')}
             <div class="game-card-overlay"></div>
             <span class="badge badge-category">派對遊戲</span>
             <span class="badge badge-warning game-card-status" style="background:linear-gradient(135deg,#ff7544,#ff70a6);color:#fff;">全新派對</span>
@@ -425,7 +437,7 @@ export async function renderHome(container) {
         <!-- Saturn Bomberman Card -->
         <div class="game-card animate-fade-in-up stagger-6" id="card-bomberman" data-category="strategy party">
           <div class="game-card-banner">
-            <img src="./assets/images/cards/card_bomberman.png" alt="土星炸彈人" class="game-card-img" />
+            ${cardImg('bomberman')}
             <div class="game-card-overlay"></div>
             <span class="badge badge-category">戰略 / 派對</span>
             <span class="badge badge-warning game-card-status" style="background:linear-gradient(135deg,#ff7544,#e11d48);color:#fff;">小鎮實驗室</span>
@@ -454,7 +466,7 @@ export async function renderHome(container) {
         <!-- Qing Battle Demo Card -->
         <div class="game-card animate-fade-in-up stagger-6" id="card-qing-battle" data-category="action strategy">
           <div class="game-card-banner">
-            <img src="./assets/images/cards/card_qing_battle.jpg" alt="青・新月戰線" class="game-card-img" />
+            ${cardImg('qing-battle')}
             <div class="game-card-overlay"></div>
             <span class="badge badge-category">動作 / 射擊</span>
             <span class="badge badge-warning game-card-status" style="background:linear-gradient(135deg,#0d9488,#0284c7);color:#fff;">NEW DEMO</span>
@@ -534,13 +546,13 @@ export async function renderHome(container) {
     listEl.innerHTML = rooms.map(room => `
       <div class="room-row glass">
         <div class="room-row-info">
-          <span class="room-game-badge badge badge-info">${room.gameName || room.gameType}</span>
-          <strong class="room-host">${room.hostName || '匿名玩家'} 的房間</strong>
-          <span class="room-id">房號: <code>${room.roomId}</code></span>
+          <span class="room-game-badge badge badge-info">${escapeHtml(room.gameName || room.gameType)}</span>
+          <strong class="room-host">${escapeHtml(room.hostName || '匿名玩家')} 的房間</strong>
+          <span class="room-id">房號: <code>${escapeHtml(room.roomId)}</code></span>
         </div>
         <div class="room-row-actions">
-          <span class="room-players">${room.currentPlayers || 1}/${room.maxPlayers || 2} 人</span>
-          <button class="btn btn-primary btn-sm btn-join-room" data-room-id="${room.roomId}" data-game="${room.gameType}">
+          <span class="room-players">${Number(room.currentPlayers) || 1}/${Number(room.maxPlayers) || 2} 人</span>
+          <button class="btn btn-primary btn-sm btn-join-room" data-room-id="${escapeHtml(room.roomId)}" data-game="${escapeHtml(room.gameType)}">
             ${SVG_ICONS.link} 一鍵加入
           </button>
         </div>
@@ -572,8 +584,8 @@ export async function renderHome(container) {
       const timeStr = new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       return `
         <div class="chat-msg-item">
-          <span class="msg-author">${msg.author}:</span>
-          <span class="msg-text">${msg.text}</span>
+          <span class="msg-author">${escapeHtml(msg.author)}:</span>
+          <span class="msg-text">${escapeHtml(msg.text)}</span>
           <span class="msg-time">${timeStr}</span>
         </div>
       `;
