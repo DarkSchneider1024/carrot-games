@@ -277,7 +277,7 @@
 /* ── Game Cards Showcase ── */
 .home-games {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: var(--space-6);
   width: 100%;
   max-width: 1100px;
@@ -314,9 +314,11 @@
 }
 
 .game-card-banner {
-  height: 180px;
+  /* 新縮圖是 16:9，整張都看得到；舊圖會照比例裁切 */
+  aspect-ratio: 16 / 9;
   position: relative;
   overflow: hidden;
+  background: linear-gradient(135deg, #ffecda 0%, #f3d2c1 100%);
 }
 
 .game-card-img {
@@ -616,8 +618,20 @@
     display: inline-flex !important;
   }
   .home-hero-title { font-size: var(--font-size-2xl); }
-  .home-games { grid-template-columns: 1fr; }
+  .home-games { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
   .home-lobby-container { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .home-games { grid-template-columns: 1fr; }
+  .game-card-content { padding: var(--space-4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-card,
+  .game-card-img { transition: none; }
+  .game-card:hover,
+  .game-card:hover .game-card-img { transform: none; }
 }
 
 /* 🍔 漢堡按鈕 (Mobile Menu Toggle Button) */

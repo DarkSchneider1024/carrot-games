@@ -242,6 +242,7 @@
   height: 44px;
   border-radius: var(--radius-full);
   object-fit: cover;
+  object-position: center 8%; /* 全身立繪裁成頭像時對準臉 */
   border: 2px solid var(--color-accent-primary);
   background: #fff;
   box-shadow: var(--shadow-sm);

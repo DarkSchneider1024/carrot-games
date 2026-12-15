@@ -1,25 +1,31 @@
 {
   "name": "Carrot Games 對戰平台",
   "short_name": "CarrotGames",
-  "description": "頂級純前端對戰遊戲平台：中國象棋、俄羅斯方塊 Tetris Battle 2P",
-  "start_url": "/carrot-games/",
-  "scope": "/carrot-games/",
+  "description": "卡洛特小鎮線上遊戲大廳：台灣16張麻將、大老二、中國象棋、德州撲克、俄羅斯方塊、魔法對戰與水果極限闖關，免下載即點即玩。",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#070a0f",
+  "background_color": "#faeee7",
   "theme_color": "#f97316",
   "icons": [
     {
-      "src": "/carrot-games/assets/images/icon_192.png",
+      "src": "./assets/images/icon_192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "/carrot-games/assets/images/icon_512.png",
+      "src": "./assets/images/icon_512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/images/icon_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
