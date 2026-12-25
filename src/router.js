@@ -84,6 +84,7 @@ const ROUTE_SEO = {
   '/fruit-havoc': { title: '水果極限闖關 (Fruit Extreme) — Carrot Games', desc: '類似《超級雞馬》的派對平台對戰！支援單機同屏輪流擺放 20 種陷阱道具。' },
   '/bomberman': { title: '土星炸彈人 (Saturn Bomberman) — Carrot Games', desc: '經典 13x13 網格炸彈超人！獨家騎龍載具系統，支援 1-4 人同樂與單人故事模式關卡！' },
   '/qing-battle': { title: '青・新月戰線 (Qing Battle Demo) — Carrot Games', desc: 'Godot 4.7 + Spine 4.3 妮姬風格掩體射擊試玩版！操作魔法師「青」瞄準連射、躲避雷射並施放新月星隕大招！' },
+  '/hong-plaza': { title: '紅・惡魔來襲的廣場 — Carrot Games', desc: '紅月之夜的橫向動作格鬥！故事模式、紅學姐大戰5男五連戰與 PK 對戰，瀏覽器直接玩。' },
   '/guide': { title: '遊戲玩法與規則教學手冊 — Carrot Games', desc: 'Carrot Games 全系列遊戲詳細規則、台數計算與技巧操作教學。' }
 };
 

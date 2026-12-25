@@ -27,6 +27,7 @@ import { renderMahjong } from './pages/mahjong/mahjong.js';
 import { renderBigTwo } from './pages/big-two/big-two.js';
 import { renderBomberman } from './pages/bomberman/bomberman.js';
 import { renderQingBattle } from './pages/qing-battle/qing-battle.js';
+import { renderHongPlaza } from './pages/hong-plaza/hong-plaza.js';
 import { renderGameGuide } from './pages/guide/guide.js';
 import { showToast } from './components/toast.js';
 import { updateLoadingProgress, hideLoadingScreen } from './utils/loading-manager.js';
@@ -46,6 +47,7 @@ registerRoute('/big-two/:mode', renderBigTwo);
 registerRoute('/bomberman', renderBomberman);
 registerRoute('/bomberman/:mode', renderBomberman);
 registerRoute('/qing-battle', renderQingBattle);
+registerRoute('/hong-plaza', renderHongPlaza);
 registerRoute('/pwa-guide', renderPwaGuide);
 registerRoute('/guide', renderGameGuide);
 
