@@ -54,6 +54,17 @@ export async function renderHongPlaza(container) {
           .hong-mobile-hints { display: flex !important; padding: 0.55rem 0.85rem !important; margin-top: 0.4rem !important; }
         }
         .hong-mobile-hints { display: none; }
+        @media (max-height: 500px) and (orientation: landscape) {
+          .hong-plaza-page .topbar { padding: 0.2rem 0.65rem; min-height: 0; }
+          .hong-plaza-page .bomberman-main { padding: 0.25rem; }
+          .hong-frame-wrapper {
+            width: 100% !important;
+            aspect-ratio: auto !important;
+            height: calc(100dvh - 72px) !important;
+            min-height: 0 !important;
+          }
+          .hong-desktop-hints, .hong-mobile-hints { display: none !important; }
+        }
       </style>
       <main class="bomberman-main">
         <div class="bomberman-frame-wrapper hong-frame-wrapper" id="frame-wrapper">
