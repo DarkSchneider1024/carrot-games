@@ -1,6 +1,6 @@
 // 紅・惡魔來襲的廣場 —— 哥德風橫向探索動作關卡（劇情與演出取自同名 MV）
 import { Rig, mix } from './rig.js';
-import { CLIPS, clipPose, LOCO } from './moves.js';
+import { CLIPS as CL0, clipPose, LOCO } from './moves.js';
 import { whirl } from './whirl.js';
 import { handstand, standing } from './handstand.js';
 import { stride, solve, drawLeg } from './walk.js';
@@ -8,6 +8,7 @@ import { ROOMS } from './level.js';
 import { createPvp, CHARS, HELP, FIVE } from './pvp.js';
 import { loadFoes } from './foes.js';
 import { ink } from './ink.js';
+import { OUT, HEROES, MOVES, NAMES, SHORT, tip, loadOutfits, outfitRig, weakText, drawShot } from './outfit.js';
 import { vitals, bossBar, keycap, gem, hint, drawText, title as bigTitle } from './hud.js';
 
 const VW = 1280, VH = 720, HS = .088, HIPY = 1222 * HS, GRAV = 2100;
@@ -24,7 +25,7 @@ async function loadAll() {
   META = await (await fetch('art/meta.json' + V)).json();
   const n = [...Object.keys(META.rig).map(k => 'h_' + k), ...(META.fist || []), ...(META.flow ? ['h_flow'] : []), ...(META.look ? ['h_look'] : []), ...(META.whirl ? ['fx_whirl'] : []), ...(META.hs ? ['fx_spin', ...Object.keys(META.hs).map(k => 'hs_' + k)] : []), ...(META.split_f ? ['h_split_f', 'h_split_b'] : []), ...Object.entries(META.view || {}).flatMap(([v, o]) => Object.keys(o).map(n => `v_${v}_${n}`)), 'bg_plaza', 'bg_hall', 'bg_tower', 'bg_throne', 'fx_impact', 'fx_slash', 'fx_petal', ...Object.keys(META.spr), ...(META.walk ? ['s_top', 's_leg_far', 's_leg_near', ...(META.walk.knight ? ['k_top', 'k_leg_f', 'k_leg_b'] : [])] : []), ...Object.keys(META.knight || {}).filter(k => k !== 'pivot')];
   await Promise.all(['HongSans', 'HongTitle', 'HongSans2', 'HongTitle2'].map(f => document.fonts.load(`20px ${f}`, '紅').catch(() => {})));
-  await Promise.all([...n.map(k => load(k, `art/${k}.webp${V}`)), loadFoes(load, V)]); if (IMG.fx_whirl) Object.assign(IMG.fx_whirl, { ratio: META.whirl[0], cx: .5, cy: .5 });
+  await Promise.all([...n.map(k => load(k, `art/${k}.webp${V}`)), loadFoes(load, V), loadOutfits(load, V)]); if (IMG.fx_whirl) Object.assign(IMG.fx_whirl, { ratio: META.whirl[0], cx: .5, cy: .5 });
 }
 
 // ---------- 聲音：MV 配樂＋合成音效 ----------
@@ -64,7 +65,11 @@ const seq = (list, cb) => list.length ? video.play(list[0], () => seq(list.slice
 // ---------- 遊戲狀態 ----------
 const store = { get() { try { return JSON.parse(localStorage.getItem('hong-plaza') || 'null'); } catch { return null; } }, set(v) { try { localStorage.setItem('hong-plaza', JSON.stringify(v)); } catch {} } };
 const G = window.GAME = { mode: 'load', t: 0, flags: {}, cam: { x: 0, y: 0 }, shake: 0, stop: 0, slow: 0, fx: [], parts: [], shots: [], drops: [], foes: [], items: [], texts: [], boss: null, step, keys, press, setKey };
-let rig, P, R, pvp;
+let rig, P, R, pvp, hero = 'hong', CLIPS = CL0, hrig = null;
+// 換裝：故事模式與紅學姐大戰5男共用；觸控按鈕的字跟著換
+const TB = Object.fromEntries([...document.querySelectorAll('#touch b')].map(b => [b.dataset.k, b.textContent]));
+G.labels = h => document.querySelectorAll('#touch b').forEach(b => { const k = b.dataset.k; b.textContent = h !== 'hong' ? SHORT[h]?.[k] || NAMES[h]?.[k] || TB[k] : TB[k]; });
+function setHero(h, keep) { hero = G.hero = HEROES[h] ? h : 'hong'; CLIPS = MOVES[hero] || CL0; hrig = OUT.includes(hero) ? outfitRig(hero, 0, IMG) : null; G.labels(hero); if (keep) try { localStorage.setItem('hong-plaza-hero', hero); } catch {} }
 const fresh = () => ({ x: 160, y: 600, vx: 0, vy: 0, dir: 1, hp: 100, max: 100, en: 40, ground: true, jumps: 0, act: null, at: 0, combo: 0, lock: 0, inv: 0, dash: 0, dcd: 0, coy: 0, ph: 0, pose: LOCO.idle(0), ghosts: [], hurt: 0, dead: 0, flash: 0 });
 
 function enter(id, at, dir = 1) {
@@ -80,7 +85,7 @@ function save(x, y) { G.cp = { room: R.id, x, y, flags: { ...G.flags }, max: P.m
 function start(cp) {
   P = G.P = fresh(); G.flags = cp ? { ...cp.flags } : {}; G.bossSeen = 0; for (const k in press) press[k] = 0; for (const k in keys) keys[k] = false;
   if (cp) { P.max = cp.max || 100; P.hp = P.max; }
-  G.cp = cp || { room: 'plaza', x: 160, y: 600, flags: {}, max: 100 }; ui.className = 'hide'; G.mode = 'play'; enter(G.cp.room, [G.cp.x, G.cp.y]);
+  G.cp = cp || { room: 'plaza', x: 160, y: 600, flags: {}, max: 100 }; ui.className = 'hide'; G.mode = 'play'; G.labels(hero); hrig?.res(.185); enter(G.cp.room, [G.cp.x, G.cp.y]);
 }
 
 // ---------- 敵人 ----------
@@ -157,9 +162,9 @@ function floorAt(x, y, d = 6) { let m = null; for (const s of R.S) if (x > s[0] 
 // ---------- 紅 ----------
 function hurt(d, dir) { if (P.inv > 0 || P.dash > 0 || P.dead || G.mode !== 'play') return 0;
   if (P.act === 'check' && P.at > .03 && P.at < .40 && dir === -P.dir) {                                      // 提膝格擋：不扣血，近身的敵人被震退，魔王累積破綻
-    const x = P.x + P.dir * 58, y = P.y - 92; P.inv = .45; P.parry = 1; P.vx = dir * 90; P.en = Math.min(100, P.en + 8); for (const [k, T] of [['hit', .26], ['debris', .5]]) G.fx.push({ ink: k, x, y, s: 42, t: 0, T, sd: Math.random() * 1e6 | 0 }); G.stop = .11; G.shake = 9; Snd.fx('hit'); Snd.fx('parry'); text(P.x, P.y - 200, '提膝格擋', '#ffd66b', 28);
+    const x = P.x + P.dir * 58, y = P.y - 92; P.inv = .45; P.parry = 1; P.vx = dir * 90; P.en = Math.min(100, P.en + 8); for (const [k, T] of [['hit', .26], ['debris', .5]]) G.fx.push({ ink: k, x, y, s: 42, t: 0, T, sd: Math.random() * 1e6 | 0 }); G.stop = .11; G.shake = 9; Snd.fx('hit'); Snd.fx('parry'); text(P.x, P.y - 200, NAMES[hero].check, '#ffd66b', 28);
     for (const f of G.foes) if (!f.dead && Math.abs(f.x - P.x) < 170 && Math.abs(f.y - P.y) < 200 && Math.sign(f.x - P.x) === P.dir) { f.st = 'stun'; f.t = .8; f.vx = P.dir * 240; } const b = G.boss; if (b && Math.abs(b.x - P.x) < 330 && b.st !== 'stagger') b.poise += 40; return 1; } if (G.boss) d *= .6; P.hp -= d; P.inv = G.boss ? 1.4 : 1.1; P.hurt = .3; P.act = null; P.vx = dir * 300; P.vy = -230; P.flash = .15; G.shake = 10; G.stop = .06; Snd.fx('hurt'); text(P.x, P.y - 190, '-' + Math.round(d), '#ff8a9a'); if (P.hp <= 0) { P.hp = 0; P.dead = 1.7; G.slow = .8; } return 1; }
-function act(n) { P.act = n; P.at = 0; P.hitSet = new Set(); P.tick = 0; P.fired = 0; P.arc = 0; Snd.fx('swing'); }
+function act(n) { P.sent = 0; P.slam = 0; P.act = n; P.at = 0; P.hitSet = new Set(); P.tick = 0; P.fired = 0; P.arc = 0; Snd.fx('swing'); }
 function updPlayer(dt) {
   if (P.dead) { P.dead -= dt; P.vy += GRAV * dt; moveP(dt); if (P.dead <= 0) { P.dead = 0; G.mode = 'over'; menu('<h1>月色未盡</h1><h2>從上一個音樂盒重新開始</h2>', [['再站起來', () => start(G.cp)], ['回標題', title]]); } return; }
   for (const k of ['inv', 'hurt', 'dcd', 'lock', 'flash']) P[k] = Math.max(0, P[k] - dt); P.coy = P.ground ? .1 : P.coy - dt; P.comboT = Math.max(0, (P.comboT || 0) - dt); if (!P.comboT) P.combo = 0;
@@ -169,7 +174,7 @@ function updPlayer(dt) {
     // 招式：天殘腳、嵐腳、風車、赤月斷界、三連踢
     if (!P.lock && P.dash <= 0) {
       if (P.en >= 100 && take('ult')) return ultimate();
-      const can = !P.act || (P.act === 'check' && P.parry) || (/^(kick|sweep)/.test(P.act) && P.at > CLIPS[P.act].hit[1]);
+      const can = !P.act || (P.act === 'check' && P.parry) || (/^(kick|sweep)/.test(P.act) && P.at > (CLIPS[P.act].cx || CLIPS[P.act].hit[1]));
       if (can && P.en >= 18 && (press.storm > 0 || (keys.up && press.atk > 0 && !nearDoor()))) { press.storm = press.atk = 0; P.en -= 18; if (ix) P.dir = ix; act('storm'); }
       else if (can && P.en >= 25 && take('mill')) { P.en -= 25; act('mill'); if (!P.ground) P.vy = Math.min(P.vy, -260); }
       else if (P.ground && can && P.en >= 35 && take('hyaku')) { P.en -= 35; if (ix) P.dir = ix; act('hyaku'); }
@@ -194,7 +199,7 @@ function updPlayer(dt) {
   }
   P.dropT = Math.max(0, (P.dropT || 0) - dt); const wasAir = !P.ground, x0 = P.x, y0 = P.y, on0 = P.on; moveP(dt);
   if (!wasAir && !P.ground && P.act && P.act !== 'mill' && !P.dash && P.hurt <= 0 && P.vy >= 0) { P.x = x0 + (on0 && on0.T ? on0.x - on0.px : 0); P.y = on0 ? on0.y : y0; P.vx = P.vy = 0; P.ground = true; P.on = on0; }        // 踢腿踢到平台邊緣會停住，不會掉下去
-  if (wasAir && P.ground) { P.jumps = 0; if (P.act === 'dive') { P.act = null; P.lock = .22; G.shake = 14; Snd.fx('big'); G.fx.push({ k: 'impact', x: P.x, y: P.y - 10, s: 360, t: 0, T: .4 }); strike([P.x - 130, P.y - 90, P.x + 130, P.y + 10], 14, 1); } else if (P.act === 'air') P.act = null; }
+  if (wasAir && P.ground) { P.jumps = 0; if (P.act === 'dive') { P.act = null; P.lock = .22; P.slam = 1; G.shake = 14; Snd.fx('big'); G.fx.push({ k: 'impact', x: P.x, y: P.y - 10, s: 360, t: 0, T: .4 }); strike([P.x - 130, P.y - 90, P.x + 130, P.y + 10], 14, 1); } else if (P.act === 'air') P.act = null; }
   if (P.act) attack(c || CLIPS[P.act], dt);
   if (P.y > R.h + 160) { P.hp -= 15; P.inv = 1.5; const s = P.safe || [160, 600]; P.x = s[0]; P.y = s[1]; P.vx = P.vy = 0; P.act = null; Snd.fx('hurt'); G.fade = .7; if (P.hp <= 0) { P.hp = 0; P.dead = .6; } }
   else if (P.ground && !P.on && solidAt(P.x - 50, P.y + 10) && solidAt(P.x + 50, P.y + 10)) P.safe = [P.x, P.y];
@@ -209,10 +214,12 @@ function moveP(dt) {
 }
 function attack(c, dt) {
   P.at += dt; const [a, b] = c.hit;
-  if (P.at >= a * .7 && !P.arc && P.act !== 'dive') { P.arc = 1; if (!['kick1', 'mill', 'check', 'sweep'].includes(P.act)) G.fx.push({ k: 'slash', x: P.x + P.dir * 78, y: P.y - (P.act === 'kick3' ? 105 : P.act === 'air' ? 80 : 120), s: P.act === 'kick3' ? 330 : 250, t: .05, T: .36, dir: P.dir, rot: { kick2: -.5, kick3: .5, storm: -.4, air: 0 }[P.act] || 0, fol: 1 }); }
+  if (P.act === 'ult') { P.inv = Math.max(P.inv, .3); if (P.at >= c.boom && !P.fired) { P.fired = 1; ultBoom(); if (G.mode !== 'play') return; } if (P.at >= c.len) P.act = null; return; }
+  c.shots?.forEach((s, i) => { if (P.at >= s.t && !(P.sent & 1 << i)) { P.sent |= 1 << i; Snd.fx(s.big ? 'dash' : 'swing'); G.shots.push({ act: P.act, k: s.k || 'bolt', x: P.x + P.dir * 72, y: P.y - s.y, vx: P.dir * s.v, vy: s.vy || 0, r: 30, t: s.life, dmg: s.d * 2, s: s.s, big: s.big, set: new Set() }); } });
+  if (!hrig && P.at >= a * .7 && !P.arc && P.act !== 'dive') { P.arc = 1; if (!['kick1', 'mill', 'check', 'sweep'].includes(P.act)) G.fx.push({ k: 'slash', x: P.x + P.dir * 78, y: P.y - (P.act === 'kick3' ? 105 : P.act === 'air' ? 80 : 120), s: P.act === 'kick3' ? 330 : 250, t: .05, T: .36, dir: P.dir, rot: { kick2: -.5, kick3: .5, storm: -.4, air: 0 }[P.act] || 0, fol: 1 }); }
   if (P.act === 'mill' && P.at > .14 && P.at < 1.12) { P.tick -= dt; if (P.tick <= 0) { P.tick = c.multi; P.hitSet.clear(); Snd.fx('swing'); } }
-  if (P.act === 'hyaku') { P.vx = P.dir * 26; P.tick -= dt; if (P.at > .16 && P.tick <= 0) { P.tick = .085; P.hitSet.clear(); P.arc = (P.arc || 0) + 1; Snd.hiss(900 + Math.random() * 900, 2800, .08, .22);
-      G.fx.push({ k: 'slash', x: P.x + P.dir * 96, y: P.y - 104 + rnd(-42, 42), s: 170, t: .05, T: .2, dir: P.dir, rot: rnd(-.7, .7) }); ghost(.24, '#ff7a8c48'); }
+  if (P.act === 'hyaku') { P.vx = c.still ? 0 : P.dir * 26; P.tick -= dt; if (P.at > .16 && P.tick <= 0) { P.tick = .085; P.hitSet.clear(); P.arc = (P.arc || 0) + 1; Snd.hiss(900 + Math.random() * 900, 2800, .08, .22);
+      if (!hrig) G.fx.push({ k: 'slash', x: P.x + P.dir * 96, y: P.y - 104 + rnd(-42, 42), s: 170, t: .05, T: .2, dir: P.dir, rot: rnd(-.7, .7) }); if (!hrig || (hero === 'kungfu' && P.arc % 2)) ghost(.24, '#ff7a8c48'); }
     if (P.at > .7 && !keys.hyaku || P.at >= c.len) { act('hyakuEnd'); return; } }
   if (P.at >= a && P.at <= b) strike(c.both ? [P.x - c.reach, P.y - c.h[1], P.x + c.reach, P.y - c.h[0]] : P.act === 'dive' ? [P.x - 45, P.y - 80, P.x + 45, P.y + 34] : [P.x + (P.dir > 0 ? -10 : -c.reach), P.y - c.h[1], P.x + (P.dir > 0 ? c.reach : 10), P.y - c.h[0]], c.dmg, c.launch);
   if (c.wave && P.at >= c.wave && !P.fired) { P.fired = 1; G.shots.push({ k: 'cres', x: P.x + P.dir * 70, y: P.y - 100, vx: P.dir * 760, vy: 0, r: 60, t: .95, dmg: 18, set: new Set() }); Snd.fx('dash'); }
@@ -221,7 +228,10 @@ function attack(c, dt) {
 function strike(box, dmg, launch) {
   for (const f of G.foes) if (!f.dead && !P.hitSet?.has(f) && hitBox(box, foeBox(f))) { P.hitSet?.add(f); hitFoe(f, dmg, P.dir, launch); if (P.act === 'hyaku') { f.vx = P.dir * 30; f.vy = 0; } P.en = Math.min(100, P.en + (P.act === 'hyaku' ? 1 : 7)); if (P.act === 'dive') { P.vy = -620; P.act = null; P.jumps = 1; } }
   const b = G.boss; if (b && !P.hitSet?.has(b) && hitBox(box, bossBox(b))) { P.hitSet?.add(b); hitBoss(b, dmg, P.dir); P.en = Math.min(100, P.en + (P.act === 'hyaku' ? 1 : 4)); if (P.act === 'dive') { P.vy = -620; P.act = null; P.jumps = 1; } }
-  for (const i of G.items) if (!i.gone && (i.k === 'candle' || i.k === 'bell') && !P.hitSet?.has(i)) { const h = i.k === 'bell' ? [i.x - 80, i.y - 330, i.x + 80, i.y - 130] : [i.x - 22, i.y - 120, i.x + 22, i.y]; if (hitBox(box, h)) { P.hitSet?.add(i); hitItem(i); } }
+  env(box, P.hitSet);
+}
+function env(box, set) {                                                    // 打得到的場景物件：燭台、大鐘、裂牆
+  for (const i of G.items) if (!i.gone && (i.k === 'candle' || i.k === 'bell') && !set?.has(i)) { const h = i.k === 'bell' ? [i.x - 80, i.y - 330, i.x + 80, i.y - 130] : [i.x - 22, i.y - 120, i.x + 22, i.y]; if (hitBox(box, h)) { set?.add(i); hitItem(i); } }
   for (const s of R.S) if (s[4] === 'wall' && hitBox(box, [s[0] - 8, s[1], s[0] + s[2] + 8, s[1] + s[3]])) { R.S = R.S.filter(q => q !== s); G.flags.wall = 1; Snd.fx('big'); G.shake = 14; for (let i = 0; i < 40; i++) ember(s[0] + 30, rnd(s[1], s[1] + s[3])); text(s[0] + 30, s[1] - 10, '牆塌了', '#ffd9a8'); }
 }
 function hitItem(i) {
@@ -231,7 +241,8 @@ function hitItem(i) {
 }
 const shards = () => ['110', '1150', '190'].filter(x => G.flags['towershard' + x]).length;
 const banner = (a, b) => { G.ban = { a, b, t: 4 }; };
-function ultimate() { P.en = 0; P.act = null; P.vx = 0; G.mode = 'cut'; const l = G.ulted ? ['crescent'] : ['eye', 'crescent']; G.ulted = 1; Snd.fx('big');
+function ultBoom() { P.inv = 1.4; G.shake = 26; Snd.fx('big'); const x0 = G.cam.x - 40, x1 = G.cam.x + VW + 40; for (const f of G.foes) if (!f.dead && f.x > x0 && f.x < x1) hitFoe(f, 80, P.dir, 1); G.shots = G.shots.filter(s => !s.foe); if (G.boss) hitBoss(G.boss, 95, P.dir); }
+function ultimate() { if (hrig) { P.en = 0; P.vx = 0; act('ult'); G.stop = .22; G.shake = 10; Snd.fx('big'); text(P.x, P.y - 215, NAMES[hero].ult, '#ffd66b', 34); return; } P.en = 0; P.act = null; P.vx = 0; G.mode = 'cut'; const l = G.ulted ? ['crescent'] : ['eye', 'crescent']; G.ulted = 1; Snd.fx('big');
   seq(l, () => { G.mode = 'play'; P.inv = 1.4; G.shake = 26; Snd.fx('big'); act('storm'); P.fired = 1; const x0 = G.cam.x - 40, x1 = G.cam.x + VW + 40; G.fx.push({ k: 'slash', x: P.x + P.dir * 330, y: P.y - 150, s: 1150, t: 0, T: .6, dir: P.dir, rot: 0 }); for (const f of G.foes) if (!f.dead && f.x > x0 && f.x < x1) hitFoe(f, 80, P.dir, 1); G.shots = G.shots.filter(s => !s.foe); if (G.boss) hitBoss(G.boss, 95, P.dir); }); }
 const nearDoor = () => R.doors.find(d => d.up && Math.abs(P.x - d.x) < 60 && Math.abs(P.y - d.y) < 12);
 
@@ -245,6 +256,9 @@ function step(dt) {
   for (const s of G.shots) {
     if (s.wait > 0) { s.wait -= dt; continue; } s.t -= dt; s.x += s.vx * dt; s.y += s.vy * dt;
     if (s.foe) { const h = s.k === 'quake' ? [s.x - 26, s.y - 95, s.x + 26, s.y] : [s.x - s.r, s.y - s.r, s.x + s.r, s.y + s.r]; if (hitBox(h, plBox()) && hurt(s.dmg, Math.sign(s.vx) || 1) && s.k !== 'quake') s.t = 0; if (s.k === 'fire' && s.y > 590) { s.t = 0; G.fx.push({ k: 'impact', x: s.x, y: 580, s: 220, t: 0, T: .35 }); G.shake = Math.max(G.shake, 5); } }
+    else if (s.act) { const z = s.big ? 46 : 28, h = [s.x - z, s.y - z, s.x + z, s.y + z], hit1 = (f, d) => { s.set.add(f); if (s.k !== 'fire') s.t = 0; P.en = Math.min(100, P.en + (/^(kick|air|sweep)/.test(s.act) ? d : 0)); }; env(h, s.set);
+      for (const f of G.foes) if (s.t > 0 && !f.dead && !s.set.has(f) && hitBox(h, foeBox(f))) { hit1(f, 7); hitFoe(f, s.dmg, Math.sign(s.vx), s.big); } if (G.boss && s.t > 0 && !s.set.has(G.boss) && hitBox(h, bossBox(G.boss))) { hit1(G.boss, 4); hitBoss(G.boss, s.dmg, Math.sign(s.vx)); if (G.mode !== 'play') return; } if (s.t > 0 && solidAt(s.x, s.y)) { s.t = 0; burst(s.x, s.y, 4); }
+      for (const o of G.shots) if (o.foe && o.k !== 'quake' && !(o.wait > 0) && Math.hypot(o.x - s.x, o.y - s.y) < 60) { o.t = 0; burst(o.x, o.y, 4); } }
     else { const h = [s.x - 40, s.y - 75, s.x + 40, s.y + 75]; if (Math.random() < .6) ember(s.x, s.y + rnd(-60, 60));
       for (const f of G.foes) if (!s.set.has(f) && hitBox(h, foeBox(f))) { s.set.add(f); hitFoe(f, s.dmg, Math.sign(s.vx)); } if (G.boss && !s.set.has(G.boss) && hitBox(h, bossBox(G.boss))) { s.set.add(G.boss); hitBoss(G.boss, s.dmg, Math.sign(s.vx)); }
       for (const i of G.items) if (i.k === 'candle' && !i.gone && hitBox(h, [i.x - 20, i.y - 120, i.x + 20, i.y])) hitItem(i); for (const o of G.shots) if (o.foe && o.k !== 'quake' && !(o.wait > 0) && Math.hypot(o.x - s.x, o.y - s.y) < 80) { o.t = 0; burst(o.x, o.y, 4); } }
@@ -262,8 +276,9 @@ function step(dt) {
   anim(dt); cam(dt);
 }
 function cam(dt, snap) { const tx = clamp(P.x + P.dir * 90 - VW / 2, 0, R.w - VW), ty = clamp(P.y - 430, 0, R.h - VH), k = snap ? 1 : 1 - Math.exp(-5 * dt); G.cam.x = lerp(G.cam.x, tx, k); G.cam.y = lerp(G.cam.y, ty, k); }
-function ghost(t, col) { const c = P.ghosts.length < 5 ? document.createElement('canvas') : P.ghosts.shift().c; c.width = rig.canvas.width; c.height = rig.canvas.height; const g = c.getContext('2d'); g.drawImage(rig.canvas, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); P.ghosts.push({ c, x: P.x, y: P.y, d: P.dir, t }); }
+function ghost(t, col) { const c = P.ghosts.length < 5 ? document.createElement('canvas') : P.ghosts.shift().c, src = (hrig || rig).canvas; c.width = src.width; c.height = src.height; const g = c.getContext('2d'); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); P.ghosts.push({ c, x: P.x, y: P.y, d: P.dir, t }); }
 function anim(dt) {
+  if (hrig) { P.still = P.ground && !P.act && Math.abs(P.vx) < 12 ? (P.still || 0) + dt : 0; hrig.live(P, dt, { hurt: P.dead || P.hurt > 0, calm: !G.boss && P.still > .8 }); if (P.dash > 0) { P.gt = (P.gt || 0) - dt; if (P.gt <= 0) { P.gt = .06; ghost(.28, hero === 'feather' ? '#ffe2a0a0' : '#ff1f44a0'); } } for (const g of P.ghosts) g.t -= dt; P.ghosts = P.ghosts.filter(g => g.t > 0); return; }
   let q, k = 18; if (P.dead || P.hurt > 0) q = LOCO.hurt(); else if (P.dash > 0) { q = LOCO.dash(); k = 34; } else if (P.act) { q = clipPose(P.act, P.at); k = P.act === 'hyaku' ? 240 : 60; } else if (!P.ground) q = P.vy < 0 ? LOCO.rise() : LOCO.fall(); else if (P.crouch || P.lock > .05) q = LOCO.crouch(); else if (Math.abs(P.vx) > 45) { P.ph += Math.abs(P.vx) * dt * .05; q = LOCO.run(P.ph); k = 24; } else q = LOCO.idle(G.t);
   // 站著不動 2 秒：轉頭 45 度看鏡頭；一有動作就轉回去
   P.still = P.ground && !P.act && !P.dead && P.hurt <= 0 && P.dash <= 0 && !P.crouch && !P.lock && Math.abs(P.vx) < 12 ? (P.still || 0) + dt : 0; if (P.still > 2) { const u = Math.min(1, (P.still - 2) / .5); P.look = u * u * (3 - 2 * u); } else P.look = Math.max(0, (P.look || 0) - dt * 6);
@@ -326,23 +341,25 @@ function draw(dt) {
   for (const s of R.S) block(s); for (const p of R.P) ledge(p.x, p.y, p.w, 58); for (const i of G.items) drawItem(i);
   for (const d of G.drops) if (d.t > 2 || d.t * 8 % 2 > 1) { glow(d.x, d.y - 20, 40, d.k === 'heart' ? '#ff4060' : '#ffb050', .7); petal(d.x, d.y - 20, d.k === 'heart' ? 26 : 18, G.t * 2, d.k === 'heart' ? 2 : 9); }
   for (const f of G.foes) if (f.x > cx - 200 && f.x < cx + VW + 200) drawFoe(f); if (G.boss && !G.boss.dead) drawBoss(G.boss);
-  for (const g of P.ghosts) { ctx.globalAlpha = Math.min(.62, g.t * 4); rig.draw(ctx, g.x, g.y, HS, g.d, g.c); } ctx.globalAlpha = 1;
+  for (const g of P.ghosts) { ctx.globalAlpha = Math.min(.62, g.t * 4); (hrig || rig).draw(ctx, g.x, g.y, HS, g.d, g.c); } ctx.globalAlpha = 1;
   if (P.ground) { ctx.fillStyle = '#0007'; ctx.beginPath(); ctx.ellipse(P.x, P.y + 2, 46, 6, 0, 0, 7); ctx.fill(); }
-  if (!(P.inv > 0 && P.hurt <= 0 && P.dash <= 0 && G.t * 14 % 2 < .7)) { const w = f => P.act === 'mill' && whirl(ctx, IMG.fx_whirl, P.x, P.y + 6, P.at, 1.15, f); w(0); if (P.act === 'mill' && META.hs) { ctx.globalAlpha = standing(P.at); if (ctx.globalAlpha > .01) rig.draw(ctx, P.x, P.y, HS, P.dir); ctx.globalAlpha = 1; handstand(ctx, IMG, META.hs, P.x, P.y, HS, P.dir, P.at); } else rig.draw(ctx, P.x, P.y, HS, P.dir); w(1); }
-  if (P.act && P.act !== 'mill' && P.at > .06) glow(P.x + P.dir * rig.foot[0] * HS, P.y - HIPY + rig.foot[1] * HS, 46, '#ff2846', .8);
-  for (const s of G.shots) { if (s.wait > 0) { if (s.mark) { ctx.fillStyle = `rgba(255,40,70,${.12 + .1 * Math.sin(G.t * 20)})`; ctx.fillRect(s.x - 20, 0, 40, 600); } continue; } if (s.k === 'cres') sheet('slash', { x: s.x, y: s.y, s: 330, t: .46, T: 1, dir: -Math.sign(s.vx), rot: -.65 }); else if (s.k === 'quake') { glow(s.x, s.y - 40, 90, '#ff2a3c', .8); sheet('slash', { x: s.x, y: s.y - 52, s: 210, t: .42, T: 1, dir: Math.sign(s.vx), rot: 2.2 }); if (Math.random() < .5) ember(s.x, s.y - 5); } else { glow(s.x, s.y, s.r * 3, '#ff2a4c', .9); glow(s.x, s.y, s.r * 1.3, '#ffffff', .9); } }
+  if (P.act === 'ult') { ctx.fillStyle = 'rgba(8,0,12,.5)'; ctx.fillRect(cx - 40, cy - 40, VW + 80, VH + 80); }
+  if (hrig) { if (!(P.inv > 0 && P.act !== 'ult' && P.hurt <= 0 && P.dash <= 0 && G.t * 14 % 2 < .7)) hrig.draw(ctx, P.x, P.y, HS, P.dir); }
+  else if (!(P.inv > 0 && P.hurt <= 0 && P.dash <= 0 && G.t * 14 % 2 < .7)) { const w = f => P.act === 'mill' && whirl(ctx, IMG.fx_whirl, P.x, P.y + 6, P.at, 1.15, f); w(0); if (P.act === 'mill' && META.hs) { ctx.globalAlpha = standing(P.at); if (ctx.globalAlpha > .01) rig.draw(ctx, P.x, P.y, HS, P.dir); ctx.globalAlpha = 1; handstand(ctx, IMG, META.hs, P.x, P.y, HS, P.dir, P.at); } else rig.draw(ctx, P.x, P.y, HS, P.dir); w(1); }
+  if (!hrig && P.act && P.act !== 'mill' && P.at > .06) glow(P.x + P.dir * rig.foot[0] * HS, P.y - HIPY + rig.foot[1] * HS, 46, '#ff2846', .8);
+  for (const s of G.shots) { if (s.wait > 0) { if (s.mark) { ctx.fillStyle = `rgba(255,40,70,${.12 + .1 * Math.sin(G.t * 20)})`; ctx.fillRect(s.x - 20, 0, 40, 600); } continue; } if (s.act) { glow(s.x, s.y, s.big ? 90 : 60, s.k === 'fire' ? '#ff5a20' : '#ffc860', .5); drawShot(ctx, IMG, s); } else if (s.k === 'cres') sheet('slash', { x: s.x, y: s.y, s: 330, t: .46, T: 1, dir: -Math.sign(s.vx), rot: -.65 }); else if (s.k === 'quake') { glow(s.x, s.y - 40, 90, '#ff2a3c', .8); sheet('slash', { x: s.x, y: s.y - 52, s: 210, t: .42, T: 1, dir: Math.sign(s.vx), rot: 2.2 }); if (Math.random() < .5) ember(s.x, s.y - 5); } else { glow(s.x, s.y, s.r * 3, '#ff2a4c', .9); glow(s.x, s.y, s.r * 1.3, '#ffffff', .9); } }
   for (const f of G.fx) f.ink ? ink(ctx, f) : sheet(f.k, f); ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const p of G.parts) { ctx.globalAlpha = Math.min(1, p.t * 2); ctx.fillStyle = p.t > .5 ? '#ffb0a0' : '#ff2846'; ctx.fillRect(p.x, p.y, p.r, p.r); } ctx.restore();
   ctx.textAlign = 'center'; for (const t of G.texts) { ctx.globalAlpha = Math.min(1, t.t * 3); drawText(ctx, t.s, t.x, t.y, { z: t.z, w: 900, col: t.c, align: 'center', line: 5 }); } ctx.globalAlpha = 1;
   ctx.restore();
   for (let n = 0; n < Math.min(46, 26 * R.petal); n++) { const q = petals[n]; q.x -= (q.v * 1.4 + (cx - (G.pcx ?? cx)) / Math.max(dt, .001) * .5) * dt; q.y += q.v * dt; q.a += dt; if (q.x < -40) q.x += VW + 80; if (q.x > VW + 40) q.x -= VW + 80; if (q.y > VH + 30) q.y = -30; petal(q.x, q.y, q.s * .6, q.a, q.i); } G.pcx = cx;
   hud(); if (G.fade > 0) { ctx.fillStyle = `rgba(5,0,3,${G.fade})`; ctx.fillRect(0, 0, VW, VH); }
 }
-const label = (x, y, s) => hint(ctx, x, y, s);
-const face = k => IMG[`m_${k}_head`] ? { i: IMG[`m_${k}_head`], z: { troll: 1.5, skeleton: 1.35 }[k] || 1.9, ox: .5, oy: .5, l: 1 } : k === 'knight' ? (IMG.soldier && { i: IMG.k_body || IMG.soldier, z: 3.2, ox: .5, oy: IMG.k_body ? .2 : .1 }) : (IMG.h_head && { i: IMG.h_head, z: 1.75, ox: .56, oy: .36 });
+const label = (x, y, s) => hint(ctx, x, y, tip(hero, s));
+const face = k => IMG[`o_${k}_head`] ? { i: IMG[`o_${k}_head`], z: 1.75, ox: .52, oy: .56 } : IMG[`m_${k}_head`] ? { i: IMG[`m_${k}_head`], z: { troll: 1.5, skeleton: 1.35 }[k] || 1.9, ox: .5, oy: .5, l: 1 } : k === 'knight' ? (IMG.soldier && { i: IMG.k_body || IMG.soldier, z: 3.2, ox: .5, oy: IMG.k_body ? .2 : .1 }) : (IMG.h_head && { i: IMG.h_head, z: 1.75, ox: .56, oy: .36 });
 function trail(o, dt = 1 / 60) { const v = o.hp / (o.mx || o.max); o.tr = o.tr === undefined || o.tr < v ? v : Math.max(v, o.tr - dt * .35); return o.tr; }
 function hud() {
-  vitals(ctx, { x: 14, y: 12, w: 250 + P.max * 1.5, hp: P.hp, max: P.max, trail: trail(P), en: P.en, name: '紅', num: 1, img: face('hong'), t: G.t });
-  if (!$('stage').classList.contains('touch')) { let x = 24; for (const [k, n, c] of [['U', '嵐腳', 18], ['I', '風車', 25], ['H', '百裂腿', 35], ['O', '赤月斷界', 100]]) x = keycap(ctx, x, 112, k, n, P.en >= c); }
+  vitals(ctx, { x: 14, y: 12, w: 250 + P.max * 1.5, hp: P.hp, max: P.max, trail: trail(P), en: P.en, name: CHARS[hero].n, num: 1, img: face(hero), t: G.t });
+  if (!$('stage').classList.contains('touch')) { let x = 24; for (const [k, n, c] of [['U', NAMES[hero].storm, 18], ['I', NAMES[hero].mill, 25], ['H', NAMES[hero].hyaku, 35], ['O', NAMES[hero].ult, 100]]) x = keycap(ctx, x, 112, k, n, P.en >= c); }
   if (R.id === 'tower') { const n = shards(); for (let i = 0; i < 3; i++) gem(ctx, VW - 92 + i * 30, 40, 9, i < n ? '#ff3157' : '#2b0c14'); drawText(ctx, '月之碎片', VW - 116, 46, { z: 17, w: 700, align: 'right', line: 4 }); }
   const b = G.boss; if (b && b.wait < 9) bossBar(ctx, VW / 2, 664, 700, '深淵惡魔騎士', b.hp / b.mx, trail(b), b.st === 'stagger' ? 1 : b.poise / 170, b.st === 'stagger');
   const s = [...R.say].reverse().find(q => P.x >= q[0] - 60 && P.x < q[0] + 560); if (s && !G.ban && G.title <= .4 && (R.id !== 'tower' || P.y > 2300) && !(R.id === 'hall' && ((s[0] === 560 && G.flags.relic) || (s[0] === 860 && G.flags.wall) || (s[0] === 4180 && G.flags.bell)))) label(VW / 2, 190, s[1]);
@@ -357,17 +374,19 @@ function pkMenu() { if (G.mode !== 'title') title(); menu('<h1>PK 對戰</h1><h2
 function pkLevel() { menu('<h1>選擇難度</h1><h2>電腦對手的強度</h2>', [...['輕鬆', '普通', '困難'].map((n, l) => [n, () => pkChar(1, l, [])]), ['返回', pkMenu]]); }
 function pkChar(cpu, lv, got) { const i = got.length; menu(`<h1>${i ? (cpu ? '選擇對手' : '2P 選角色') : '1P 選角色'}</h1><h2>${cpu ? '往後走＝防禦' : HELP}</h2>`, [...Object.entries(CHARS).map(([c, d]) => [d.n, () => { const g = [...got, c]; if (g.length < 2) return pkChar(cpu, lv, g); again(); pvp.M.bg = ['bg_plaza', 'bg_hall', 'bg_tower'][Math.random() * 3 | 0]; pvp.begin(cpu, g, lv); }]), ['返回', pkMenu]]); }
 // 紅學姐大戰5男：五連戰
-const KEYS5 = '踢 J　掃腿 ↓＋J　跳 空白鍵　提膝格擋 E　閃避 L　嵐腳 U　風車 I　百裂腿 H　大招 O<br>每隻怪物都有弱點，用對招式傷害變 1.7 倍';
-function five() { if (G.mode !== 'title') title(); menu(`<h1>紅學姐大戰5男</h1><h2>${KEYS5}</h2>`, [...['輕鬆', '普通', '困難'].map((n, l) => [n, () => { again(); pvp.five(l); }]), ['返回', title]]); }
-function over5(win, M) { G.mode = 'over'; if (win) return menu('<h1>五連戰 全勝</h1>', [['再打一次', () => { again(); pvp.five(M.level); }], ['回標題', title]]); const n = CHARS[M.chars[1]].n; menu(`<h1>敗給${n}</h1><h2>弱點　${FIVE[M.ri][3]}</h2>`, [[`再挑戰${n}`, () => { again(); pvp.five(M.level, M.ri); }], ['從第一位開始', () => { again(); pvp.five(M.level); }], ['回標題', title]]); }
+const moves5 = h => { const n = NAMES[h] || NAMES.hong; return `${n.atk} J　${n.sweep} ↓＋J　跳 空白鍵　${n.check} E　閃避 L　${n.storm} U　${n.mill} I　${n.hyaku} H　大招 O`; };
+const KEYS5 = () => moves5(hero) + '<br>每隻怪物都有弱點，用對招式傷害變 1.7 倍';
+function heroMenu() { menu('<h1>選擇服裝</h1><h2>故事模式和紅學姐大戰5男都會穿這一套<br>功夫紅用拳腳近身連打，羽毛禮服紅用羽彈遠距離攻擊</h2>', [...Object.entries(HEROES).map(([h, n]) => [n, () => { setHero(h, 1); title(); heroMenu(); }]), ['完成', title]]); }
+function five() { if (G.mode !== 'title') title(); menu(`<h1>紅學姐大戰5男</h1><h2>${KEYS5()}</h2>`, [...['輕鬆', '普通', '困難'].map((n, l) => [n, () => { again(); pvp.five(l, 0, hero); }]), ['返回', title]]); }
+function over5(win, M) { G.mode = 'over'; if (win) return menu('<h1>五連戰 全勝</h1>', [['再打一次', () => { again(); pvp.five(M.level); }], ['回標題', title]]); const n = CHARS[M.chars[1]].n; menu(`<h1>敗給${n}</h1><h2>弱點　${weakText(M.hero, M.ri, FIVE[M.ri][3])}</h2>`, [[`再挑戰${n}`, () => { again(); pvp.five(M.level, M.ri); }], ['從第一位開始', () => { again(); pvp.five(M.level); }], ['回標題', title]]); }
 function pkOver(w, M) { G.mode = 'over'; const n = w < 0 ? '平手' : `${w && M.cpu ? '電腦' : w + 1 + 'P'} 獲勝`; menu(`<h1>${n}</h1><h2>${M.wins[0]}：${M.wins[1]}</h2>`, [['再打一場', () => { again(); pvp.begin(M.cpu, M.chars, M.level); }], ['重新選角', pkMenu], ['回標題', title]]); }
-function pause() { if (G.mode === 'pvp') { G.mode = 'pause'; Snd.pause(1); menu(`<h1>暫停</h1><h2>${pvp.M.five ? KEYS5 : pvp.M.cpu ? '移動 方向鍵／AD　跳 空白鍵・↑　踢 J・Z　閃避 L　嵐腳 U　風車 I　百裂腿 H　大招 O<br>往後走＝防禦　提膝格擋 E　掃腿 ↓＋踢' : HELP}</h2>`, [['繼續', () => { again(); G.mode = 'pvp'; Snd.pause(0); }], ['離開對戰', () => pvp.M.five ? five() : pkMenu()], ['回標題', title]]); return; }
-  if (G.mode !== 'play') return; G.mode = 'pause'; Snd.pause(1); menu('<h1>暫停</h1><h2>移動 方向鍵／AD　跳 空白鍵・K　踢 J・Z　閃避 L・Shift　提膝格擋 E・F　掃腿 ↓＋踢<br>嵐腳 U 或 ↑＋踢　天殘腳 空中 ↓＋踢　風車 I　百裂腿 按住 H・N　赤月斷界 O・Q（能量滿）</h2>', [['繼續', () => { ui.className = 'hide'; G.mode = 'play'; Snd.pause(0); }], ['回標題', title]]); }
-function title() { G.mode = 'title'; Snd.music(null); P = null; ctx.setTransform(1, 0, 0, 1, 0, 0); const i = IMG.bg_plaza; if (i) ctx.drawImage(i, 0, 0, cv.width, cv.height); if (rig && i) { const s = VH * .84 / 2262 * DPR; for (let n = 0; n < 60; n++) rig.render(LOCO.idle(n / 60), 1 / 60, 260, 0); rig.draw(ctx, 330 * DPR, 700 * DPR, s * 1.0, 1); }
+function pause() { if (G.mode === 'pvp') { G.mode = 'pause'; Snd.pause(1); menu(`<h1>暫停</h1><h2>${pvp.M.five ? KEYS5() : pvp.M.cpu ? '移動 方向鍵／AD　往後走＝防禦<br>' + moves5(pvp.M.chars[0]) : HELP}</h2>`, [['繼續', () => { again(); G.mode = 'pvp'; Snd.pause(0); }], ['離開對戰', () => pvp.M.five ? five() : pkMenu()], ['回標題', title]]); return; }
+  if (G.mode !== 'play') return; G.mode = 'pause'; Snd.pause(1); menu('<h1>暫停</h1><h2>移動 方向鍵／AD　跳 空白鍵・K　閃避 L・Shift<br>' + (n => `${n.atk} J・Z　${n.sweep} ↓＋J　${n.check} E・F　${n.storm} U 或 ↑＋J　${n.dive} 空中 ↓＋J<br>${n.mill} I　${n.hyaku} 按住 H・N　${n.ult} O・Q（能量滿）`)(NAMES[hero]) + '</h2>', [['繼續', () => { ui.className = 'hide'; G.mode = 'play'; Snd.pause(0); }], ['回標題', title]]); }
+function title() { G.mode = 'title'; Snd.music(null); P = null; ctx.setTransform(1, 0, 0, 1, 0, 0); const i = IMG.bg_plaza; if (i) ctx.drawImage(i, 0, 0, cv.width, cv.height); G.labels(hero); if (hrig && i) { const s = VH * .84 / 2262 * DPR; hrig.res(Math.min(.5, s * 1.02)); hrig.cur = ''; hrig.tint = null; hrig.pose(hero === 'kungfu' ? 'ready_stance' : 'idle', 0); hrig.draw(ctx, 330 * DPR, 700 * DPR, s, 1); hrig.res(.185); } else if (rig && i) { const s = VH * .84 / 2262 * DPR; for (let n = 0; n < 60; n++) rig.render(LOCO.idle(n / 60), 1 / 60, 260, 0); rig.draw(ctx, 330 * DPR, 700 * DPR, s * 1.0, 1); }
   const cp = store.get(), go = c => { if (c) return start(c); G.mode = 'cut'; G.bossSeen = 0; ui.className = 'hide'; video.play('opening', () => { G.t = 0; start(null); }, true); };
-  menu('<h1>紅<br>惡魔來襲的廣場</h1><h2>紅月升起的那一夜，鐘聲停了。</h2>', cp ? [['繼續', () => go(cp)], ['重新開始', () => go(null)], ['紅學姐大戰5男', five], ['PK 對戰', pkMenu]] : [['開始', () => go(null)], ['紅學姐大戰5男', five], ['PK 對戰', pkMenu]]); }
+  menu('<h1>紅<br>惡魔來襲的廣場</h1><h2>紅月升起的那一夜，鐘聲停了。</h2>', cp ? [['繼續', () => go(cp)], ['重新開始', () => go(null)], ['紅學姐大戰5男', five], ['PK 對戰', pkMenu], ['換裝', heroMenu]] : [['開始', () => go(null)], ['紅學姐大戰5男', five], ['PK 對戰', pkMenu], ['換裝', heroMenu]]); }
 
 let last = 0, acc = 0;
 function loop(t) { requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; if (G.test) return; acc += dt; while (acc >= 1 / 120) { G.mode === 'pvp' ? pvp.step(1 / 120) : step(1 / 120); acc -= 1 / 120; } if (G.mode === 'pvp') return pvp.draw(); if (P && ['play', 'cut'].includes(G.mode)) draw(dt); }
-Object.assign(G, { draw, start, enter, title, video, ultimate, hitBoss });
-loadAll().then(() => { rig = G.rig = new Rig(META, IMG, .176); pvp = G.pvp = createPvp({ G, ctx, IMG, META, DPR, VW, VH, HS, Snd, face, trail, sheet, glow, petal, drawBoss, ledge, block, ember, burst, text, seq, single: KEY }); pvp.M.over = pkOver; pvp.M.over5 = over5; title(); requestAnimationFrame(loop); });
+Object.assign(G, { setHero, draw, start, enter, title, video, ultimate, hitBoss });
+loadAll().then(() => { rig = G.rig = new Rig(META, IMG, .176); pvp = G.pvp = createPvp({ G, ctx, IMG, META, DPR, VW, VH, HS, Snd, face, trail, sheet, glow, petal, drawBoss, ledge, block, ember, burst, text, seq, single: KEY }); pvp.M.over = pkOver; pvp.M.over5 = over5; let h0; try { h0 = localStorage.getItem('hong-plaza-hero'); } catch {} setHero(h0 || 'hong'); title(); requestAnimationFrame(loop); });

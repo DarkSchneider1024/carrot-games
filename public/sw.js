@@ -3,7 +3,7 @@
  * Strategy: Network-First for HTML/JS/SW & Stale-While-Revalidate for Assets
  */
 
-const CACHE_NAME = 'carrot-games-v28-hong-plaza-art-v2';
+const CACHE_NAME = 'carrot-games-v29-hong-outfits-art-v2';
 // 用相對路徑：網站放在自訂網域根目錄或 github.io/carrot-games/ 底下都能用
 const STATIC_ASSETS = [
   './',
