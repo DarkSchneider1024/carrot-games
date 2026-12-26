@@ -123,6 +123,7 @@ export async function renderHongPlaza(container) {
             <li><strong>故事模式</strong>：紅月升起，穿過廣場、鐘塔與大廳，擊敗深淵惡魔騎士。</li>
             <li><strong>紅學姐大戰5男</strong>：依序挑戰狼人、骷髏、巨魔、哥布林與惡魔騎士。每隻都有弱點，用對招式傷害變 1.7 倍；輸了可以從那一隻重打。</li>
             <li><strong>PK 對戰</strong>：和電腦打，或兩個人用同一台電腦對打。</li>
+            <li><strong>換裝</strong>：標題選單可以換成功夫紅（拳腳近身連打）或羽毛禮服紅（羽彈遠距離攻擊），三種模式都能用，招式按鍵相同。</li>
             <li><strong>提膝格擋（E）</strong>：抓準時機擋下近身攻擊，不扣血還能彈開對手。</li>
           </ul>
         </div>
