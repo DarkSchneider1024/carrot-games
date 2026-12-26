@@ -25,6 +25,7 @@ export const CARD_ART = {
   'fruit-havoc':  { legacy: 'cards/card_fruit_havoc.webp',    alt: '水果極限闖關' },
   'bomberman':    { legacy: 'cards/card_bomberman.webp',      alt: '卡洛特炸彈人' },
   'qing-battle':  { legacy: 'cards/card_qing_battle.webp',    alt: '青・新月戰線' },
+  'hong-plaza':   { legacy: 'cards/card_hong_plaza.webp',     alt: '紅・惡魔來襲的廣場' },
 };
 
 /** 角色立繪（透明背景、全身、高 720 WebP） */

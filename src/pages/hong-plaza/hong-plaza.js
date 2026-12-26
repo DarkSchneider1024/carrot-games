@@ -1,0 +1,143 @@
+/**
+ * Carrot Games — 紅・惡魔來襲的廣場 Page Component
+ * 以 iframe 載入 public/games/hong-plaza（Canvas 2D 動作遊戲）
+ */
+
+import { SVG_ICONS } from '../../components/icons.js';
+import { navigate } from '../../router.js';
+import { showModal } from '../../components/modal.js';
+import { showToast } from '../../components/toast.js';
+
+export async function renderHongPlaza(container) {
+  container.innerHTML = `
+    <div class="bomberman-page hong-plaza-page animate-fade-in">
+      <!-- Topbar Header -->
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="btn btn-ghost btn-sm" id="btn-back" title="返回大廳">
+            ${SVG_ICONS.back} <span>大廳</span>
+          </button>
+          <div class="topbar-title">
+            <span class="game-name">紅・惡魔來襲的廣場</span>
+            <span class="badge badge-warning">故事模式・紅學姐大戰5男・PK 對戰</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost btn-sm" id="btn-guide" title="操作與玩法說明">
+            📖 <span>操作說明</span>
+          </button>
+          <button class="btn btn-primary btn-sm" id="btn-fullscreen" title="全螢幕模式">
+            ${SVG_ICONS.smartphone} <span>全螢幕</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Container with Responsive 16:9 & Mobile-Friendly Frame -->
+      <style>
+        .hong-frame-wrapper {
+          aspect-ratio: 16 / 9 !important;
+          max-width: 1360px !important;
+          touch-action: none;
+        }
+        @media (max-width: 820px) {
+          .hong-plaza-page .topbar { padding: 0.45rem 0.65rem; }
+          .hong-plaza-page .topbar-title .badge { display: none; }
+          .hong-plaza-page .bomberman-main { padding: 0.35rem; }
+          .hong-frame-wrapper {
+            width: 100% !important;
+            aspect-ratio: auto !important;
+            height: calc(100dvh - 128px) !important;
+            min-height: 260px;
+            border-radius: 10px !important;
+          }
+          .hong-desktop-hints { display: none !important; }
+          .hong-mobile-hints { display: flex !important; padding: 0.55rem 0.85rem !important; margin-top: 0.4rem !important; }
+        }
+        .hong-mobile-hints { display: none; }
+        @media (max-height: 500px) and (orientation: landscape) {
+          .hong-plaza-page .topbar { padding: 0.2rem 0.65rem; min-height: 0; }
+          .hong-plaza-page .bomberman-main { padding: 0.25rem; }
+          .hong-frame-wrapper {
+            width: 100% !important;
+            aspect-ratio: auto !important;
+            height: calc(100dvh - 72px) !important;
+            min-height: 0 !important;
+          }
+          .hong-desktop-hints, .hong-mobile-hints { display: none !important; }
+        }
+      </style>
+      <main class="bomberman-main">
+        <div class="bomberman-frame-wrapper hong-frame-wrapper" id="frame-wrapper">
+          <iframe
+            src="./games/hong-plaza/index.html"
+            id="hong-plaza-iframe"
+            class="bomberman-iframe"
+            allow="fullscreen; autoplay; gamepad"
+            title="紅・惡魔來襲的廣場"
+          ></iframe>
+        </div>
+
+        <!-- Desktop Controls Bar -->
+        <div class="bomberman-controls-bar hong-desktop-hints">
+          <div class="bomberman-control-group">
+            <span class="bomberman-control-item">
+              <strong>基本：</strong>
+              <span class="key-cap">A</span> <span class="key-cap">D</span> 移動 · <span class="key-cap">空白鍵</span> 跳 · <span class="key-cap">J</span> 踢 · <span class="key-cap">↓</span>＋<span class="key-cap">J</span> 掃腿 · <span class="key-cap">E</span> 提膝格擋 · <span class="key-cap">L</span> 閃避
+            </span>
+          </div>
+          <div class="bomberman-control-group">
+            <span class="bomberman-control-item">
+              <strong>招式：</strong>
+              <span class="key-cap">U</span> 嵐腳 · <span class="key-cap">I</span> 風車 · <span class="key-cap">H</span> 百裂腿 · <span class="key-cap">O</span> 大招
+            </span>
+          </div>
+        </div>
+
+        <!-- Mobile Touch Controls Bar -->
+        <div class="bomberman-controls-bar hong-mobile-hints">
+          <span class="bomberman-control-item" style="font-size:0.82rem;">📱 用畫面上的按鈕操作，建議手機橫放並開全螢幕</span>
+        </div>
+      </main>
+    </div>
+  `;
+
+  container.querySelector('#btn-back')?.addEventListener('click', () => navigate('/'));
+
+  const frameWrapper = container.querySelector('#frame-wrapper');
+  container.querySelector('#btn-fullscreen')?.addEventListener('click', () => {
+    if (frameWrapper?.requestFullscreen) {
+      frameWrapper.requestFullscreen();
+    } else if (frameWrapper?.webkitRequestFullscreen) {
+      frameWrapper.webkitRequestFullscreen();
+    } else {
+      showToast('您的瀏覽器不支援全螢幕切換', 'info');
+    }
+  });
+
+  container.querySelector('#btn-guide')?.addEventListener('click', () => {
+    showModal({
+      title: '紅・惡魔來襲的廣場 玩法說明',
+      content: `
+        <div style="line-height:1.75;color:var(--color-text-primary);">
+          <ul style="padding-left:1.2rem;">
+            <li><strong>故事模式</strong>：紅月升起，穿過廣場、鐘塔與大廳，擊敗深淵惡魔騎士。</li>
+            <li><strong>紅學姐大戰5男</strong>：依序挑戰狼人、骷髏、巨魔、哥布林與惡魔騎士。每隻都有弱點，用對招式傷害變 1.7 倍；輸了可以從那一隻重打。</li>
+            <li><strong>PK 對戰</strong>：和電腦打，或兩個人用同一台電腦對打。</li>
+            <li><strong>提膝格擋（E）</strong>：抓準時機擋下近身攻擊，不扣血還能彈開對手。</li>
+          </ul>
+        </div>
+      `,
+    });
+  });
+
+  const iframe = container.querySelector('#hong-plaza-iframe');
+  if (iframe) {
+    iframe.addEventListener('load', () => {
+      try { iframe.contentWindow.focus(); } catch (e) {}
+    });
+  }
+
+  return () => {
+    if (iframe) iframe.src = 'about:blank';
+  };
+}

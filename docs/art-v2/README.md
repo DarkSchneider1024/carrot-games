@@ -37,7 +37,7 @@
 
 每張自己檢查：手指數、腳、臉有沒有崩、有沒有多出來的人、有沒有冒出亂碼文字。
 
-## 2. 首頁遊戲卡縮圖（10 張）
+## 2. 首頁遊戲卡縮圖（10 張，另有 1 張選做）
 
 - 規格：**16:9 橫圖**（提示詞最後加 `wide 16:9 landscape composition`）。網站顯示約 360×200，檔案轉成 800×450。
 - 構圖：主角放畫面**中間偏右**，左上角和右上角各留一點較單純的區域（網站會在那裡疊分類標籤），下緣 1/5 不要放重要東西（有漸層遮罩）。
@@ -55,6 +55,7 @@
 | `fruit-havoc` | 水果極限闖關 | `characters/live2d_bobo.png`、`characters/live2d_carol.png` | The white bunny Bobo leaping between floating fruit platforms over a candy-colored obstacle course, a spring boxing glove, a banana slide and a watermelon cannon as cute traps, Carol cheering at a finish flag on the right, bright party game energy, wide 16:9 landscape composition |
 | `bomberman` | 卡洛特炸彈人大作戰 | `characters/live2d_carrot.png`、`characters/live2d_bobo.png` | The green-haired young scientist Carrot and the white bunny Bobo riding a small friendly green dragon through a grid maze of soft brick blocks, cartoon carrot-shaped bombs with fizzing fuses, a puff of colorful smoke, playful not scary, top-down three-quarter view, wide 16:9 landscape composition |
 | `qing-battle` | 青・新月戰線 | MSI 上 Godot 專案裡「青」的 Spine 角色圖或試玩截圖（`cards/card_qing_battle.jpg` 也可以） | The teal-haired magician girl Qing in a sleek dark coat aiming a glowing crescent-moon magic staff, a large crescent moon and falling star streaks behind her, sci-fi ruins with cover walls, cool teal and deep navy palette with bright cyan magic light, cinematic action shot, wide 16:9 landscape composition |
+| `hong-plaza` | 紅・惡魔來襲的廣場（選做） | 現在的 `cards/card_hong_plaza.jpg`（主線新加的卡，已經不是 Live2D 圖） | The crimson-haired fighter girl Hong mid high-kick in a moonlit town plaza, a huge blood-red full moon behind her, shadowy demon knights closing in, deep crimson and black palette with warm lantern light, dynamic side-scrolling brawler action, wide 16:9 landscape composition |
 
 `qing-battle` 的畫風可以比其他張帥氣一點，但仍要是 2D 插畫，不要像遊戲截圖。
 
@@ -92,7 +93,7 @@
 ```
 art_inbox/
   cards/carrot-town.png  big-two.png  mahjong.png  xiangqi.png  tetris.png
-        poker.png  magic-fighter.png  fruit-havoc.png  bomberman.png  qing-battle.png
+        poker.png  magic-fighter.png  fruit-havoc.png  bomberman.png  qing-battle.png  （選做）hong-plaza.png
   characters/carrot.png  carol.png  aubergine.png  bobo.png  frenchie.png  kiwi.png
   og/cover.png
 ```

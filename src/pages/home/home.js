@@ -195,7 +195,7 @@ export async function renderHome(container) {
       <div class="home-filter-section animate-fade-in-up">
         <div class="home-filter-title">
           <span>遊戲庫分類</span>
-          <span class="home-filter-count" id="filter-count">共 10 款遊戲</span>
+          <span class="home-filter-count" id="filter-count">共 11 款遊戲</span>
         </div>
         <div class="home-filter-pills" id="home-filter-pills">
           <button class="filter-pill active" data-filter="all">全部遊戲</button>
@@ -484,6 +484,32 @@ export async function renderHome(container) {
             <div class="game-card-actions">
               <button class="btn btn-primary" id="btn-qing-battle-play" style="width:100%;">
                 ${SVG_ICONS.bot} 立即試玩第一關卡 (STAGE 1-1)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hong Plaza Card -->
+        <div class="game-card animate-fade-in-up stagger-6" id="card-hong-plaza" data-category="action">
+          <div class="game-card-banner">
+            ${cardImg('hong-plaza')}
+            <div class="game-card-overlay"></div>
+            <span class="badge badge-category">動作 / 格鬥</span>
+            <span class="badge badge-warning game-card-status" style="background:linear-gradient(135deg,#b91c1c,#7f1d1d);color:#fff;">NEW</span>
+          </div>
+          <div class="game-card-content">
+            <h3>紅・惡魔來襲的廣場</h3>
+            <p>紅月之夜的橫向動作格鬥！踢擊連段、提膝格擋、看穿弱點，挑戰「紅學姐大戰5男」五連戰！</p>
+
+            <div class="game-card-tags">
+              <span class="tag">${SVG_ICONS.cpu} 故事模式</span>
+              <span class="tag">${SVG_ICONS.globe} 五連戰</span>
+              <span class="tag">${SVG_ICONS.smartphone} PK 雙人對戰</span>
+            </div>
+
+            <div class="game-card-actions">
+              <button class="btn btn-primary" id="btn-hong-plaza-play" style="width:100%;">
+                ${SVG_ICONS.bot} 立即開始
               </button>
             </div>
           </div>
@@ -779,6 +805,7 @@ export async function renderHome(container) {
   document.getElementById('btn-bomberman-single')?.addEventListener('click', () => navigate('/bomberman/story'));
   document.getElementById('btn-bomberman-multi')?.addEventListener('click', () => navigate('/bomberman/versus'));
   document.getElementById('btn-qing-battle-play')?.addEventListener('click', () => navigate('/qing-battle'));
+  document.getElementById('btn-hong-plaza-play')?.addEventListener('click', () => navigate('/hong-plaza'));
 
   // Initialize storage badge
   try {
