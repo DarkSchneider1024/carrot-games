@@ -501,8 +501,11 @@ function draw(dt) {
   beasts.drawHaz(0); for (const s of R.S) s[4]?.startsWith('bar:') || block(s); for (const p of R.P) beasts.plat(p, ledge) || ledge(p.x, p.y, p.w, 58); for (const i of G.items) drawItem(i);
   doors25(0);
   for (const d of G.drops) if (d.t > 2 || d.t * 8 % 2 > 1) { glow(d.x, d.y - 20, 40, d.k === 'heart' ? '#ff4060' : '#ffb050', .7); petal(d.x, d.y - 20, d.k === 'heart' ? 26 : 18, G.t * 2, d.k === 'heart' ? 2 : 9); }
-  for (const o of G.lie || []) { koDraw(ctx, IMG, o.k, o.x, o.y + 2, o.dir, o.t, o.h * 1.05, 1.1); if (o.g && o.m) gearDown(ctx, o.g, o.m, o.h * 1.05, o.x, o.y, o.dir, o.t, 1.1); }
-  for (const f of G.foes) if (f.x > cx - 200 && f.x < cx + VW + 200) drawFoe(f); if (G.boss && !G.boss.dead) drawBoss(G.boss); if (G.down?.b.kind) fallen(G.down);
+  // 前後層次：平台在後面、地面在前面。紅站在平台上時，站得比她低的地面怪物畫在她前面；放大招或從空中往下踢就回到前面
+  if (P.ground) P.lay = P.on ? P.y : null; else if (P.lay != null && (P.act || P.y > P.lay + 14)) P.lay = null;
+  const near = P.lay == null || P.dead || G.rift || P.bl || /^(ult|hyaku)$/.test(P.act || '') ? () => false : o => !o.fly && o.k !== 'bat' && o.k !== 'orb' && o.y > P.lay + 40, foesAt = n => {
+  for (const o of G.lie || []) if (near(o) === n) { koDraw(ctx, IMG, o.k, o.x, o.y + 2, o.dir, o.t, o.h * 1.05, 1.1); if (o.g && o.m) gearDown(ctx, o.g, o.m, o.h * 1.05, o.x, o.y, o.dir, o.t, 1.1); }
+  for (const f of G.foes) if (near(f) === n && f.x > cx - 200 && f.x < cx + VW + 200) drawFoe(f); }; foesAt(false); if (G.boss && !G.boss.dead) drawBoss(G.boss); if (G.down?.b.kind) fallen(G.down);
   RW.chaseDraw(dt);
   for (const g of P.ghosts) { ctx.globalAlpha = Math.min(.62, g.t * 4); (hrig || rig).draw(ctx, g.x, g.y, HS, g.d, g.c); } ctx.globalAlpha = 1;
   const BT = P.bl && P.bl.R !== R ? 0 : bladesTime(P, dt), BL = BT && P.bl;
@@ -512,7 +515,7 @@ function draw(dt) {
   if (BL) (BL.tiger ? tigerDraw : bladesDraw)(ctx, IMG, BL, BT, 0); if (G.rift) riftDraw(ctx, IMG, G.rift, 0);
   if (P.dead) P.kt = P.kt >= 0 ? P.kt + dt : P.ground ? 0 : -1; else P.kt = -1; if (P.kt >= 0 && koDraw(ctx, IMG, hero === 'hong' && G.flags.relic ? 'hong_red' : hero, P.x, P.y, P.dir, P.kt, 178)) ; else if (hrig) { if (!(P.inv > 0 && !P.nb && P.act !== 'ult' && P.hurt <= 0 && P.dash <= 0 && G.t * 14 % 2 < .7)) flipDraw(ctx, P, () => hrig.draw(ctx, P.x, P.y, HS, P.dir), hero === 'feather' ? '#ffe9b0' : '#ff5040'); }
   else if (!(P.inv > 0 && !P.nb && P.hurt <= 0 && P.dash <= 0 && G.t * 14 % 2 < .7)) { const w = f => P.act === 'mill' && whirl(ctx, IMG.fx_whirl, P.x, P.y + 6, P.at, 1.15, f); w(0); if (P.act === 'mill' && META.hs) { ctx.globalAlpha = standing(P.at); if (ctx.globalAlpha > .01) rig.draw(ctx, P.x, P.y, HS, P.dir); ctx.globalAlpha = 1; handstand(ctx, IMG, META.hs, P.x, P.y, HS, P.dir, P.at, G.flags.relic); } else flipDraw(ctx, P, () => rig.draw(ctx, P.x, P.y, HS, P.dir)); w(1); }
-  P.x = px0;
+  P.x = px0; foesAt(true);
   if (!hrig && P.act && P.act !== 'mill' && P.at > .06) glow(P.x + P.dir * rig.foot[0] * HS, P.y - HIPY + rig.foot[1] * HS, 46, '#ff2846', .8);
   if (BL) (BL.tiger ? tigerDraw : bladesDraw)(ctx, IMG, BL, BT, 1); if (G.rift) riftDraw(ctx, IMG, G.rift, 1);
   if (hero === 'feather') { if (P.act === 'power' && !P.go && P.chg > .02) chargeDraw(ctx, IMG, P.x + P.dir * 78, P.y - 116, P.dir, P.chg, G.t); else if (P.act === 'hyaku') chargeDraw(ctx, IMG, P.x + P.dir * 78, P.y - 116, P.dir, P.at, G.t); } else if (P.act === 'power') powerFx();
