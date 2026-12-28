@@ -55,7 +55,7 @@ const Snd = {
     const b = this.noise = this.ac.createBuffer(1, this.ac.sampleRate, this.ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     this.out = this.ac.createGain(); this.out.gain.value = this.sv * .95; const cp = this.ac.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 5; cp.attack.value = .003; cp.release.value = .16; this.out.connect(cp).connect(this.ac.destination); this.load(); },
   music(n) { if (this.cur === n) return; if (this.tr[this.cur]) this.tr[this.cur].pause(); this.cur = n; if (!n) return;
-    const a = this.tr[n] ||= Object.assign(new Audio(`media/${n}.mp3${V}`), { loop: n !== 'ending', volume: .55 }); this.vol(); a.currentTime = 0; a.play().catch(() => {}); },
+    const a = this.tr[n] ||= Object.assign(new Audio(`media/${n}.mp3${V}`), { loop: !['ending', 'finisher'].includes(n), volume: .55 }); this.vol(); a.currentTime = 0; a.play().catch(() => {}); },
   pause(p) { const a = this.tr[this.cur]; if (a) p ? a.pause() : a.play().catch(() => {}); },
   tone(f0, f1, t, v = .3, type = 'sine', at = 0) { const c = this.ac; if (!c) return; const o = c.createOscillator(), g = c.createGain(), n = c.currentTime + at; o.type = type; o.frequency.setValueAtTime(f0, n); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), n + t); g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.001, n + t); o.connect(g).connect(this.out); o.start(n); o.stop(n + t); },
   hiss(f0, f1, t, v = .3) { const c = this.ac; if (!c) return; const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), n = c.currentTime; s.buffer = this.noise; f.type = 'bandpass'; f.Q.value = 1.1; f.frequency.setValueAtTime(f0, n); f.frequency.exponentialRampToValueAtTime(f1, n + t); g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.001, n + t); s.connect(f).connect(g).connect(this.out); s.start(n, Math.random() * .3, t); },
@@ -108,7 +108,7 @@ function enter(id, at, dir = 1) {
   G.fade = 1; G.title = 3.2; cam(1, true); Snd.music(D.boss && !G.bossSeen ? null : D.music);
   const T = (d) => { if (!G.heard[id] && talk.has(id)) { G.heard[id] = 1; talk.start(id, d); } else d(); };
   if (D.boss && D.boss !== 1) { if (id === 'n3') G.flags.form = 4; G.boss = D.boss === 'demon' && G.flags.form ? beasts.form(id === 'd4' ? Math.min(3, G.flags.form) : G.flags.form) : beasts.boss(G.flags[NEXT[D.boss]] ? NEXT[D.boss] : D.boss); T(() => { G.bossSeen = 1; Snd.music(G.boss.form > 2 ? 'demon3' : D.music); G.boss.wait = Math.max(1.1, G.morph || 0); Snd.fx('big'); G.shake = 14; }); return; }
-  if (D.boss) { G.boss = makeBoss(); if (!G.bossSeen) { G.bossSeen = 1; G.mode = 'cut'; seq(['eye'], () => { G.mode = 'play'; T(() => { Snd.music('boss'); G.boss.wait = 1.6; }); }); } }
+  if (D.boss) { G.boss = makeBoss(); if (!G.bossSeen) { G.bossSeen = 1; G.mode = 'cut'; Snd.music('boss'); seq(['eye'], () => { G.mode = 'play'; T(() => { Snd.music('boss'); G.boss.wait = 1.6; }); }); } }
   else T(() => {});
 }
 function save(x, y) { G.cp = { room: R.id, x, y, flags: { ...G.flags }, max: P.max, heard: { ...G.heard }, t: G.t, hero, at: Date.now(), img: saves.shot() }; store.set(G.cp); }
@@ -195,7 +195,7 @@ function updBoss(b, dt) {
 function hitBoss(b, dmg, dir) { if (b.dead || b.wait > 0 || beasts.rushed(b)) return; if (b.form === 4 && (b.st === 'rest' || b.st === 'wind')) dmg *= 1.25; hitFoe(b, b.st === 'stagger' ? dmg * 1.4 : dmg, dir); if (b.st !== 'stagger') { b.poise += dmg; if (b.poise > (b.lim || 170) && !b.st.startsWith('leap') && !(b.kind && b.st === 'act')) { b.st = 'stagger'; b.t = 2.2; text(b.x, b.y - 320, '破綻！', '#fff', 34); Snd.fx('break'); G.slow = .5; drop(b.x - b.dir * 160, 420, 'heart'); } }
   if (b.hp <= 0 && b.kind) return bossDown(b);
   if (b.hp <= 0 && G.replay) { b.dead = 1; b.hp = 0; G.foes = []; G.shots = []; G.slow = 1.2; G.shake = 26; P.inv = 9; G.down = { b, t: 0 }; Snd.music(null); Snd.fx('big'); for (let i = 0; i < 60; i++) ember(b.x + rnd(-90, 90), b.y - rnd(0, 300)); G.after = { t: 1.7, f: () => REC.win() }; return; }
-  if (b.hp <= 0) { b.dead = 1; b.hp = 0; G.foes = []; G.mode = 'cut'; G.flags.clear = 1; Snd.music(null); Snd.fx('big'); seq(['finisher'], () => { G.mode = 'play'; talk.start('throne_end', () => chapterClear(G.ch)); }); } }
+  if (b.hp <= 0) { b.dead = 1; b.hp = 0; G.foes = []; G.mode = 'cut'; G.flags.clear = 1; Snd.music(null); Snd.fx('big'); Snd.music('finisher'); seq(['finisher'], () => { Snd.music(null); G.mode = 'play'; talk.start('throne_end', () => chapterClear(G.ch)); }); } }
 const NEXT = { king: 'king2', werewolf: 'dire', troll: 'colossus' };      // 關主的第二型態
 function bossDown(b) {
   b.hp = 0; G.shots = []; G.foes = []; G.slow = 1.2; G.stop = .25; G.shake = 26; Snd.fx('big'); P.inv = 3; P.act = null; for (let i = 0; i < 60; i++) ember(b.x + rnd(-90, 90), b.y - rnd(0, b.h));

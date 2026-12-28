@@ -68,7 +68,7 @@ export function createSystem({ G, IMG, ctx, VW, VH, DPR, ui, Snd, video, vd, men
     menu(`<h1>看影片</h1><h2>${L.length < MOV.length ? '破關後會多一部結局' : '全部影片都開了'}</h2>`, [['全部播放', () => run(L.map(m => m[0]))], ['返回', title]]); ui.className = 'slots'; const g = document.createElement('div'); g.className = 'grid mov';
     for (const [k, n] of L) { const b = document.createElement('button'); b.className = 'slot'; b.innerHTML = `<i style="background-image:url(media/mv_${k}.jpg${V})"></i><div><span class="n">${n}</span><span class="q">${{ opening: '23 秒', eye: '2 秒', crescent: '3 秒', phase2: '3 秒', finisher: '8 秒', ending: '23 秒' }[k]}</span></div>`; b.onclick = () => run([k]); b.onmouseenter = () => b.focus(); g.append(b); } ui.insertBefore(g, ui.lastChild); g.firstChild.focus();
   }
-  function run(l) { Snd.init(); const music = l.includes('ending'); ui.className = 'hide'; const next = () => { if (!l.length) { Snd.music(null); movies(); return; } const k = l.shift(); Snd.music(k === 'ending' ? 'ending' : null); video.play(k, next, true); }; next(); }
+  function run(l) { Snd.init(); const music = l.includes('ending'); ui.className = 'hide'; const next = () => { if (!l.length) { Snd.music(null); movies(); return; } const k = l.shift(); Snd.music(k === 'opening' ? null : ['ending', 'finisher'].includes(k) ? k : 'boss'); video.play(k, next, true); }; next(); }
 
   // ───── 地圖：走過的地方才會畫出來 ─────
   const CW = 320, CH = 360, seen = LS.get('hong-plaza-map', {}), sets = {}; let dirty = 0, tick = 0, M = null;
