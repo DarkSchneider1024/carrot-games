@@ -5,11 +5,11 @@ const MORE = { c5_m: '空白的那一頁', w5_m: '圍巾', w2_m: '十二副碗�
 export const ACTS = [
   { n: '序章　學院廣場', bg: 'bg_plaza', mu: 'stage', l: ['v:opening', 'plaza', 'c5', 'c5_m', 'throne', 'v:finisher', 'throne_end'] },
   { n: '第一章　黑森林', bg: 'bg_w1', mu: 'forest', l: ['w1', 'w5', 'w5_m', 'w7', 'w2', 'w2_m', 'w6', 'w6_m', 'w8', 'w3', 'w3_m', 'w4', 'dire', 'w4_end'] },
-  { n: '第二章　不眠墓園', bg: 'bg_s1', mu: 'crypt', l: ['s1', 's1_m', 's5', 's5_m', 's2', 's2_m', 's6', 's6_m', 's3', 's3_m', 's4', 'king2', 's4_end'] },
-  { n: '第三章　吃月亮的礦坑', bg: 'bg_g1', mu: 'mine', l: ['g1', 'g1_m', 'g5', 'g5_m', 'g2', 'g6', 'g6_m', 'g3', 'g3_m', 'g4', 'g4_end'] },
-  { n: '第四章　斷橋要塞', bg: 'bg_t1', mu: 'fort', l: ['t1', 't1_m', 't5', 't5_m', 't2', 't2_m', 't6', 't6_m', 't3', 't3_m', 't4', 'colossus', 't4_end'] },
+  { n: '第二章　不眠墓園', bg: 'bg_s1', mu: 'crypt', l: ['s1', 's1_m', 's5', 's5_m', 's8', 's2', 's2_m', 's6', 's6_m', 's7', 's3', 's3_m', 's4', 'king2', 's4_end'] },
+  { n: '第三章　吃月亮的礦坑', bg: 'bg_g1', mu: 'mine', l: ['g1', 'g1_m', 'g5', 'g5_m', 'g7', 'g2', 'g6', 'g6_m', 'g8', 'g3', 'g3_m', 'g4', 'g4_end'] },
+  { n: '第四章　斷橋要塞', bg: 'bg_t1', mu: 'fort', l: ['t1', 't1_m', 't5', 't5_m', 't7', 't2', 't2_m', 't6', 't6_m', 't8', 't3', 't3_m', 't4', 'colossus', 't4_end'] },
   { n: '第五章　圍城之夜', bg: 'bg_q', mu: 'siege', l: ['q', 'q2', 'q3', 'q_end'] },
-  { n: '終章　血月深淵', bg: 'bg_d1', mu: 'abyss', l: ['d1', 'd1_m', 'd5', 'd5_m', 'd2', 'd2_m', 'd6', 'd6_m', 'd3', 'd3_m', 'd4', 'demon2', 'demon3'] },
+  { n: '終章　血月深淵', bg: 'bg_d1', mu: 'abyss', l: ['d1', 'd1_m', 'd5', 'd5_m', 'd8', 'd2', 'd2_m', 'd6', 'd6_m', 'd9', 'd3', 'd3_m', 'd4', 'demon2', 'demon3'] },
   { n: '結局　月之女王', bg: 'cg_queen', mu: 'ending', l: ['d4_end', 'v:ending'] },
   { n: '二周目　金色的月亮', bg: 'bg_n1', mu: 'demon3', l: ['n1', 'fuse', 'front', 'dragon', 'n3_end'] },
 ];

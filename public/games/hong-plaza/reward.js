@@ -16,7 +16,7 @@ function boxes(D, boss) {
 function spot(id, D) {
   if (HID[id]) return HID[id]; const v = horiz(D);
   const ok = D.P.filter(p => !p[5] && !p[6] && p[2] >= 170 && p[1] >= (v ? 300 : 420) && (id !== 'c5' || p[1] >= 440)).map(p => [p[0] + p[2] / 2, p[1]]).filter(([x, y]) => (!v || x > 900 && x < D.w - 500) && !D.S.some(s => s[4] !== undefined ? false : x > s[0] - 70 && x < s[0] + s[2] + 70 && s[1] < y - 4 && s[1] + s[3] > y - 210) && !D.P.some(q => Math.abs(q[0] + q[2] / 2 - x) < q[2] / 2 + 60 && q[1] < y - 4 && q[1] > y - 200)
-    && !D.doors.some(d => Math.abs(d.x - x) < 260 && Math.abs(d.y - y) < 260) && !D.items.some(i => !['candle'].includes(i[0]) && Math.abs(i[1] - x) < 110 && Math.abs(i[2] - y) < 40) && !(D.amb || []).some(a => x > a.x - 60 && x < a.x + a.w + 60));
+    && !(D.haz || []).some(h => h[0] === 'fire' && Math.abs(h[1] - x) < 150 && h[2] > y - 20 && h[2] < y + 260) && !D.doors.some(d => Math.abs(d.x - x) < 260 && Math.abs(d.y - y) < 260) && !D.items.some(i => !['candle'].includes(i[0]) && Math.abs(i[1] - x) < 110 && Math.abs(i[2] - y) < 40) && !(D.amb || []).some(a => x > a.x - 60 && x < a.x + a.w + 60));
   if (!ok.length) { const g = D.S.filter(s => !s[4] && s[2] > 500 && s[1] >= 400).map(s => [s[0] + s[2] * .62, s[1]]); return g[g.length >> 1]; }
   let n = 0; for (const c of id) n = n * 31 + c.charCodeAt(0) >>> 0; const L = ok.sort((a, b) => a[1] - b[1]).slice(0, Math.max(1, Math.ceil(ok.length * .6))); return L[n % L.length];
 }
@@ -55,8 +55,8 @@ export function createReward({ G, IMG, ctx, VW, VH, Snd, glow, petal, banner, hu
   function cardStep(dt, press) { const c = G.card; if (!c) return null; c.t += dt; const go = c.t > 3.4 || c.t > .8 && (press.atk > 0 || press.jump > 0); for (const k in press) press[k] = 0; if (!go) return true; G.card = null; return c.d; }
   // ── 追逐：狼群從後面追上來 ──
   function chase(dt) {
-    const R = G.room, P = G.P, q = R.chase; if (!q || G.replay) return; let c = G.chase; if (!c) { if (P.x < q.from || P.x > q.to) return; c = G.chase = { x: P.x - 560, w: [0, 1, 2, 3].map(i => Object.assign(spawn('wolf', 0, 600), { off: i * 105 + (i % 2) * 22, y: 600, dir: 1, st: 'idle' })) }; Snd.fx('big'); G.shake = 14; banner('狼群追上來了', '往前跑，別停下來'); }
-    if (c.end) { c.end += dt; c.x -= 200 * dt; return; } if (P.x > q.to) { c.end = .01; Snd.fx('bell'); banner('甩掉狼群了', '牠們停在橋的另一頭'); return; }
+    const R = G.room, P = G.P, q = R.chase; if (!q || G.replay) return; let c = G.chase; if (!c) { if (P.x < q.from || P.x > q.to) return; c = G.chase = { x: P.x - 560, w: [0, 1, 2, 3].map(i => Object.assign(spawn(q.k || 'wolf', 0, 600), { shadow: q.k === 'asn',  off: i * 105 + (i % 2) * 22, y: 600, dir: 1, st: 'idle' })) }; Snd.fx('big'); G.shake = 14; banner(q.say?.[0] || '狼群追上來了', q.say?.[1] || '往前跑，別停下來'); }
+    if (c.end) { c.end += dt; c.x -= 200 * dt; return; } if (P.x > q.to) { c.end = .01; Snd.fx('bell'); banner(q.say?.[2] || '甩掉狼群了', q.say?.[3] || '牠們停在橋的另一頭'); return; }
     c.x = Math.max(c.x + q.v * dt, P.x - 470); if (P.dead) return; if (c.x > P.x - 46) { if (hurt(12, 1)) P.vx = 420; c.x = P.x - 440; }
     for (const f of G.foes) if (f.x < c.x - 60 && !f.dead) f.x = -9999; G.foes = G.foes.filter(f => f.x > -9000);
   }

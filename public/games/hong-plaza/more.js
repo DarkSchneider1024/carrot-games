@@ -39,17 +39,25 @@ const NEW = [
   ['w2', 'w6', 'w', ['step', 'arena'], { open: 1, time: 60, name: '狼群的獵場', sub: '限時清怪：一分鐘內打完三波有獎勵', bg: 'bg_w6', tone: '#0c0f18', led: 0, music: 'forest', petal: .2 }],
   ['w5', 'w7', 'w', ['flat', 'bridge', 'step', 'pits'], { open: 1, chase: { from: 520, v: 178 }, thin: 3, name: '狼嚎谷', sub: '追逐：不要被狼群追上', bg: 'bg_w7', tone: '#1a0812', led: 0, music: 'forest', petal: .5 }],
   ['w6', 'w8', 'w', ['trap', 'bridge', 'tower'], { open: 1, name: '獵人的陷阱場', sub: '機關：看準時機再過去', bg: 'bg_w8', tone: '#0a1416', led: 0, music: 'forest', petal: .15 }],
-  ['s1', 's5', 's', ['tower', 'pits', 'flat', 'arena', 'trap', 'bridge', 'step'], { name: '無名者的墓道', sub: '沒有名字的人，也有人記得', bg: 'bg_s5', tone: '#0a1216', led: 1, music: 'crypt', petal: .15 }],
-  ['s2', 's6', 's', ['bridge', 'step', 'arena', 'pits', 'tower', 'trap', 'arena'], { name: '骨燈長廊', sub: '每一盞燈，都是一個沒睡著的人', bg: 'bg_s6', tone: '#0a1418', led: 1, music: 'crypt', petal: .1 }],
-  ['g1', 'g5', 'g', ['flat', 'trap', 'step', 'arena', 'pits', 'tower', 'bridge'], { name: '地底的黑市', sub: '什麼都賣，什麼都不保證', bg: 'bg_g5', tone: '#120f0a', led: 2, music: 'mine', petal: 0 }],
-  ['g2', 'g6', 'g', ['pits', 'tower', 'arena', 'bridge', 'trap', 'flat', 'arena'], { name: '月光礦脈', sub: '牆壁裡有月亮在哭', bg: 'bg_g6', tone: '#0b120c', led: 2, music: 'mine', petal: 0 }],
-  ['t1', 't5', 't', ['step', 'flat', 'pits', 'arena', 'tower', 'trap', 'bridge'], { name: '燃燒的營地', sub: '守軍一百年前就走了', bg: 'bg_t5', tone: '#160f0c', led: 3, music: 'fort', petal: .1 }],
-  ['t2', 't6', 't', ['trap', 'bridge', 'arena', 'step', 'pits', 'flat', 'arena'], { name: '巨人的畫廊', sub: '牆上的畫，一年比一年大張', bg: 'bg_t6', tone: '#160f0c', led: 3, music: 'fort', petal: .1 }],
+  ['s1', 's5', 's', ['tower', 'pits', 'flat'], { name: '無名者的墓道', sub: '沒有名字的人，也有人記得', bg: 'bg_s5', tone: '#0a1216', led: 1, music: 'crypt', petal: .15 }],
+  ['s5', 's8', 's', ['trap', 'bridge', 'tower'], { open: 1, name: '沉睡的石棺室', sub: '機關：看準時機再過去', bg: 'bg_s8', tone: '#0a1416', led: 1, music: 'crypt', petal: .1 }],
+  ['s2', 's6', 's', ['step', 'arena'], { open: 1, time: 70, name: '骨燈長廊', sub: '限時清怪：在時間內打完三波有獎勵', bg: 'bg_s6', tone: '#0a1418', led: 1, music: 'crypt', petal: .1 }],
+  ['s6', 's7', 's', ['flat', 'step', 'pits', 'bridge'], { open: 1, chase: { k: 'horse', from: 520, v: 182, say: ['送葬的馬隊衝過來了', '往前跑，別停下來', '甩掉馬隊了', '馬蹄聲慢慢走遠了'] }, thin: 3, name: '送葬大道', sub: '追逐：不要被馬隊追上', bg: 'bg_s7', tone: '#0a1218', led: 1, music: 'crypt', petal: .3 }],
+  ['g1', 'g5', 'g', ['flat', 'step', 'pits'], { name: '地底的黑市', sub: '什麼都賣，什麼都不保證', bg: 'bg_g5', tone: '#120f0a', led: 2, music: 'mine', petal: 0 }],
+  ['g5', 'g7', 'g', ['step', 'bridge', 'flat', 'pits'], { open: 1, chase: { k: 'grider', from: 520, v: 186, say: ['討債的騎兵追上來了', '往前跑，別停下來', '甩掉騎兵了', '他們在後面吵著誰要負責'] }, thin: 3, name: '崩塌的坑道', sub: '追逐：不要被哥布林騎兵追上', bg: 'bg_g7', tone: '#14100a', led: 2, music: 'mine', petal: 0 }],
+  ['g2', 'g6', 'g', ['pits', 'arena'], { open: 1, time: 75, name: '月光礦脈', sub: '限時清怪：在時間內打完三波有獎勵', bg: 'bg_g6', tone: '#0b120c', led: 2, music: 'mine', petal: 0 }],
+  ['g6', 'g8', 'g', ['tower', 'trap', 'bridge'], { open: 1, name: '老舊的機關工坊', sub: '機關：看準時機再過去', bg: 'bg_g8', tone: '#140f08', led: 2, music: 'mine', petal: 0 }],
+  ['t1', 't5', 't', ['step', 'flat', 'tower'], { name: '燃燒的營地', sub: '守軍一百年前就走了', bg: 'bg_t5', tone: '#160f0c', led: 3, music: 'fort', petal: .1 }],
+  ['t5', 't7', 't', ['bridge', 'trap', 'step'], { open: 1, name: '守軍的機關庭', sub: '機關：看準時機再過去', bg: 'bg_t7', tone: '#160f0c', led: 3, music: 'fort', petal: .1 }],
+  ['t2', 't6', 't', ['flat', 'arena'], { open: 1, time: 80, name: '巨人的畫廊', sub: '限時清怪：在時間內打完三波有獎勵', bg: 'bg_t6', tone: '#160f0c', led: 3, music: 'fort', petal: .1 }],
+  ['t6', 't8', 't', ['pits', 'flat', 'bridge', 'step'], { open: 1, chase: { k: 'tank', from: 520, v: 188, say: ['重裝守衛追上來了', '往前跑，別停下來', '甩掉守衛了', '他們停在橋頭，沒有再追'] }, thin: 3, name: '崩落的大橋', sub: '追逐：不要被守衛追上', bg: 'bg_t8', tone: '#160f10', led: 3, music: 'fort', petal: .2 }],
   ['plaza', 'c5', 'c', ['step', 'pits', 'arena', 'tower'], { name: '赤紅圖書館', sub: '每一本書，都停在同一頁', bg: 'bg_c5', tone: '#17070d', led: 1, music: 'stage', petal: .4 }],
-  ['d1', 'd5', 'd', ['bridge', 'flat', 'tower', 'arena', 'trap', 'pits', 'step'], { name: '倒懸之城', sub: '天空在腳下，地面在頭上', bg: 'bg_d5', tone: '#16040a', led: 1, music: 'abyss', petal: .8 }],
-  ['d2', 'd6', 'd', ['step', 'trap', 'arena', 'bridge', 'pits', 'tower', 'arena'], { name: '血月花園', sub: '這裡種的，是沒說出口的願望', bg: 'bg_d6', tone: '#16040a', led: 1, music: 'abyss', petal: 1.4 }],
+  ['d1', 'd5', 'd', ['bridge', 'flat', 'tower'], { name: '倒懸之城', sub: '天空在腳下，地面在頭上', bg: 'bg_d5', tone: '#16040a', led: 1, music: 'abyss', petal: .8 }],
+  ['d5', 'd8', 'd', ['flat', 'pits', 'step', 'bridge'], { open: 1, chase: { k: 'asn', from: 520, v: 192, say: ['影子追上來了', '往前跑，別停下來', '甩掉影子了', '它們退回窗戶後面去了'] }, thin: 3, name: '關著窗的街', sub: '追逐：不要被影子追上', bg: 'bg_d8', tone: '#16040a', led: 1, music: 'abyss', petal: .8 }],
+  ['d2', 'd6', 'd', ['bridge', 'arena'], { open: 1, time: 90, name: '血月花園', sub: '限時清怪：在時間內打完三波有獎勵', bg: 'bg_d6', tone: '#16040a', led: 1, music: 'abyss', petal: 1.4 }],
+  ['d6', 'd9', 'd', ['trap', 'pits', 'trap'], { open: 1, name: '停住的鐘室', sub: '機關：看準時機再過去', bg: 'bg_d9', tone: '#16040a', led: 1, music: 'abyss', petal: .5 }],
 ];
-const BACKUP = { w7: 'bg_w4', w8: 'bg_w5', w5: 'bg_w1', w6: 'bg_w3', s5: 'bg_s1', s6: 'bg_s3', g5: 'bg_g1', g6: 'bg_g3', t5: 'bg_t1', t6: 'bg_t2', c5: 'bg_hall', d5: 'bg_d1', d6: 'bg_d2' };
+const BACKUP = { s7: 'bg_s5', s8: 'bg_s6', g7: 'bg_g1', g8: 'bg_g5', t7: 'bg_t5', t8: 'bg_t1', d8: 'bg_d5', d9: 'bg_d2', w7: 'bg_w4', w8: 'bg_w5', w5: 'bg_w1', w6: 'bg_w3', s5: 'bg_s1', s6: 'bg_s3', g5: 'bg_g1', g6: 'bg_g3', t5: 'bg_t1', t6: 'bg_t2', c5: 'bg_hall', d5: 'bg_d1', d6: 'bg_d2' };
 // 補怪：在夠寬的地面上，避開機關、門、既有的怪與進場處
 function crowd(D, z) {
   const m = MOB[z], add = []; let n = 0;
