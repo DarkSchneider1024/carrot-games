@@ -56,6 +56,7 @@ const renderBigTwo = lazyPage(() => import('./pages/big-two/big-two.js'), 'rende
 const renderBomberman = lazyPage(() => import('./pages/bomberman/bomberman.js'), 'renderBomberman');
 const renderQingBattle = lazyPage(() => import('./pages/qing-battle/qing-battle.js'), 'renderQingBattle');
 const renderHongPlaza = lazyPage(() => import('./pages/hong-plaza/hong-plaza.js'), 'renderHongPlaza');
+const renderPlayers = lazyPage(() => import('./pages/players/players.js'), 'renderPlayers');
 const renderGameGuide = lazyPage(() => import('./pages/guide/guide.js'), 'renderGameGuide');
 
 registerRoute('/', renderHome);
@@ -70,6 +71,7 @@ registerRoute('/bomberman', renderBomberman);
 registerRoute('/bomberman/:mode', renderBomberman);
 registerRoute('/qing-battle', renderQingBattle);
 registerRoute('/hong-plaza', renderHongPlaza);
+registerRoute('/players', renderPlayers);
 registerRoute('/pwa-guide', renderPwaGuide);
 registerRoute('/guide', renderGameGuide);
 

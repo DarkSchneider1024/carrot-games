@@ -7,6 +7,7 @@ import { SVG_ICONS } from '../../components/icons.js';
 import { navigate } from '../../router.js';
 import { showModal } from '../../components/modal.js';
 import { showToast } from '../../components/toast.js';
+import { trackPlay } from '../../network/play-tracker.js';
 
 export async function renderHongPlaza(container) {
   container.innerHTML = `
@@ -19,7 +20,7 @@ export async function renderHongPlaza(container) {
           </button>
           <div class="topbar-title">
             <span class="game-name">紅・惡魔來襲的廣場</span>
-            <span class="badge badge-warning">兩輪故事・圍城・打王回顧・PK 對戰</span>
+            <span class="badge badge-warning">故事模式・圍城・打王回顧・PK 對戰</span>
           </div>
         </div>
         <div class="topbar-actions">
@@ -142,7 +143,14 @@ export async function renderHongPlaza(container) {
     });
   }
 
+  // 登入的玩家才記錄；標題、載入、暫停不算遊玩時間
+  const stopTrack = trackPlay('hong-plaza', {
+    active: () => !['load', 'title', 'pause', undefined].includes(iframe?.contentWindow?.GAME?.mode),
+    progress: () => localStorage.getItem('hong-plaza-prog')
+  });
+
   return () => {
+    stopTrack();
     if (iframe) iframe.src = 'about:blank';
   };
 }

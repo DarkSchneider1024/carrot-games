@@ -208,6 +208,8 @@ function _renderAuthFormModal() {
           <span style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--color-bg-card);padding:0 8px;font-size:12px;color:var(--color-text-muted);">或快速登入</span>
         </div>
 
+        <p style="margin:0 0 10px;font-size:0.75rem;color:var(--color-text-muted);text-align:center;">登入後會記錄你玩過的遊戲、時間與進度，站長看得到。</p>
+
         <!-- Social & Guest Buttons -->
         <div style="display:flex;flex-direction:column;gap:8px;">
           <button class="btn btn-secondary" id="btn-google-auth" style="width:100%;justify-content:center;">
