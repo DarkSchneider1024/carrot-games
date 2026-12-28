@@ -63,7 +63,10 @@ export function extend(ROOMS, CHAPTERS) {
   for (const c of CHAPTERS) for (const id of c.rooms || []) if (!ROOMS[id].boss) mix(ROOMS[id], c.id);
 }
 // 關主門前一定有音樂盒：補滿體力，倒下也從這裡再來
-export function rest(ROOMS) { for (const id in ROOMS) for (const d of ROOMS[id].doors || []) if (ROOMS[d.to]?.boss && !ROOMS[id].items.some(i => i[0] === 'save' && Math.abs(i[1] - d.x) < 420 && Math.abs(i[2] - d.y) < 40)) ROOMS[id].items.push(['save', d.x - (d.dir || 1) * 190, d.y]); }
+export function rest(ROOMS) { for (const id in ROOMS) for (const d of ROOMS[id].doors || []) if (ROOMS[d.to]?.boss && !ROOMS[id].items.some(i => i[0] === 'save' && Math.abs(i[1] - d.x) < 420 && Math.abs(i[2] - d.y) < 40)) ROOMS[id].items.push(['save', d.x - (d.dir || 1) * 190, d.y]);
+  // 同一層的音樂盒不要擠在一起：700 以內只留靠出口的那個
+  for (const id in ROOMS) { const A = ROOMS[id].items, sv = A.filter(i => i[0] === 'save'), out = sv.filter(a => sv.some(b => b !== a && Math.abs(a[2] - b[2]) < 60 && Math.abs(a[1] - b[1]) < 700 && b[1] > a[1])); if (out.length) ROOMS[id].items = A.filter(i => !out.includes(i)); }
+}
 export const backup = id => BACKUP[id];
 // 鎖門連戰：走進場地中間就關門，一波一波打完才開
 export function createAmbush({ G, spawn, banner, drop, Snd }) {

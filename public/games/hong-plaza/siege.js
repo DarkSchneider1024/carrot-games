@@ -68,9 +68,11 @@ export function createSiege({ G, IMG, ctx, VW, VH, DPR, Snd, glow, drawText, vit
   const say = (n, s, t = 2.8) => { S.msg = { n, s, t }; };
   function wave() {
     S.w++; S.ck = { w: S.w, kill: S.kill, score: S.score, time: S.time }; for (const L of S.lads) if (L.st !== 'break') snap(L, 1);
-    if (S.w < WAVES.length) { S.i = 0; S.next = 1.6; S.ln = .8; say(WAVES[S.w].n, S.w ? '城垛補好了一些' : '牠們會扛梯子來爬牆，把梯子射斷'); S.cover = Math.min(100, S.cover + 35); S.hp = Math.min(S.max, S.hp + 25); Snd.fx('bell'); }
-    else if (!S.boss) { S.boss = { x: 0, z: .62, hp: 7500, mx: 7500, a: 0, st: 'in', t: 2.2, core: 0, cores: [], n: 0, flash: 0 }; S.cover = 100; S.hp = Math.min(S.max, S.hp + 40); say('血月攻城獸', '打掉發光的紅色核心，讓牠停下來'); Snd.music('boss'); Snd.fx('big'); S.shake = 16; }
+    if (S.w < WAVES.length) { S.i = 0; S.next = 1.6; S.ln = .8; say(WAVES[S.w].n, S.w ? '城垛補好了一些' : '牠們會扛梯子來爬牆，把梯子射斷'); S.cover = Math.min(100, S.cover + 35); S.hp = Math.min(S.max, S.hp + 25); Snd.fx('bell'); chat(S.w === 1 ? 'q2' : ''); }
+    else if (!S.boss) { S.boss = { x: 0, z: .62, hp: 7500, mx: 7500, a: 0, st: 'in', t: 2.2, core: 0, cores: [], n: 0, flash: 0 }; S.cover = 100; S.hp = Math.min(S.max, S.hp + 40); say('血月攻城獸', '打掉發光的紅色核心，讓牠停下來'); Snd.music('boss'); Snd.fx('big'); S.shake = 16; chat('q3'); }
   }
+  // 波與波之間的插話，每個紀錄只播一次
+  function chat(k) { if (!k || G.replay || !talk.has(k) || (G.heard ||= {})[k]) return; G.heard[k] = 1; M.down = false; talk.start(k, () => { G.mode = 'siege'; }); }
   const mk = (k, o) => { const c = { ...E[k] }; c.hp = Math.round(c.hp * (S.boss ? 2.6 : WAVES[S.w]?.hp || 1)); return { ...c, k, x: 0, z: 0, a: rnd(0, 5), mx: c.hp, st: 'go', t: rnd(1, 2.6), stop: 1, flash: 0, tx: rnd(-.7, .7), ...o }; };
   const spawn = (k, n) => { for (let i = 0; i < n; i++) { const c = E[k], arch = c.shoot && (k !== 'bone' || i % 2 === 0); S.foes.push(mk(k, { x: clamp(((i + .5) / n * 2 - 1) * .9 + rnd(-.1, .1), -.95, .95), z: rnd(0, .03) - i * .035, shoot: arch ? 1 : 0, stop: arch ? c.mage ? rnd(.3, .42) : k === 'troll' ? rnd(.72, .82) : rnd(.45, .75) : 1 })); } };
   const freeSlot = () => { const q = [0, 1, 2, 3].filter(i => !S.lads.some(L => L.i === i && L.st !== 'break') && !S.foes.some(f => f.st === 'top' && f.i === i && f.hp > 0)); return q.length ? q[Math.random() * q.length | 0] : -1; };

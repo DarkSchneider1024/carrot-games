@@ -1,4 +1,5 @@
 // 紅的兩套服裝：功夫紅（拳腳系）、羽毛禮服紅（法師系）。招式沿用同一組按鍵，各有自己的招式表
+import { flipOn } from './moves.js';
 export const DATA = {}, OUT = ['kungfu', 'feather'], KEYOF = { kungfu: 'kf', feather: 'fd' };
 export const HEROES = { hong: '原版紅', kungfu: '功夫紅', feather: '羽毛禮服紅' };
 export async function loadOutfits(load, V) { await Promise.all(OUT.flatMap(n => { const k = KEYOF[n]; return [fetch(`art/outfit/${k}.json${V}`).then(r => r.json()).then(d => { DATA[n] = d; }), ...['', '_head', '_shot'].map(s => load(`o_${n}${s}`, `art/outfit/${k}${s}.webp${V}`))]; }).concat([['sword', 'sword'], ['plume', 'feather']].map(([a, b]) => load('o_feather_' + a, `art/outfit/fd_${b}.webp${V}`)), load('o_kungfu_tiger', `art/outfit/kf_tiger.webp${V}`))); }
@@ -98,7 +99,7 @@ export class OutfitRig {
     if (o.dash > 0) { this.cur = 'dash'; return back ? this.pose('dodge', .14, K(34), { still: 1 }) : this.id === 'kungfu' ? this.pose('dash', .1, K(34)) : this.pose('float_dash', .3, K(34), { still: 1 }); }
     if (c?.seq) { this.cur = o.act; const q = c.seq.filter(s => s[0] <= o.at).pop() || c.seq[0]; let t = q[2] + (o.at - q[0]) * q[3]; if (q[4]) t = q[2] + (t - q[2]) % q[4][1]; return this.pose(q[1], t, K(q[4] ? 240 : 60), { still: 1, fx: !!q[4] }); }
     if (c) { this.cur = o.act; let t = (c.from || 0) + o.at * (c.sp || 1); if (c.map) t = at(c.map, o.at, 1); if (c.loop && t > c.loop[0]) t = c.loop[0] + (t - c.loop[0]) % c.loop[1]; return this.pose(c.an, t, K(o.act === 'mill' || o.act === 'hyaku' ? 240 : 70), { fx: this.id === 'kungfu' ? o.act !== 'storm' : o.act === 'ult' && !c.blades }); }
-    if (!o.ground) return loop(o.vy < 0 ? 'rise' : 'fall', 18); if (o.crouch || (o.lock > .05 && o.slam)) return loop('crouch', 20);
+    if (flipOn(o)) { this.cur = 'twirl'; return this.id === 'kungfu' ? this.pose('jump', .45, K(34), { still: 1 }) : this.pose('victory', 1, K(34), { still: 1 }); } if (!o.ground) return loop(o.vy < 0 ? 'rise' : 'fall', 18); if (o.crouch || (o.lock > .05 && o.slam)) return loop('crouch', 20);
     if (win) { if (this.cur !== 'win') { this.cur = 'win'; this.t = 0; } const v = this.d.anims.victory; return this.pose('victory', Math.min(this.t, this.id === 'kungfu' ? .95 : 1.3), K(16), { still: 1 }); }
     const v = o.vx * o.dir; if (Math.abs(v) > 45) { const a = v > 0 ? 'run' : 'walk', n = this.d.anims[a].d; this.cur = a; this.ph = (((this.ph || 0) + v * dt / (v > 0 ? 165 : 140)) % 1 + 1) % 1; return this.pose(a, this.ph * n, K(24)); }
     loop(calm ? 'idle' : 'ready_stance', 14);

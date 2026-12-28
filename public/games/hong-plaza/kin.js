@@ -4,7 +4,7 @@ import { cloth } from './cloth.js';
 import { sideLegs } from './walk.js';
 let SRC = {};
 const B = {}, I = {}, cos = Math.cos, sin = Math.sin, PI = Math.PI, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = u => u * u * (3 - 2 * u);
-const GEAR = 'bow arrow axe greathelm xbow hatchet wshield claws sling pot hammer dagger tower mace wolfhelm redcap cleaver wizhat staff fireball club hornhelm spear magecape gbomb wa_whx wa_asn wa_gred wa_gmage wa_axe wa_bsw wa_arch wa_tank wt_gxb wt_wxb wt_arch'.split(' ');
+const GEAR = 'saber bow arrow axe greathelm xbow hatchet wshield claws sling pot hammer dagger tower mace wolfhelm redcap cleaver wizhat staff fireball club hornhelm spear magecape gbomb wa_whx wa_asn wa_gred wa_gmage wa_axe wa_bsw wa_arch wa_tank wt_gxb wt_wxb wt_arch'.split(' ');
 export async function loadKin(load, V, IMG) {
   Object.assign(B, await (await fetch('art/bone/bone.json' + V)).json()); const dark = ['h_fu_d', 'h_fl_d', 'h_bu_d', 'h_bl_d', 'b_wing_d', 'w_fl_d', 'w_hl_d', 'd_fl_d', 'd_hl_d'];
   await Promise.all([...[...Object.keys(B).filter(k => !k.endsWith('_d')), ...dark].map(k => load('kn_' + k, `art/bone/${k}.webp${V}`)), ...GEAR.map(k => load('gr_' + k, `art/gear/${k}.webp${V}`))]);

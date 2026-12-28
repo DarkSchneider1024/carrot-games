@@ -90,3 +90,15 @@ export const LOCO = {
   crouch: () => pose({ lean: 24, lFu: 78, lFl: -34, lBu: 44, lBl: -62, lBt: -30, aFu: 10, aFl: 50, aBu: 30, aBl: 80, head: -8 }),
   hurt: () => pose({ lean: -22, chest: -8, head: -12, lFu: 26, lFl: -6, lBu: -14, lBl: -34, aFu: 34, aFl: 60, aBu: 56, aBl: 84 }),
 };
+// 二段跳：抱膝前空翻一圈再打開。o.fl＝翻了幾秒（沒在翻＝空的）
+export const FLIP = .44;
+export const TUCK = () => pose({ plant: 0, lean: 30, chest: 14, head: 16, lFu: 112, lFl: -30, lFt: -14, lBu: 96, lBl: -44, lBt: -30, aFu: 62, aFl: 92, aBu: 54, aBl: 96 });
+export const flipOn = o => o.fl !== undefined && o.fl < FLIP && !o.ground && !o.act && !(o.dash > 0) && !(o.hurt > 0) && !(o.stun > 0);
+export function flipTick(o, dt) { if (o.fl === undefined) return; o.fl += dt; if (!flipOn(o)) o.fl = undefined; }
+// 學院服以腰為中心翻一圈；裙襬長的服裝改成原地旋身兩圈（tw＝光帶顏色），不會頭下腳上
+export function flipDraw(c, o, draw, tw) {
+  if (!flipOn(o)) return draw(); const u = Math.min(1, o.fl / FLIP), q = 1 - (1 - u) * (1 - u); c.save(); c.translate(o.x, o.y - 92);
+  if (!tw) { c.rotate(o.dir * q * Math.PI * 2); c.translate(-o.x, -o.y + 92); draw(); c.restore(); return; }
+  const a = q * Math.PI * 4, k = Math.cos(a), sx = Math.sign(k || 1) * Math.max(.3, Math.abs(k)), arc = f => { c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; for (const [y, r, w, d] of [[18, 82, 9, 0], [-34, 58, 6, 2.2]]) { c.globalAlpha = (1 - u) * .9; c.strokeStyle = tw; c.lineWidth = w * (1 - u * .6); c.beginPath(); const b = a * o.dir + d; for (let i = 0; i <= 14; i++) { const t = b - i * .16, z = Math.sin(t); if ((z > 0) !== f) { c.stroke(); c.beginPath(); continue; } c.lineTo(Math.cos(t) * r, y + z * r * .26); } c.stroke(); } c.restore(); };
+  arc(false); c.save(); c.scale(sx, 1); c.translate(-o.x, -o.y + 92); draw(); c.restore(); arc(true); c.restore();
+}

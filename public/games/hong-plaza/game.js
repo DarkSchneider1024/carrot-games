@@ -2,7 +2,7 @@
 import { isTouch } from './device.js';
 import { admin, initAdmin, verMark } from './admin.js';
 import { Rig, mix } from './rig.js';
-import { CLIPS as CL0, clipPose, LOCO, stepRate } from './moves.js';
+import { CLIPS as CL0, clipPose, LOCO, stepRate, TUCK, flipOn, flipTick, flipDraw } from './moves.js';
 import { whirl } from './whirl.js';
 import { handstand, standing } from './handstand.js';
 import { stride, solve, drawLeg, loadLegs, sideLegs } from './walk.js';
@@ -12,6 +12,7 @@ import { DOJO, createTutor } from './tutor.js';
 import { createRecall } from './recall.js';
 import { createBeasts, KIND } from './beasts.js';
 import { createTalk } from './talk.js';
+import { HOOK } from './story.js';
 import { createTouch } from './touch.js';
 import { loadPose, hasPose, lordDraw, lordCut, koDraw } from './pose.js';
 import { createSiege } from './siege.js';
@@ -113,6 +114,12 @@ function enter(id, at, dir = 1) {
   if (D.boss && D.boss !== 1) { if (id === 'n3') G.flags.form = 4; G.boss = D.boss === 'demon' && G.flags.form ? beasts.form(id === 'd4' ? Math.min(3, G.flags.form) : G.flags.form) : beasts.boss(G.flags[NEXT[D.boss]] ? NEXT[D.boss] : D.boss); T(() => { G.bossSeen = 1; Snd.music(G.boss.form > 2 ? 'demon3' : D.music); G.boss.wait = Math.max(1.1, G.morph || 0); Snd.fx('big'); G.shake = 14; }); return; }
   if (D.boss) { G.boss = makeBoss(); if (!G.bossSeen) { G.bossSeen = 1; G.mode = 'cut'; Snd.music('boss'); seq(['eye'], () => { G.mode = 'play'; T(() => { Snd.music('boss'); G.boss.wait = 1.6; }); }); } }
   else T(() => {});
+}
+// 房間走到一半的劇情（劇本代號＝房間_m）：站穩、附近沒有怪、不在圍攻戰裡才播，不會打斷戰鬥
+function midTalk() {
+  const k = R.id + '_m'; if (G.heard[k] || G.replay || G.boss || R.on || !P.ground || P.act || P.on || P.hurt > 0 || P.dead || P.inv > 0 || !talk.has(k)) return;
+  const u = R.h > 1000 ? (R.down ? P.y / R.h : 1 - P.y / R.h) : P.x / R.w; if (u < .56 || G.shots.some(s => s.foe) || G.foes.some(f => !f.dead && Math.abs(f.x - P.x) < 420 && Math.abs(f.y - P.y) < 300)) return;
+  G.heard[k] = 1; for (const q in press) press[q] = 0; P.vx = 0; talk.start(k, () => { P.inv = Math.max(P.inv, 1); });
 }
 function save(x, y) { G.cp = { room: R.id, x, y, flags: { ...G.flags }, max: P.max, heard: { ...G.heard }, t: G.t, hero, at: Date.now(), img: saves.shot() }; store.set(G.cp); }
 // 手動存檔的內容：平常記現在站的位置與體力；關主戰、圍攻戰或人在半空中，記上一個音樂盒
@@ -221,7 +228,7 @@ function dragonRoom(id, b, key) {
 }
 function chapterClear(i) {
   const c = CHAPTERS[i], n = CHAPTERS[i + 1]; if (!n || n.ng) return ending(!n); if (i + 1 < NG) prog.set(i + 1); const had = c.siege ? G.cp?.max || 0 : P?.max || 0; G.mode = 'clear'; Snd.music(null); Snd.fx('bell');
-  menu(`<h1>得到「${c.pow[0]}」</h1><h2>${c.pow[1]}<br>打倒了${c.boss}</h2>`, [['前往' + n.n, () => chapter(i + 1, had)], ['換裝再前往', () => dress(() => chapter(i + 1, had), () => chapterClear(i))], ['回標題', title]]);
+  menu(`<h1>得到「${c.pow[0]}」</h1><h2>${c.pow[1]}<br>打倒了${c.boss}${HOOK[i] ? `<br><br><b style="color:#ff9aab;font-weight:500">${HOOK[i]}</b>` : ''}</h2>`, [['前往' + n.n, () => chapter(i + 1, had)], ['換裝再前往', () => dress(() => chapter(i + 1, had), () => chapterClear(i))], ['回標題', title]]);
 }
 const NG = CHAPTERS.findIndex(c => c.ng);   // prog 7＝打完一周目，標題會多出二周目
 const prog = { get() { if (admin.on()) return 9; try { return +localStorage.getItem('hong-plaza-prog') || 0; } catch { return 0; } }, set(v) { try { if (v > (+localStorage.getItem('hong-plaza-prog') || 0)) localStorage.setItem('hong-plaza-prog', v); } catch {} } };
@@ -275,7 +282,7 @@ function updPlayer(dt) {
       if (press.jump > 0 && P.act !== 'dive' && !P.lock) {
         if (P.ground && keys.down && P.on) { press.jump = 0; P.dropT = .22; P.y += 6; P.ground = false; P.coy = 0; }
         else if (P.coy > 0) { press.jump = 0; P.vy = -800; P.coy = 0; P.ground = false; P.jumps = 1; P.act = null; Snd.fx('jump'); }
-        else if (G.flags.relic && P.jumps < 2) { press.jump = 0; P.vy = -860; P.jumps = 2; P.act = null; Snd.fx('jump'); G.fx.push({ k: 'impact', x: P.x, y: P.y, s: 170, t: .1, T: .35 }); }
+        else if (G.flags.relic && P.jumps < 2) { press.jump = 0; P.vy = -860; P.jumps = 2; P.act = null; P.fl = 0; Snd.fx('jump'); Snd.fx('swing'); G.fx.push({ k: 'impact', x: P.x, y: P.y, s: 170, t: .1, T: .35 }); }
       }
       if (P.vy < -300 && !keys.jump && P.act !== 'mill' && P.jumps === 1) P.vy += 1400 * dt;        // 放開跳鍵會跳矮一點；第二段一律跳滿
       P.vy = Math.min(P.act === 'dive' ? 1250 : 950, P.vy + (P.act === 'mill' && !P.ground ? 500 : GRAV) * dt);
@@ -373,7 +380,7 @@ function step(dt) {
   if (G.mode !== 'play') return; if (G.tut) { tutor.step(dt); if (!G.tut) return; } G.t += dt; G.morph = Math.max(0, (G.morph || 0) - dt); if (G.down) G.down.t += dt; if (G.lie?.length) { for (const o of G.lie) { o.t += dt; const y = o.y; if (o.fl === undefined) { const q = floorAt(o.x, o.y + 260, 262); o.fl = q === null ? 600 : q; } o.y = Math.min(o.fl, y + 900 * dt); } G.lie = G.lie.filter(o => o.t < 1.1); } if (G.after && (G.after.t -= dt) <= 0) { const f = G.after.f; G.after = null; G.down = null; return f(); } R.t += dt; for (const k in press) press[k] -= dt;
   if (G.stop > 0) { G.stop -= dt; return; } if (G.slow > 0) { G.slow -= dt; dt *= .35; }
   for (const p of R.P) { p.px = p.x; p.py = p.y; if (p.T && !p.m) { const s = Math.sin(R.t * 2 * Math.PI / p.T); p.x = p.bx + p.ax * s; p.y = p.by + p.ay * s; } }
-  beasts.hazards(dt); updPlayer(dt); if (P.bl && G.mode === 'play') tigerHit(); riftTick(dt); ambush.step(dt); if (G.mode !== 'play') return;
+  beasts.hazards(dt); updPlayer(dt); if (P.bl && G.mode === 'play') tigerHit(); riftTick(dt); midTalk(); if (G.mode !== 'play') return; ambush.step(dt); if (G.mode !== 'play') return;
   for (const f of G.foes) if (Math.abs(f.x - P.x) < 1300) updFoe(f, dt); G.foes = G.foes.filter(f => !f.dead && f.hp > 0); if (G.boss && !G.boss.dead) updBoss(G.boss, dt);
   for (const s of G.shots) {
     if (s.wait > 0) { s.wait -= dt; continue; } s.t -= dt; s.x += s.vx * dt; s.y += s.vy * dt;
@@ -403,8 +410,8 @@ function step(dt) {
 function cam(dt, snap) { const D = G.boss, tx = clamp(D?.form === 4 ? Math.min(P.x - 150, 130 + P.x * .3) : P.x + P.dir * 90 + (D?.kind === 'dtail' ? 130 : 0) - VW / 2, 0, R.w - VW), ty = clamp(P.y - 430, 0, R.h - VH), k = snap ? 1 : 1 - Math.exp(-5 * dt); G.cam.x = lerp(G.cam.x, tx, k); G.cam.y = lerp(G.cam.y, ty, k); }
 function ghost(t, col) { const c = P.ghosts.length < 5 ? document.createElement('canvas') : P.ghosts.shift().c, src = (hrig || rig).canvas; c.width = src.width; c.height = src.height; const g = c.getContext('2d'); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); P.ghosts.push({ c, x: P.x, y: P.y, d: P.dir, t }); }
 function anim(dt) {
-  if (hrig) { P.still = P.ground && !P.act && Math.abs(P.vx) < 12 ? (P.still || 0) + dt : 0; hrig.live(P, dt, { hurt: P.dead || P.hurt > 0, calm: !G.boss && P.still > .8, look: P.still > 2 }); if (P.dash > 0) { P.gt = (P.gt || 0) - dt; if (P.gt <= 0) { P.gt = .06; ghost(.28, hero === 'feather' ? '#ffe2a0a0' : '#ff1f44a0'); } } for (const g of P.ghosts) g.t -= dt; P.ghosts = P.ghosts.filter(g => g.t > 0); return; }
-  let q, k = 18; if (P.dead || P.hurt > 0) q = LOCO.hurt(); else if (P.dash > 0) { q = LOCO.dash(); k = 34; } else if (P.act) { q = clipPose(P.act, P.at); k = P.act === 'hyaku' ? 240 : 60; } else if (!P.ground) q = P.vy < 0 ? LOCO.rise() : LOCO.fall(); else if (P.crouch || P.lock > .05) q = LOCO.crouch(); else if (Math.abs(P.vx) > 45) { const v = P.vx * P.dir; P.ph += v * dt * stepRate(v); q = LOCO.move(P.ph, v); k = 24; } else q = LOCO.idle(G.t);
+  flipTick(P, dt); if (hrig) { P.still = P.ground && !P.act && Math.abs(P.vx) < 12 ? (P.still || 0) + dt : 0; hrig.live(P, dt, { hurt: P.dead || P.hurt > 0, calm: !G.boss && P.still > .8, look: P.still > 2 }); if (P.dash > 0) { P.gt = (P.gt || 0) - dt; if (P.gt <= 0) { P.gt = .06; ghost(.28, hero === 'feather' ? '#ffe2a0a0' : '#ff1f44a0'); } } for (const g of P.ghosts) g.t -= dt; P.ghosts = P.ghosts.filter(g => g.t > 0); return; }
+  let q, k = 18; if (P.dead || P.hurt > 0) q = LOCO.hurt(); else if (P.dash > 0) { q = LOCO.dash(); k = 34; } else if (P.act) { q = clipPose(P.act, P.at); k = P.act === 'hyaku' ? 240 : 60; } else if (flipOn(P)) { q = TUCK(); k = 42; } else if (!P.ground) q = P.vy < 0 ? LOCO.rise() : LOCO.fall(); else if (P.crouch || P.lock > .05) q = LOCO.crouch(); else if (Math.abs(P.vx) > 45) { const v = P.vx * P.dir; P.ph += v * dt * stepRate(v); q = LOCO.move(P.ph, v); k = 24; } else q = LOCO.idle(G.t);
   // 站著不動 2 秒：轉頭 45 度看鏡頭；一有動作就轉回去
   P.still = P.ground && !P.act && !P.dead && P.hurt <= 0 && P.dash <= 0 && !P.crouch && !P.lock && Math.abs(P.vx) < 12 ? (P.still || 0) + dt : 0; if (P.still > 2) { const u = Math.min(1, (P.still - 2) / .5); P.look = u * u * (3 - 2 * u); } else P.look = Math.max(0, (P.look || 0) - dt * 6);
   const pl = P.pose.plant, m = mix(P.pose, q, 1 - Math.exp(-k * dt)); if (P.act === 'mill') m.sx = q.sx; else m.sx = 1; if (pl !== q.plant) m.y = q.plant ? 0 : m.y; m.look = P.look; if (P.look) m.head += 3 * Math.sin(P.look * Math.PI) - 2 * P.look; P.pose = m;
@@ -455,7 +462,7 @@ function drawFoe(f) {
   ctx.translate(x, y); ctx.scale(-f.dir * sx, sy); ctx.rotate(r); if (f.k === 'soldier' && lancer(f, h)) ; else if (f.k === 'soldier' && META.walk) soldier(f, h); else if (f.k === 'bat' && drawBat(ctx, IMG, h, f.a, f.st === 'dive')) ; else if (!spr(f.k, 0, 0, h, 1, f.k === 'soldier' ? 1 : 0)) { ctx.fillStyle = '#220a10'; ctx.fillRect(-20, f.k === 'soldier' ? -h : -h / 2, 40, h); ctx.fillStyle = '#ff3048'; ctx.fillRect(-18, f.k === 'soldier' ? -h + 20 : -10, 20, 5); } ctx.restore();
   if (f.hp < f.mx) { const b = foeBox(f); ctx.fillStyle = '#0009'; ctx.fillRect(f.x - 26, b[1] - 14, 52, 5); ctx.fillStyle = '#ff3b57'; ctx.fillRect(f.x - 26, b[1] - 14, 52 * f.hp / f.mx, 5); }
 }
-const KOK = b => b.form === 2 ? ['demon2', 250] : b.form === 1 ? ['demon1', 262] : { werewolf: ['hunter', 300], dire: ['dire', 300], king: ['king', 300], king2: ['king2', 440], elder: ['elder', 260], troll: ['trollking', 340], colossus: ['colossus', 440], drake: ['drake', 330] }[b.kind];
+const KOK = b => b.form === 2 ? ['demon2', 250] : b.form === 1 ? ['demon1', 262] : { werewolf: ['hunter', 300], dire: ['dire', 450], king: ['king', 300], king2: ['king2', 440], elder: ['elder', 260], troll: ['trollking', 340], colossus: ['colossus', 525], drake: ['drake', 330] }[b.kind];
 function fallen({ b, t }) { const q = KOK(b); if (q && koDraw(ctx, IMG, q[0], b.x, 602, b.dir, t, q[1], 1.5)) return; ctx.save(); ctx.globalAlpha = Math.max(0, 1 - Math.max(0, t - .7) / .8); if (b.form || /^(king2|elder|dire|colossus|dtail|drake)$/.test(b.kind)) { b.flash = .1; b.st = 'stagger'; b.vis = 1; if (!b.form && !/dtail|drake/.test(b.kind)) b.y = 600 + t * 34; beasts.draw(b); } else { const r = beasts.rig(b.kind); r.pose('ko', t * 1.2); r.render(); r.draw(ctx, b.x, 600, b.dir, b.k2 || b.k0); } ctx.restore(); }
 function drawBoss(b) {
   if (b.kind) return beasts.draw(b);
@@ -496,8 +503,8 @@ function draw(dt) {
   if (P.ground) { ctx.fillStyle = '#0007'; ctx.beginPath(); ctx.ellipse(P.x, P.y + 2, 46, 6, 0, 0, 7); ctx.fill(); }
   if (P.act === 'ult') { ctx.fillStyle = 'rgba(8,0,12,.5)'; ctx.fillRect(cx - 40, cy - 40, VW + 80, VH + 80); }
   if (BL) (BL.tiger ? tigerDraw : bladesDraw)(ctx, IMG, BL, BT, 0); if (G.rift) riftDraw(ctx, IMG, G.rift, 0);
-  if (P.dead) P.kt = P.kt >= 0 ? P.kt + dt : P.ground ? 0 : -1; else P.kt = -1; if (P.kt >= 0 && koDraw(ctx, IMG, hero === 'hong' && G.flags.relic ? 'hong_red' : hero, P.x, P.y, P.dir, P.kt, 178)) ; else if (hrig) { if (!(P.inv > 0 && !P.nb && P.act !== 'ult' && P.hurt <= 0 && P.dash <= 0 && G.t * 14 % 2 < .7)) hrig.draw(ctx, P.x, P.y, HS, P.dir); }
-  else if (!(P.inv > 0 && !P.nb && P.hurt <= 0 && P.dash <= 0 && G.t * 14 % 2 < .7)) { const w = f => P.act === 'mill' && whirl(ctx, IMG.fx_whirl, P.x, P.y + 6, P.at, 1.15, f); w(0); if (P.act === 'mill' && META.hs) { ctx.globalAlpha = standing(P.at); if (ctx.globalAlpha > .01) rig.draw(ctx, P.x, P.y, HS, P.dir); ctx.globalAlpha = 1; handstand(ctx, IMG, META.hs, P.x, P.y, HS, P.dir, P.at, G.flags.relic); } else rig.draw(ctx, P.x, P.y, HS, P.dir); w(1); }
+  if (P.dead) P.kt = P.kt >= 0 ? P.kt + dt : P.ground ? 0 : -1; else P.kt = -1; if (P.kt >= 0 && koDraw(ctx, IMG, hero === 'hong' && G.flags.relic ? 'hong_red' : hero, P.x, P.y, P.dir, P.kt, 178)) ; else if (hrig) { if (!(P.inv > 0 && !P.nb && P.act !== 'ult' && P.hurt <= 0 && P.dash <= 0 && G.t * 14 % 2 < .7)) flipDraw(ctx, P, () => hrig.draw(ctx, P.x, P.y, HS, P.dir), hero === 'feather' ? '#ffe9b0' : '#ff5040'); }
+  else if (!(P.inv > 0 && !P.nb && P.hurt <= 0 && P.dash <= 0 && G.t * 14 % 2 < .7)) { const w = f => P.act === 'mill' && whirl(ctx, IMG.fx_whirl, P.x, P.y + 6, P.at, 1.15, f); w(0); if (P.act === 'mill' && META.hs) { ctx.globalAlpha = standing(P.at); if (ctx.globalAlpha > .01) rig.draw(ctx, P.x, P.y, HS, P.dir); ctx.globalAlpha = 1; handstand(ctx, IMG, META.hs, P.x, P.y, HS, P.dir, P.at, G.flags.relic); } else flipDraw(ctx, P, () => rig.draw(ctx, P.x, P.y, HS, P.dir)); w(1); }
   P.x = px0;
   if (!hrig && P.act && P.act !== 'mill' && P.at > .06) glow(P.x + P.dir * rig.foot[0] * HS, P.y - HIPY + rig.foot[1] * HS, 46, '#ff2846', .8);
   if (BL) (BL.tiger ? tigerDraw : bladesDraw)(ctx, IMG, BL, BT, 1); if (G.rift) riftDraw(ctx, IMG, G.rift, 1);
