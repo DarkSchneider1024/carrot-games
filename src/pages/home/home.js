@@ -210,7 +210,7 @@ export async function renderHome(container) {
             <p>原創餐廳經營模擬！排班、菜單、研發、招募來自異世界的夥伴，用客人的笑容穩住異界之門！</p>
             
             <div class="game-card-tags">
-              <span class="tag">${SVG_ICONS.cpu} Godot 4.7 引擎</span>
+              <span class="tag">${SVG_ICONS.cpu} 免下載直接玩</span>
               <span class="tag">${SVG_ICONS.globe} 餐廳經營模擬</span>
               <span class="tag">${SVG_ICONS.user} 異界夥伴招募</span>
             </div>
@@ -376,7 +376,7 @@ export async function renderHome(container) {
           </div>
           <div class="game-card-content">
             <h3>魔法對戰 (MAGIC FIGHTER)</h3>
-            <p>傳承經典《坦克大戰》靈魂！重塑為魔法戰機空戰對決，保護蘿蔔水晶基地！</p>
+            <p>駕駛魔法戰機飛上天空！擊退一波波敵軍，保護蘿蔔水晶基地！</p>
             <div class="game-card-tags">
               <span class="tag">${SVG_ICONS.cpu} 36關卡進程</span>
               <span class="tag">${SVG_ICONS.globe} 火龍Boss戰</span>
@@ -404,7 +404,7 @@ export async function renderHome(container) {
           </div>
           <div class="game-card-content">
             <h3>水果極限闖關 (FRUIT EXTREME)</h3>
-            <p>類似《超級雞馬》的派對平台對戰！支援單機同屏輪流擺放 20 種陷阱道具，闖過重重危險衝向終點！</p>
+            <p>派對平台大混戰！輪流擺放 20 種陷阱道具，闖過重重危險衝向終點！</p>
             <div class="game-card-tags">
               <span class="tag">${SVG_ICONS.user} 單機同屏對戰</span>
               <span class="tag">${SVG_ICONS.globe} 20種陷阱道具</span>
@@ -461,7 +461,7 @@ export async function renderHome(container) {
           </div>
           <div class="game-card-content">
             <h3>青・新月戰線 (QING BATTLE DEMO)</h3>
-            <p>Godot 4.7 + Spine 4.3 妮姬風格掩體射擊！操控魔法師「青」瞄準連射、躲掩體擋雷射並施放新月星隕 FULL BURST！</p>
+            <p>新月之夜的掩體射擊！操控魔法師「青」瞄準連射、躲掩體擋雷射，施放新月星隕大絕招！</p>
 
             <div class="game-card-tags">
               <span class="tag">${SVG_ICONS.cpu} 滑鼠瞄準連射</span>

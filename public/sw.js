@@ -3,7 +3,7 @@
  * Strategy: Network-First for HTML/JS/SW & Stale-While-Revalidate for Assets
  */
 
-const CACHE_NAME = 'carrot-games-v35-new-firebase';
+const CACHE_NAME = 'carrot-games-v36-qing-hong-art';
 const STATIC_ASSETS = [
   '/carrot-games/',
   '/carrot-games/index.html',
@@ -72,7 +72,8 @@ self.addEventListener('fetch', (event) => {
 
   if (isCodeAsset) {
     event.respondWith(
-      fetch(event.request)
+      // 網頁本身一律跟伺服器確認最新版，避免更新後還在用舊頁面
+      fetch(event.request, event.request.mode === 'navigate' ? { cache: 'no-cache' } : undefined)
         .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
             const clone = networkResponse.clone();
