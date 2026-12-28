@@ -121,6 +121,7 @@ export async function renderHongPlaza(container) {
       content: `
         <div style="line-height:1.75;color:var(--color-text-primary);">
           <ul style="padding-left:1.2rem;">
+            <li><strong>操作教學</strong>：第一次開始會先教一輪，標題選單也能隨時再練；手機、鍵盤、手把的說明會自動切換。</li>
             <li><strong>故事模式</strong>：紅月升起，穿過廣場、鐘塔與大廳，擊敗深淵惡魔騎士；二周目有金月龍與血月魔龍。</li>
             <li><strong>圍城戰</strong>：站在城牆上拉弓，射斷梯子、擊退攻城獸；正面對決魔龍時，抓時機撐開血月護罩。</li>
             <li><strong>打王回顧</strong>：打過的王可以單獨再挑戰。</li>

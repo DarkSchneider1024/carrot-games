@@ -1,4 +1,5 @@
 // 紅・惡魔來襲的廣場 —— 哥德風橫向探索動作關卡（劇情與演出取自同名 MV）
+import { isTouch } from './device.js';
 import { Rig, mix } from './rig.js';
 import { CLIPS as CL0, clipPose, LOCO, stepRate } from './moves.js';
 import { whirl } from './whirl.js';
@@ -6,6 +7,7 @@ import { handstand, standing } from './handstand.js';
 import { stride, solve, drawLeg, loadLegs, sideLegs } from './walk.js';
 import { ROOMS } from './level.js';
 import { STAGES, CHAPTERS, chapterOf } from './stages.js';
+import { DOJO, createTutor } from './tutor.js';
 import { createRecall } from './recall.js';
 import { createBeasts, KIND } from './beasts.js';
 import { createTalk } from './talk.js';
@@ -25,7 +27,7 @@ import { createGallery } from './gallery.js';
 import { OUT, HEROES, MOVES, NAMES, SHORT, tip, loadOutfits, outfitRig, drawShot } from './outfit.js';
 import { vitals, bossBar, keycap, gem, hint, drawText, title as bigTitle } from './hud.js';
 
-Object.assign(ROOMS, STAGES); extend(ROOMS, CHAPTERS); rest(ROOMS);
+ROOMS.dojo = DOJO; Object.assign(ROOMS, STAGES); extend(ROOMS, CHAPTERS); rest(ROOMS);
 const VW = 1280, VH = 720, HS = .088, HIPY = 1222 * HS, GRAV = 2100;
 const $ = id => document.getElementById(id), cv = $('cv'), ctx = cv.getContext('2d'), vd = $('vd'), ui = $('ui'), skip = $('skip');
 const DPR = Math.min(1.5, Math.max(1, (window.devicePixelRatio || 1) * Math.min(innerWidth, innerHeight * 16 / 9) / VW));
@@ -76,7 +78,7 @@ addEventListener('keydown', e => { const k = KEY[e.code]; if (video.on && !e.rep
   if (!k || G.mode !== 'play') return; e.preventDefault(); if (k === 'pause') { if (!e.repeat) pause(); } else if (!e.repeat) setKey(k, true); });
 addEventListener('keyup', e => { const k = KEY[e.code]; siege?.key(e.code, false); if (pvp) pvp.key(e.code, false); if (k) setKey(k, false); });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; pvp?.release(); if (['play', 'pvp', 'siege'].includes(G.mode) && !G.test) pause(); });
-if (matchMedia('(pointer:coarse)').matches) $('stage').classList.add('touch');
+
 $('turn').onclick = () => { $('turn').classList.add('no'); try { const q = document.documentElement.requestFullscreen?.(); q?.then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); } catch {} };
 const take = k => press[k] > 0 && ((press[k] = 0), true);
 
@@ -115,7 +117,7 @@ const SIEGE = CHAPTERS.findIndex(c => c.siege);
 function loadGame(cp, h) { Snd.pause(0); if (G.replay) { if (cp === G.cp) return REC.go(G.replay); G.replay = 0; } if (h) setHero(h, 1); G.t = cp.t || 0; G.sg = null; if (cp.front || cp.room === 'n2') { G.cp = { ...cp, front: 1, hero }; store.set(G.cp); G.flags = { ...cp.flags }; G.heard = { ...cp.heard }; for (const k in press) press[k] = 0; for (const k in keys) keys[k] = false; G.labels(hero); return faceOff(cp.max || 160); } if (cp.siege) { store.set(cp); return chapter(SIEGE, cp.max ? cp.max - baseMax(SIEGE) + baseMax(SIEGE - 1) : 0); } store.set({ ...cp, hero, at: Date.now() }); start(cp); }
 const roomInfo = cp => cp ? cp.siege ? { ch: CHAPTERS[SIEGE].n, room: '攻城戰', bg: IMG.bg_plaza?.src } : { ch: CHAPTERS[chapterOf(cp.room)]?.n || '', room: ROOMS[cp.room]?.name || '', bg: (IMG[ROOMS[cp.room]?.bg] || IMG[backup(cp.room)])?.src } : {};
 function start(cp) {
-  P = G.P = fresh(); G.flags = cp ? { ...cp.flags } : {}; G.heard = { ...(cp?.heard || {}) }; G.ch = chapterOf(cp?.room || 'plaza'); G.bossSeen = G.replay ? 1 : 0; for (const k in press) press[k] = 0; for (const k in keys) keys[k] = false;
+  P = G.P = fresh(); G.flags = cp ? { ...cp.flags } : {}; G.heard = { ...(cp?.heard || {}) }; G.ch = Math.max(0, chapterOf(cp?.room || 'plaza')); tutor.stop(); G.bossSeen = G.replay ? 1 : 0; for (const k in press) press[k] = 0; for (const k in keys) keys[k] = false;
   if (cp) { P.max = cp.max || 100; P.hp = cp.hp || P.max; if (cp.en !== undefined) P.en = cp.en; } if (G.ch > 0) G.flags.relic = 1;
   G.cp = cp || { room: 'plaza', x: 160, y: 600, flags: {}, max: 100 }; ui.className = 'hide'; G.mode = 'play'; G.labels(hero); hrig?.res(.185); enter(G.cp.room, [G.cp.x, G.cp.y]);
 }
@@ -332,7 +334,7 @@ const nearDoor = () => R.doors.find(d => d.up && Math.abs(P.x - d.x) < 60 && Mat
 // ---------- 每格更新 ----------
 function step(dt) {
   if (G.mode === 'talk') { for (const k in press) press[k] -= dt; G.fade = Math.max(0, G.fade - dt * 1.8); talk.step(dt); if (press.atk > 0 || press.jump > 0) { press.atk = press.jump = 0; talk.next(); } return; } if (G.mode === 'siege') return siege.step(dt);
-  if (G.mode !== 'play') return; G.t += dt; G.morph = Math.max(0, (G.morph || 0) - dt); if (G.down) G.down.t += dt; if (G.lie?.length) { for (const o of G.lie) { o.t += dt; const y = o.y; if (o.fl === undefined) { const q = floorAt(o.x, o.y + 260, 262); o.fl = q === null ? 600 : q; } o.y = Math.min(o.fl, y + 900 * dt); } G.lie = G.lie.filter(o => o.t < 1.1); } if (G.after && (G.after.t -= dt) <= 0) { const f = G.after.f; G.after = null; G.down = null; return f(); } R.t += dt; for (const k in press) press[k] -= dt;
+  if (G.mode !== 'play') return; if (G.tut) { tutor.step(dt); if (!G.tut) return; } G.t += dt; G.morph = Math.max(0, (G.morph || 0) - dt); if (G.down) G.down.t += dt; if (G.lie?.length) { for (const o of G.lie) { o.t += dt; const y = o.y; if (o.fl === undefined) { const q = floorAt(o.x, o.y + 260, 262); o.fl = q === null ? 600 : q; } o.y = Math.min(o.fl, y + 900 * dt); } G.lie = G.lie.filter(o => o.t < 1.1); } if (G.after && (G.after.t -= dt) <= 0) { const f = G.after.f; G.after = null; G.down = null; return f(); } R.t += dt; for (const k in press) press[k] -= dt;
   if (G.stop > 0) { G.stop -= dt; return; } if (G.slow > 0) { G.slow -= dt; dt *= .35; }
   for (const p of R.P) { p.px = p.x; p.py = p.y; if (p.T && !p.m) { const s = Math.sin(R.t * 2 * Math.PI / p.T); p.x = p.bx + p.ax * s; p.y = p.by + p.ay * s; } }
   beasts.hazards(dt); updPlayer(dt); ambush.step(dt); if (G.mode !== 'play') return;
@@ -486,8 +488,8 @@ let HF; function hongFace() { const F = IMG.h_hair_front, r = META.rig; if (!F?.
 function trail(o, dt = 1 / 60) { const v = o.hp / (o.mx || o.max); o.tr = o.tr === undefined || o.tr < v ? v : Math.max(v, o.tr - dt * .35); return o.tr; }
 function hud() {
   vitals(ctx, { x: 14, y: 12, w: 250 + P.max * 1.5, hp: P.hp, max: P.max, trail: trail(P), en: P.en, name: CHARS[hero].n, num: 1, img: face(hero), t: G.t });
-  if (!$('stage').classList.contains('touch')) { let x = 24; for (const [k, n, c] of [['U', NAMES[hero].storm, 18], ['I', NAMES[hero].mill, 25], ['H', NAMES[hero].hyaku, 35], ['O', NAMES[hero].ult, 100]]) x = keycap(ctx, x, 112, cap(G, k), n, P.en >= c); }
-  if (G.title <= 0) SYS.mini();
+  if (!G.tut && !$('stage').classList.contains('touch')) { let x = 24; for (const [k, n, c] of [['U', NAMES[hero].storm, 18], ['I', NAMES[hero].mill, 25], ['H', NAMES[hero].hyaku, 35], ['O', NAMES[hero].ult, 100]]) x = keycap(ctx, x, 112, cap(G, k), n, P.en >= c); }
+  if (G.tut) tutor.draw(glow); else if (G.title <= 0) SYS.mini();
   if (R.id === 'tower') { const n = shards(); for (let i = 0; i < 3; i++) gem(ctx, VW - 92 + i * 30, 40, 9, i < n ? '#ff3157' : '#2b0c14'); drawText(ctx, '鐘之碎片', VW - 116, 46, { z: 17, w: 700, align: 'right', line: 4 }); }
   if (R.seal) { const n = seals(); for (let i = 0; i < 3; i++) gem(ctx, VW - 92 + i * 30, 40, 9, i < n ? '#ff3157' : '#2b0c14'); drawText(ctx, '血月石', VW - 116, 46, { z: 17, w: 700, align: 'right', line: 4 }); }
   const b = G.boss; if (b && b.wait < 9 && !b.dead) bossBar(ctx, VW / 2, 664, 700, b.sub ? `${b.nm}　${b.sub.split('　').pop()}` : b.nm || '深淵惡魔騎士', b.hp / b.mx, trail(b), b.st === 'stagger' ? 1 : b.poise / (b.lim || 170), b.st === 'stagger');
@@ -514,11 +516,16 @@ function pkOver(w, M) { G.mode = 'over'; const n = w < 0 ? '平手' : `${w && M.
 const OVER = () => { const m = () => menu('<h1>月色未盡</h1><h2>從上一個音樂盒重新開始</h2>', OVER()); return [['再站起來', () => start({ ...G.cp, hp: 0 })], ['讀取紀錄', () => saves.loadMenu(m)], ['回標題', title]]; };
 function pause() { const m0 = G.mode, resume = () => { G.mode = m0; pause(); }; if (G.mode === 'siege') { G.mode = 'pause'; Snd.pause(1); menu(`<h1>暫停</h1><h2>${siege.HELP}</h2>`, [['繼續', () => { again(); G.mode = 'siege'; Snd.pause(0); }], ['換裝', () => redress(m0, resume)], [G.replay ? '重新打這一場' : '重新開始這一關', () => loadGame(G.cp)], ...(G.replay ? [['選別的王', () => REC.open(REC.BOSSES.indexOf(G.replay))]] : [['存檔', () => saves.saveMenu({ ...G.cp, t: G.t }, resume, '攻城戰會從這一關的開頭記起')], ['讀取紀錄', () => saves.loadMenu(resume, 1)]]), ['設定', () => SYS.settings(resume)], ['回標題', title]]); return; }
   if (G.mode === 'pvp') { G.mode = 'pause'; Snd.pause(1); menu(`<h1>暫停</h1><h2>${pvp.M.cpu ? '移動 方向鍵／AD　往後走＝防禦<br>' + moves5(pvp.M.chars[0]) : HELP}</h2>`, [['繼續', () => { again(); G.mode = 'pvp'; Snd.pause(0); }], ['設定', () => SYS.settings(resume)], ['離開對戰', pkMenu], ['回標題', title]]); return; }
-  if (G.mode !== 'play') return; G.mode = 'pause'; Snd.pause(1); menu('<h1>暫停</h1><h2>' + (matchMedia('(pointer:coarse)').matches ? n => `「${n.atk}」連按連段　▼＋${n.atk} ${n.sweep}　空中 ▼＋${n.atk} ${n.dive}<br>「技」點一下 ${n.mill}　▲＋技 ${n.storm}　長按 ${n.hyaku}<br>「閃」穿過攻擊　▼＋閃 ${n.check}　能量滿了會出現「${n.ult}」` : n => `移動 方向鍵／AD　跳 空白鍵・K　閃避 L・Shift<br>${n.atk} J・Z　${n.sweep} ↓＋J　${n.check} E・F　${n.storm} U 或 ↑＋J　${n.dive} 空中 ↓＋J<br>${n.mill} I　${n.hyaku} 按住 H・N　${n.ult} O・Q（能量滿）`)(NAMES[hero]) + '</h2>', [['繼續', () => { ui.className = 'hide'; G.mode = 'play'; Snd.pause(0); }], ['換裝', () => redress(m0, resume)], ...(G.replay ? [['重新打這一場', () => loadGame(G.cp)], ['選別的王', () => REC.open(REC.BOSSES.indexOf(G.replay))]] : [['地圖', () => SYS.openMap(resume)], ['存檔', () => { const [o, at] = snap(); saves.saveMenu(o, resume, at ? undefined : '戰鬥中會從上一個音樂盒記起'); }], ['讀取紀錄', () => saves.loadMenu(resume, 1)]]), ['設定', () => SYS.settings(resume)], ['回標題', title]]); }
-function chMenu() { menu('<h1>選擇章節</h1><h2>每一章都可以直接玩，前面章節拿回的魔力會一起帶著</h2>', [...CHAPTERS.map((c, i) => [c.n, () => dress(() => { G.t = 0; chapter(i); }, chMenu)]), ['返回', title]]); }
-function title() { if (G.replay) { G.replay = 0; G.cp = null; G.flags = {}; G.heard = {}; G.boss = G.down = G.after = G.sg = null; } G.mode = 'title'; G.gal = 0; Snd.music(null); P = null; TT ||= G.TT = createTitle({ G, IMG, ctx, VW, VH, Snd, glow, petal, hero: () => hero }); TT.reset(); G.labels(hero);
-  const cp = store.get(), go = c => { if (c) return loadGame(c); G.mode = 'cut'; G.bossSeen = 0; ui.className = 'hide'; SYS.forget(); video.play('opening', () => { G.t = 0; chapter(0); }, true); };
-  const load = ['讀取紀錄', () => saves.loadMenu(title)], rest = [...(prog.get() > 6 ? [['二周目', () => dress(() => { G.t = 0; chapter(NG); }, title)]] : []), ['選擇章節', chMenu], ['打王回顧', () => REC.open()], ['PK 對戰', pkMenu], ['劇情迴廊', () => GAL.open()], ['看影片', SYS.movies], ['設定', () => SYS.settings(title)]];
+  if (G.mode !== 'play') return; G.mode = 'pause'; Snd.pause(1); const tut = [['跳過這一步', () => { again(); G.mode = 'play'; Snd.pause(0); tutor.next(); }], ['結束教學', () => { again(); G.mode = 'play'; Snd.pause(0); tutor.finish(); }], ['設定', () => SYS.settings(resume)], ['回標題', title]]; menu('<h1>暫停</h1><h2>' + (isTouch() ? n => `「${n.atk}」連按連段　▼＋${n.atk} ${n.sweep}　空中 ▼＋${n.atk} ${n.dive}<br>「技」點一下 ${n.mill}　▲＋技 ${n.storm}　長按 ${n.hyaku}<br>「閃」穿過攻擊　▼＋閃 ${n.check}　能量滿了會出現「${n.ult}」` : n => `移動 方向鍵／AD　跳 空白鍵・K　閃避 L・Shift<br>${n.atk} J・Z　${n.sweep} ↓＋J　${n.check} E・F　${n.storm} U 或 ↑＋J　${n.dive} 空中 ↓＋J<br>${n.mill} I　${n.hyaku} 按住 H・N　${n.ult} O・Q（能量滿）`)(NAMES[hero]) + '</h2>', [['繼續', () => { ui.className = 'hide'; G.mode = 'play'; Snd.pause(0); }], ...(G.tut ? tut : [['換裝', () => redress(m0, resume)], ...(G.replay ? [['重新打這一場', () => loadGame(G.cp)], ['選別的王', () => REC.open(REC.BOSSES.indexOf(G.replay))]] : [['地圖', () => SYS.openMap(resume)], ['存檔', () => { const [o, at] = snap(); saves.saveMenu(o, resume, at ? undefined : '戰鬥中會從上一個音樂盒記起'); }], ['讀取紀錄', () => saves.loadMenu(resume, 1)]]), ['設定', () => SYS.settings(resume)], ['回標題', title]])]); }
+function chMenu() {                                                          // 打倒前一章的首領才會開下一章；沒開的只顯示鎖住
+  const top = prog.get(), bs = menu(`<h1>選擇章節</h1><h2>${top >= NG ? '全部章節都開了，前面拿回的魔力會一起帶著' : '打倒這一章的首領，就會打開下一章'}</h2>`, [...CHAPTERS.map((c, i) => [i <= top ? c.n : c.n.split('　')[0] + '　未解鎖', () => i <= top && dress(() => { G.t = 0; chapter(i); }, chMenu)]), ['返回', title]]);
+  CHAPTERS.forEach((c, i) => { if (i > top) { bs[i].disabled = true; bs[i].classList.add('lock'); } }); }
+const tutor = createTutor({ G, $, ctx, VW, Snd, spawn });
+// 操作教學：開新遊戲第一次會先進來，之後從標題選單隨時可以再練
+function lesson(f) { G.t = 0; start({ room: 'dojo', x: 200, y: 600, flags: {}, max: 100 }); tutor.begin(f); }
+function title() { tutor.stop(); if (G.replay) { G.replay = 0; G.cp = null; G.flags = {}; G.heard = {}; G.boss = G.down = G.after = G.sg = null; } G.mode = 'title'; G.gal = 0; Snd.music(null); P = null; TT ||= G.TT = createTitle({ G, IMG, ctx, VW, VH, Snd, glow, petal, hero: () => hero }); TT.reset(); G.labels(hero);
+  const cp = store.get(), go = c => { if (c) return loadGame(c); G.mode = 'cut'; G.bossSeen = 0; ui.className = 'hide'; SYS.forget(); video.play('opening', () => { const f = () => { G.t = 0; chapter(0); }; tutor.seen() ? f() : lesson(f); }, true); };
+  const load = ['讀取紀錄', () => saves.loadMenu(title)], rest = [...(prog.get() > 6 ? [['二周目', () => dress(() => { G.t = 0; chapter(NG); }, title)]] : []), ['操作教學', () => { ui.className = 'hide'; lesson(title); }], ['選擇章節', chMenu], ['打王回顧', () => REC.open()], ['PK 對戰', pkMenu], ['劇情迴廊', () => GAL.open()], ['看影片', SYS.movies], ['設定', () => SYS.settings(title)]];
   menu('<h1>紅<br>惡魔來襲的廣場</h1><h2>紅月升起的那一夜，鐘聲停了。</h2>', cp ? [['繼續', () => go(cp), 1], load, ['重新開始', () => dress(() => go(null), title)], ...rest] : [['開始', () => dress(() => go(null), title)], load, ...rest]); ui.classList.add('long'); }
 
 let last = 0, acc = 0;
@@ -533,6 +540,6 @@ const REC = G.recall = createRecall({ G, ui, menu, cards: (...a) => GAL.cards(..
 const scene = createScene({ G, IMG, ctx, VW, VH, glow });
 const touchSend = (k, d) => { if (G.mode === 'pvp') return pvp.touch(k, d); if (G.mode === 'siege') { const c = { ult: 'Space', check: 'ShiftLeft' }[k]; return c && siege.key(c, d); } setKey(k, d); };
 createTouch({ G, $, send: touchSend, pause: () => pause(), energy: m => m === 'play' ? P?.en || 0 : m === 'pvp' ? pvp.M.f[0]?.en || 0 : m === 'siege' || m === 'front' ? siege.S?.en || 0 : 0 });
-G.drawKnight = drawBoss; G.dev = { makeBoss, spawn, hitFoe }; Object.assign(G, { Snd, pause, snap, loadGame, setHero, draw, start, enter, title, video, ultimate, hitBoss, chapter, ROOMS, CHAPTERS });
+G.drawKnight = drawBoss; G.dev = { makeBoss, spawn, hitFoe }; Object.assign(G, { Snd, pause, snap, loadGame, setHero, draw, start, enter, title, video, ultimate, hitBoss, chapter, ROOMS, CHAPTERS, lesson, tutor });
 LD = G.LD = createLoading({ IMG, ctx, VW, VH, DPR, glow }); ui.className = 'hide'; requestAnimationFrame(loop);
 loadAll().then(() => { SYS = G.sys = createSystem({ G, IMG, ctx, VW, VH, DPR, ui, Snd, video, vd, menu, drawText, face, glow, title, V, stage: $('stage') }); rig = G.rig = new Rig(META, IMG, .176); pvp = G.pvp = createPvp({ G, ctx, IMG, META, DPR, VW, VH, HS, Snd, face, trail, sheet, glow, petal, drawBoss, ledge, block, ember, burst, text, seq, single: KEY }); siege = G.siege = createSiege({ G, IMG, ctx, VW, VH, DPR, Snd, glow, drawText, vitals, bossBar, face, menu, title, talk, trail, CHARS, hero: () => hero, clear: () => G.replay ? REC.win(siege.S.time) : chapterClear(SIEGE), retry: () => loadGame(G.cp), hide: again }); pvp.M.over = pkOver; let h0; try { h0 = localStorage.getItem('hong-plaza-hero'); } catch {} setHero(h0 || 'hong'); LD.ready = true; }).catch(e => { LD.fail = true; console.error(e); });

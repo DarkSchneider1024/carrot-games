@@ -1,3 +1,4 @@
+import { isTouch } from './device.js';
 // 系統：設定（音量、難度、畫面）、手把、選單方向鍵、地圖、看影片
 const { min, max, abs, floor, ceil, sin, PI } = Math, clamp = (v, a, b) => min(b, max(a, v));
 const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -9,7 +10,7 @@ export const hurtK = () => HURT[SET.diff], shakeK = () => SHAKE[SET.shake];
 const PAD = { 14: 'left', 15: 'right', 12: 'up', 13: 'down', 0: 'jump', 2: 'atk', 3: 'storm', 1: 'dash', 4: 'mill', 5: 'hyaku', 7: 'ult', 6: 'check' };
 const CAP = { U: 'Y', I: 'LB', H: 'RB', O: 'RT' };
 export const cap = (G, k) => G.pad ? CAP[k] || k : k;
-export const padTip = (G, s) => !G.pad ? matchMedia('(pointer:coarse)').matches ? s.replace('方向鍵／AD', '左邊搖桿').replace('空白鍵或 K', '「跳」').replace('J 或 Z', '右下大按鈕').replace('L 或 Shift', '「閃」').replace(/站到門前按 ↑/, '站到門前把搖桿往上推').replace(/↑＋/g, '搖桿往上＋').replace(/↓＋/g, '搖桿往下＋') : s : s.replace('方向鍵／AD', '左搖桿').replace('空白鍵或 K', 'A 鍵').replace('J 或 Z', 'X 鍵').replace('L 或 Shift', 'B 鍵').replace(/站到門前按 ↑/, '站到門前把搖桿往上推');
+export const padTip = (G, s) => !G.pad ? isTouch() ? s.replace('方向鍵／AD', '左邊搖桿').replace('空白鍵或 K', '「跳」').replace('J 或 Z', '右下大按鈕').replace('L 或 Shift', '「閃」').replace(/站到門前按 ↑/, '站到門前把搖桿往上推').replace(/↑＋/g, '搖桿往上＋').replace(/↓＋/g, '搖桿往下＋') : s : s.replace('方向鍵／AD', '左搖桿').replace('空白鍵或 K', 'A 鍵').replace('J 或 Z', 'X 鍵').replace('L 或 Shift', 'B 鍵').replace(/站到門前按 ↑/, '站到門前把搖桿往上推');
 
 export function createSystem({ G, IMG, ctx, VW, VH, DPR, ui, Snd, video, vd, menu, drawText, face, glow, title, V, stage }) {
   const shown = () => ui.className !== 'hide' && !video.on && ui.querySelector('button');
