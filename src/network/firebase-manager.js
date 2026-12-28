@@ -5,17 +5,17 @@
  */
 
 import { initializeApp } from 'firebase/app';
-import { getDatabase, ref, set, onValue, remove, onDisconnect, push } from 'firebase/database';
+import { getDatabase, ref, set, onValue, remove, onDisconnect, push, query, orderByChild, limitToLast } from 'firebase/database';
 
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyCDqqgI8F3Oi_jvCwa2itUtDFX4xS1ljmc",
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "carrot-games-fd66d.firebaseapp.com",
-  databaseURL: import.meta.env.VITE_FIREBASE_DATABASE_URL || "https://carrot-games-fd66d-default-rtdb.firebaseio.com",
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "carrot-games-fd66d",
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "carrot-games-fd66d.firebasestorage.app",
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "595978973567",
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:595978973567:web:d9bf8c212988ff1d6c2a4a",
-  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || "G-YPY3E8W7HH"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyA_4N_4kpk7PeLq3-JhE05Pr6Se1ehgsCE",
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "carrot-games-b2712.firebaseapp.com",
+  databaseURL: import.meta.env.VITE_FIREBASE_DATABASE_URL || "https://carrot-games-b2712-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "carrot-games-b2712",
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "carrot-games-b2712.firebasestorage.app",
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "272206436871",
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:272206436871:web:228decc6233d3606de28a2",
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || "G-XXW4Z7BKEC"
 };
 
 let app = null;
@@ -344,7 +344,7 @@ export function subscribeGlobalChat(callback) {
   try {
     const { db } = initFirebase();
     if (db) {
-      const chatRef = ref(db, 'chat');
+      const chatRef = query(ref(db, 'chat'), orderByChild('timestamp'), limitToLast(40));
       firebaseUnsub = onValue(chatRef, (snapshot) => {
         const data = snapshot.val();
         const cloudChat = data ? Object.values(data) : [];
