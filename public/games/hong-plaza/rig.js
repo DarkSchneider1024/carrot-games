@@ -10,7 +10,7 @@ const abs = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]) / D;
 const REST = {};
 for (const k of ['armF', 'armB', 'legF', 'legB']) REST[k] = [abs(J[k][0], J[k][1]), abs(J[k][1], J[k][2])];
 export const BASE = { x: 0, y: 0, rot: 0, sx: 1, lean: 0, chest: 0, head: 0, aFu: -8, aFl: 8, aBu: 10, aBl: 28,
-  lFu: -6, lFl: -16, lFt: 0, lBu: 14, lBl: 4, lBt: 0, look: 0, br: 0, plant: 1 };
+  lFu: -6, lFl: -16, lFt: 0, lBu: 14, lBl: 4, lBt: 0, look: 0, br: 0, hop: 0, plant: 1 };
 export const pose = o => Object.assign({}, BASE, o);
 export function mix(a, b, t) { const r = {}; for (const k in BASE) r[k] = a[k] + (b[k] - a[k]) * t; r.plant = b.plant; r.fist = b.fist; r.yaw = b.yaw; r.kick = b.kick; return r; }
 // 2D 仿射 [a,b,c,d,e,f]
@@ -18,9 +18,9 @@ const mul = (m, n) => [m[0]*n[0]+m[2]*n[1], m[1]*n[0]+m[3]*n[1], m[0]*n[2]+m[2]*
 const rotAt = (deg, p) => { const c = Math.cos(deg*D), s = Math.sin(deg*D); return [c, s, -s, c, p[0]-c*p[0]+s*p[1], p[1]-s*p[0]-c*p[1]]; };
 const ap = (m, x, y) => [m[0]*x+m[2]*y+m[4], m[1]*x+m[3]*y+m[5]];
 const sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x-a)/(b-a))); return x*x*(3-2*x); };
-const W = 3200, H = 2780, OX = 1600, OY = 1500;      // 繪圖範圍（骨架單位），髖部在 (OX,OY)
+const W = 3200, H = 3000, OX = 1600, OY = 1500;      // 繪圖範圍（骨架單位），髖部在 (OX,OY)
 // 名稱@變體：hair_back@b＝後髮底層、skirt@in＝裙子內裡（壓暗、畫在腿後面）
-const ORDER = ['hair_back@b', 'hair_back', 'arm_near', 'skirt@in', 'leg_near', 'leg_far', 'shorts', 'neck', 'torso', 'skirt', 'head', 'arm_far'];
+const ORDER = ['hair_back@b', 'hair_back', 'arm_near', 'skirt@in', 'leg_near', 'leg_far', 'shorts', 'neck', 'torso', 'skirt', 'head', 'hair_front', 'arm_far'];
 const LONG = 1.2, FIT = [.5, .7];     // 裙子加長到和踢腿裙一樣長；飄髮縮到和垂髮一樣長（到臀部）
 const fitX = x => x < 740 ? 740+(x-740)*FIT[0] : x, fitY = (x, y) => 470+(y-470)*(1+(FIT[1]-1)*Math.min(1, Math.max(0, (900-x)/500)));
 const NC = 9, SK = { top: 996, len: 262, ax: u => 811+210*u, hx: u => 655+428*u };   // 裙子：腰線、長度、每一摺的腰點與裙襬點
@@ -50,7 +50,8 @@ export class Rig {
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'a');
     gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
-    this.tex = {}; this.parts = ORDER.map(n => { const b = n.split('@')[0]; return this.mesh(n, meta.rig[b], imgs['h_' + b]); });
+    this.bald = !!(meta.rig.hair_front && imgs.h_hair_front?.width); this.tex = {}; this.parts = ORDER.filter(n => n !== 'hair_front' || (meta.rig.hair_front && imgs.h_hair_front?.width)).map(n => { const b = n.split('@')[0]; return this.mesh(n, meta.rig[b], imgs['h_' + b]); });
+    for (const n of ['leg_far', 'leg_near']) if (imgs[`h_${n}_red`]?.width) this.tex[n + '_red'] = this.texture(imgs[`h_${n}_red`]);      // 撿到赤月之靴後換紅鞋（this.red）
     for (const n in imgs) if (/^h_arm_.*_fist$/.test(n) && imgs[n]?.width) this.tex[n.slice(2)] = this.texture(imgs[n]);
     this.by = {}; for (const m of this.parts) this.by[m.vr ? m.name+'@'+m.vr : m.name] = m;
     if (meta.flow && imgs.h_flow?.width) this.by.flow = this.mesh('flow', meta.flow, imgs.h_flow);
@@ -92,7 +93,7 @@ export class Rig {
   }
   mesh(full, [bx, by, bw, bh], img) {
     const [name, vr] = full.split('@');
-    const nx = name === 'skirt' ? 18 : name === 'flow' ? 26 : name.startsWith('split') ? 24 : name === 'hair_back' ? 20 : name === 'head' || name === 'look' ? 14 : 8, ny = name === 'skirt' ? 10 : name === 'flow' ? 10 : Math.max(10, Math.round(bh / 45)), tx = this.texture(img);
+    const nx = name === 'skirt' ? 18 : name === 'flow' ? 26 : name.startsWith('split') ? 24 : name === 'hair_back' ? 20 : name === 'head' || name === 'look' || name === 'hair_front' ? 14 : 8, ny = name === 'skirt' ? 10 : name === 'flow' ? 10 : Math.max(10, Math.round(bh / (name.startsWith('leg') ? 26 : 45))), tx = this.texture(img);
     const vs = [];
     for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
       const u = i/nx, v = j/ny, x0 = bx+u*bw, y0 = by+v*bh, full = name === 'hair_back' && bw > 600, x = full && x0 > 780 ? 780+(x0-780)*.27 : x0, y = full ? y0+34*(1-sm(170, 460, y0)) : y0; const q = { x, y, u, v, w: name === 'skirt' ? null : this.weight(name, x, y, vr) };
@@ -109,19 +110,22 @@ export class Rig {
     for (const [c, w] of vr ? [[vr, 1]] : [['o', 1-q], ['n', q]]) { if (i === 0) o.push(['head', w*(1-f)], [c+'0', w*f]); else o.push([c+(i-1), w*(1-f)], [c+i, w*f]); } return o;
   }
   weight(n, x, y, vr) {
-    if (n === 'flow') { const t = Math.min(NFLOW-.001, Math.max(0, (FX0-x)/FSTEP)), i = Math.floor(t), f = sm(0, 1, t-i); return [[i ? 'f'+(i-1) : 'f', 1-f], ['f'+i, f]]; }
+    if (n === 'flow') { const t = Math.min(NFLOW-.001, Math.max(0, (FX0-x)/FSTEP)), i = Math.floor(t), f = sm(0, 1, t-i); const h = sm(560, 740, x); return [['head', h], [i ? 'f'+(i-1) : 'f', (1-f)*(1-h)], ['f'+i, f*(1-h)]]; }      // 頭頂跟著頭，只有頭後面的長髮飄
     if (n.startsWith('split')) return [['hip', 1]];
     if (n === 'v:neck') return [['chest', 1]]; if (n === 'neck') { const k = sm(470, 560, y); return [['head', 1-k], ['chest', k]]; }
     if (n === 'v:head') return [['head', 1]]; if (n === 'v:arm_near') return [['va', 1]]; if (n === 'v:arm_far') return [['vb', 1]];
     if (n === 'shorts') return [['hip', 1]];
     if (n === 'hair_back') return this.strand(x, y, vr);
-    if (n === 'head' || n === 'look') { const k = sm(800, 765, x)*sm(430, 500, y); return k > 0 ? [['head', 1-k], ...this.strand(x, y).map(([b, w]) => [b, w*k])] : [['head', 1]]; }
+    if (n === 'head' && this.bald) return [['head', 1]];
+    if (n === 'head' || n === 'look' || n === 'hair_front') { const k = sm(800, 765, x)*sm(430, 500, y); return k > 0 ? [['head', 1-k], ...this.strand(x, y).map(([b, w]) => [b, w*k])] : [['head', 1]]; }
     if (n === 'torso' || n === 'v:torso') { const t = sm(1000, 760, y), h = sm(620, 520, y); return [['hip', 1-t], ['chest', t*(1-h)], ['head', t*h]]; }
     const k = { arm_far: 'armF', arm_near: 'armB', leg_far: 'legF', leg_near: 'legB' }[n], j = J[k], leg = k[0] === 'l', r = leg ? 110 : 70;
     const ax = (a, b, c) => { const d1 = [b[0]-a[0], b[1]-a[1]], d2 = [c[0]-b[0], c[1]-b[1]], l1 = Math.hypot(...d1), l2 = Math.hypot(...d2);
       const dx = d1[0]/l1+d2[0]/l2, dy = d1[1]/l1+d2[1]/l2, l = Math.hypot(dx, dy); return ((x-b[0])*dx+(y-b[1])*dy)/l; };
-    const t = sm(-r, r, ax(j[0], j[1], j[2]));
+    const side = (a, b, c) => { const l1 = Math.hypot(b[0]-a[0], b[1]-a[1]), l2 = Math.hypot(c[0]-b[0], c[1]-b[1]), dx = (b[0]-a[0])/l1+(c[0]-b[0])/l2, dy = (b[1]-a[1])/l1+(c[1]-b[1])/l2; return ((x-b[0])*dy-(y-b[1])*dx)/Math.hypot(dx, dy); };      // 正＝膝蓋（前）側
+    const q0 = ax(j[0], j[1], j[2]), rr = leg ? 26+84*sm(-60, 50, side(j[0], j[1], j[2])) : r, t = sm(-rr, rr, q0);      // 腿：膝蓋側圓彎、膝窩側是一道摺線
     if (!leg) { const e = j[2], d = [e[0]-j[1][0], e[1]-j[1][1]], q = sm(-34, 34, ((x-e[0])*d[0]+(y-e[1])*d[1])/Math.hypot(...d)); return [[k+'0', 1-t], [k+'1', t*(1-q)], [k+'2', t*q]]; }
+    if (t > 0 && t < 1) return [[k+'K', 1, t]];      // 膝蓋：繞著關節逐段轉，彎曲時粗細不變
     const f = sm(j[2][1]-45, j[2][1]+45, y), g = sm(j[0][1]+45, j[0][1]-45, y); return [['hip', (1-t)*g], [k+'0', (1-t)*(1-g)], [k+'1', t*(1-f)], [k+'2', f]];
   }
   solve(p) {
@@ -135,17 +139,19 @@ export class Rig {
         const j = J[k], R = REST[k], lin = k[0] === 'l' ? root : [root[0], root[1], root[2], root[3], 0, 0];
         const at = (P, rot, w) => { let m = mul([lin[0], lin[1], lin[2], lin[3], 0, 0], rotAt(rot, [0, 0])); if (ext < 1 && k[0] === 'l') m = mul(m, [1, 0, 0, ext, 0, 0]); return [m[0], m[1], m[2], m[3], w[0]-m[0]*P[0]-m[2]*P[1], w[1]-m[1]*P[0]-m[3]*P[1]]; };
         const s = ap(k[0] === 'l' ? B.hip : par, ...j[0]); if (k[0] === 'a') { const h = sm(60, 170, Math.abs(u)); s[1] -= 26*h; } B[k+'0'] = at(j[0], -(u-R[0]), s);
-        const e = ap(B[k+'0'], ...j[1]); B[k+'1'] = at(j[1], -(l-R[1]), e);
+        const e = ap(B[k+'0'], ...j[1]); B[k+'1'] = at(j[1], -(l-R[1]), e); if (k[0] === 'l') B[k+'K'] = t => at(j[1], -((u-R[0])*(1-t)+(l-R[1])*t), e);
         if (k[0] === 'l') B[k+'2'] = at(j[2], -(k === 'legF' ? p.lFt : p.lBt), ap(B[k+'1'], ...j[2]));
       }
     };
     build(place(p.x, p.y));
     if (p.plant) {                                       // 腳貼地：取兩腳最低點對齊地面
       const low = Math.max(...[['legF2', 500, 2168], ['legF2', 760, 2262], ['legB2', 1000, 2262], ['legB2', 1255, 2262]].map(([b, x, y]) => ap(B[b], x, y)[1]));
-      build(place(p.x, p.y + (OY + 2262 - J.hip[1]) - low));
+      build(place(p.x, p.y + (OY + 2262 - J.hip[1]) - low - (p.hop || 0)));
     }
     return B;
   }
+  // 踢中的反作用力：身體一頓，頭髮和裙襬因為慣性往前甩
+  jolt(k) { for (const [id, g] of [['o', 1], ['n', .5], ['b', .15]]) this.hair[id].forEach((h, i) => { h.v -= k * g * (150 + i * 45); }); this.sk.forEach((c, i) => { c.v += k * 150 * (.4 + .6 * i / (NC - 1)); }); }
   render(p, dt, vx = 0, vy = 0, tint = null) {           // vx,vy：角色速度（面向座標、px/s），給頭髮與裙子慣性
     const B = this.solve(p), gl = this.gl; dt = Math.min(dt, .033);
     const thF = p.lFu, thB = p.lBu; this.t = (this.t || 0) + dt;
@@ -183,17 +189,17 @@ export class Rig {
     const fan = (x, y) => { const dx = x-916, dy = y-1000, w = sm(.3, .62, Math.max(Math.abs(dx)/320, dy/215)); if (w <= 0) return [x, y]; const a = Math.atan2(dx, dy)/D, e = Math.min(1, Math.abs(a)/90), b = a < 0 ? sM+(sL-sM)*-a/90 : sM+(sH-sM)*a/90, n = Math.hypot(dx, dy)*(1+shut*(.42-.62*e)); return [x+(916+Math.sin(b*D)*n-x)*w, y+(1000+Math.cos(b*D)*n-y)*w]; }; this.sp += ((spl ? 1 : 0)-this.sp)*(1-Math.exp(-(spl ? 34 : 22)*dt));
     const sA = sm(.25, .5, this.sp), kA = 1-sm(.5, .8, this.sp), fA = sm(.12, .5, this.fl), hA = 1-sm(.6, .95, this.fl), list = [];
     if (vw) for (const n of VIEW[vw].order) list.push(n.startsWith('v:') ? this.view[vw][n.slice(2)] : this.by[n]);
-    else for (const m of this.parts) { list.push(m); if (m.name === 'head' && this.by.look && p.look > .15) list.push(this.by.look); if (m.name === 'hair_back' && !m.vr && this.by.flow) list.push(this.by.flow); }
+    else for (const m of this.parts) { list.push(m); if (m.name === (this.bald ? 'hair_front' : 'head') && this.by.look && p.look > .15) list.push(this.by.look); if (m.name === 'hair_back' && !m.vr && this.by.flow) list.push(this.by.flow); }
     if (sA > .01) for (let i = list.length-1; i >= 0; i--) if (list[i]?.name === 'skirt') list.splice(i+1, 0, this.by[list[i].vr === 'in' ? 'split_b' : 'split_f']);
     for (const m of list) {
-      const op = !m ? 0 : m.name === 'flow' ? fA : m.name === 'look' ? sm(.2, .3, p.look) : m.name === 'head' && this.by.look && !vw ? 1-sm(.3, .38, p.look) : m.name === 'skirt' ? kA : m.name.startsWith('split') ? sA : m.name === 'hair_back' && this.by.flow ? hA : 1; if (op < .01) continue; gl.uniform1f(this.o, op);
+      const op = !m ? 0 : m.name === 'flow' ? fA : m.name === 'look' ? sm(.2, .3, p.look) : (m.name === 'head' || m.name === 'hair_front') && this.by.look && !vw ? 1-sm(.3, .38, p.look) : m.name === 'skirt' ? kA : m.name.startsWith('split') ? sA : m.name === 'hair_back' && this.by.flow ? hA : 1; if (op < .01) continue; gl.uniform1f(this.o, op);
       const inn = m.vr === 'in', spk = m.name.startsWith('split'), wa = this.wa, q = m.vs.map(v => { if (spk) { const d = Math.max(Math.abs(v.x-916)/330, (v.y-1000)/230), f = d <= .3 ? 0 : Math.min(1.2, d-.3), w = wa ? 1+(wa[1]-1)*(1-Math.min(1, f*1.6)) : 1, [fx, fy] = fan(v.x, v.y), a = ap(B.hip, (wa ? wa[0] : 916)+(fx-916)*w*(1+f*.05*Math.sin(this.t*17)), fy+f*(15*Math.sin(this.t*23-Math.abs(v.x-916)*.016+(m.name === 'split_b' ? 1.2 : 0))-this.sp*4+(1-this.sp)*70)); return [a[0], a[1], v.u, v.v]; } if (!v.w) { const s = this.skirtAt(B, B.root, v, inn); return [s[0], s[1], v.u, v.v]; } let x = 0, y = 0, vx0 = v.x, vy0 = v.y;
-        if (p.look > .002 && (m.name === 'head' || m.name === 'look')) { const f = sm(820, 940, v.x)*sm(230, 350, v.y)*(1-sm(500, 600, v.y)), g = m.name === 'head' ? -p.look : 1-p.look; vx0 += g*38*f+(m.name === 'head' ? p.look*34*sm(930, 1030, v.x)*(1-sm(300, 370, v.y)) : -(1-p.look)*34*sm(940, 1050, v.x)); vy0 -= Math.sin(p.look*Math.PI)*-7*f; }      // 轉頭：五官往鏡頭方向滑過去，中段換成斜正面的臉
+        if (p.look > .002 && (m.name === 'head' || m.name === 'hair_front' || m.name === 'look')) { const f = sm(820, 940, v.x)*sm(230, 350, v.y)*(1-sm(500, 600, v.y)), fr = m.name !== 'look', g = fr ? -p.look : 1-p.look; vx0 += g*38*f+(fr ? p.look*34*sm(930, 1030, v.x)*(1-sm(300, 370, v.y)) : -(1-p.look)*34*sm(940, 1050, v.x)); vy0 -= Math.sin(p.look*Math.PI)*-7*f; }      // 轉頭：五官往鏡頭方向滑過去，中段換成斜正面的臉
         if (p.look > .002 && (m.name === 'hair_back' || m.name === 'flow') && v.x < 820) vx0 += (820-v.x)*p.look*(.2+.2*sm(300, 620, v.y));      // 轉頭時後面的長髮跟著往前收
-        for (const [b, w] of v.w) if (w > .001) { const a = ap(B[b], vx0, vy0); x += a[0]*w; y += a[1]*w; } return [x, y, v.u, v.v]; });
+        for (const [b, w, t] of v.w) if (w > .001) { const a = ap(t == null ? B[b] : B[b](t), vx0, vy0); x += a[0]*w; y += a[1]*w; } return [x, y, v.u, v.v]; });
       let o = 0; for (const i of m.id) { m.buf.set(q[i], o); o += 4; }
       gl.uniform4f(this.k, ...(tint || (inn ? [.045, .03, .05, .72] : m.vr === 'b' ? [.05, .045, .06, .45] : [0, 0, 0, 0])));
-      gl.bindTexture(gl.TEXTURE_2D, p.fist && this.tex[m.name+'_fist'] || m.tx); gl.bufferData(gl.ARRAY_BUFFER, m.buf, gl.DYNAMIC_DRAW); gl.drawArrays(gl.TRIANGLES, 0, m.id.length);
+      gl.bindTexture(gl.TEXTURE_2D, p.fist && this.tex[m.name+'_fist'] || this.red && this.tex[m.name+'_red'] || m.tx); gl.bufferData(gl.ARRAY_BUFFER, m.buf, gl.DYNAMIC_DRAW); gl.drawArrays(gl.TRIANGLES, 0, m.id.length);
     }
     const f = ap(B[thF > thB ? 'legF2' : 'legB2'], thF > thB ? 660 : 1160, 2200); this.foot = [f[0]-OX, f[1]-OY];
   }

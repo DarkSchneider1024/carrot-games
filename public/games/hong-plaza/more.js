@@ -1,0 +1,81 @@
+// 加長關卡：每章多兩個長房間（用一段一段的地形接起來）、鎖門連戰、原有房間補怪
+// 每一區四種定位的怪輪流上場：far 遠距離、mid 中距離、tank 近距離肉盾、fast 近距離速度型、dash 衝刺
+const ROLE = {
+  w: { far: 'wxb', order: ['wolf', 'whx', 'wcl', 'wxb', 'wtk', 'wcl'], air: ['bat'] }, s: { far: 'arch', order: ['bsw', 'arch', 'axe', 'bone', 'horse', 'bsw'], air: ['bird', 'wraith', 'bird'] },
+  g: { far: 'gmage', order: ['gred', 'gmage', 'grider', 'gob', 'giant', 'gobb'], air: ['bat'] }, t: { far: 'gxb', order: ['soldier', 'gxb', 'asn', 'tank', 'grider', 'gred'], air: ['bat'] },
+  c: { far: 'arch', order: ['soldier', 'bone', 'soldier', 'bsw', 'arch', 'gred'], air: ['bat', 'bat', 'wraith'] }, d: { far: 'gmage', order: ['asn', 'axe', 'gmage', 'horse', 'bsw', 'giant', 'wxb'], air: ['wraith', 'bird', 'bat'] } };
+const BIG = new Set(['horse', 'grider', 'giant', 'tank', 'axe', 'wtk']), LIGHT = { w: 'wcl', s: 'bsw', g: 'gred', t: 'asn', c: 'bsw', d: 'asn' };
+function mix(D, z) {
+  const q = ROLE[z]; let n = 0, m = 0; const next = wide => { let k = q.order[n++ % q.order.length]; if (BIG.has(k) && !wide) k = LIGHT[z]; return k; }, air = () => q.air[m++ % q.air.length];
+  D.foes = D.foes.map(f => { if (f[3]) return f; if (f[0] === 'bat' || f[0] === 'wraith') return [air(), ...f.slice(1)]; const s = D.S.find(s => s[1] === f[2] && f[1] > s[0] && f[1] < s[0] + s[2]); return [s ? next(s[2] >= 430) : q.far, f[1], f[2]]; });
+  for (const a of D.amb || []) a.waves = a.waves.map(w => { let big = 0; return w.map(k => { if (k === 'bat' || k === 'wraith') return air(); let o = next(big < 1); if (BIG.has(o)) big++; return o; }); });
+}
+const MOB = { w: { a: 'wolf', b: 'soldier', air: 'bat', top: 'wolf', big: 'wolf' }, s: { a: 'bone', b: 'bone', air: 'wraith', top: 'bone', big: 'soldier' }, g: { a: 'gob', b: 'gob', air: 'bat', top: 'gobb', big: 'brute' }, t: { a: 'soldier', b: 'gob', air: 'bat', top: 'gobb', big: 'brute' }, c: { a: 'soldier', b: 'soldier', air: 'bat', top: 'soldier', big: 'soldier' }, d: { a: 'bone', b: 'wolf', air: 'wraith', top: 'gobb', big: 'brute' } };
+const Y = 600;
+// 每段回傳 { w, S, P, haz, items, foes, amb, route }，x 都從 0 起算；出入口一律在地面
+const SEG = {
+  flat: m => ({ w: 1150, S: [[0, Y, 1150, 200]], P: [[260, 470, 240], [720, 460, 230]], items: [['candle', 380, 470], ['candle', 840, 460, 'energy']], foes: [[m.a, 420, Y], [m.b, 640, Y], [m.top, 820, 460], [m.a, 960, Y], [m.air, 700, 250]] }),
+  pits: m => ({ w: 1300, S: [[0, Y, 400, 200], [560, Y, 330, 200], [1050, Y, 250, 200]], P: [[400, 475, 170], [880, 475, 180]], items: [['candle', 480, 475, 'heart']], foes: [[m.a, 300, Y], [m.air, 480, 260], [m.a, 700, Y], [m.b, 810, Y], [m.air, 970, 250], [m.a, 1180, Y]] }),
+  step: m => ({ w: 1300, S: [[0, Y, 1300, 200], [330, 500, 200, 100], [530, 400, 220, 200], [750, 500, 200, 100]], P: [[870, 370, 200]], items: [['candle', 640, 400, 'heart'], ['candle', 970, 370, 'energy']], foes: [[m.a, 230, Y], [m.b, 420, 500], [m.top, 640, 400], [m.a, 850, 500], [m.a, 1090, Y], [m.b, 1190, Y], [m.air, 760, 200]] }),
+  trap: (m, z) => ({ w: 1250, S: [[0, Y, 1250, 200]], P: [[230, 470, 220], [540, 390, 210], [850, 470, 220]], items: [['candle', 645, 390, 'heart']], haz: z === 'g' || z === 't' || z === 'd' ? [['fire', 340, Y, 200, 2.6, 0], ['fire', 960, Y, 200, 2.6, 1.3], ['spike', 610, Y, 100]] : [['spike', 300, Y, 90], ['fall', 560, 0], ['fall', 760, 0], ['spike', 920, Y, 90]], foes: [[m.a, 200, Y], [m.b, 480, Y], [m.air, 640, 230], [m.a, 800, Y], [m.a, 1120, Y]] }),
+  bridge: m => ({ w: 1200, S: [[0, Y, 260, 200], [940, Y, 260, 200]], P: [[320, 560, 150, 0, 0, 0, 'c'], [530, 520, 150], [740, 560, 150, 0, 0, 0, 'c']], items: [['candle', 605, 520, 'heart']], foes: [[m.a, 190, Y], [m.air, 430, 260], [m.air, 760, 250], [m.b, 1040, Y], [m.a, 1130, Y]], route: 1 }),
+  tower: m => ({ w: 1250, S: [[0, Y, 1250, 200], [420, 480, 380, 120]], P: [[180, 470, 190], [500, 350, 220], [860, 450, 210]], items: [['candle', 610, 350, 'heart'], ['candle', 960, 450]], foes: [[m.a, 280, Y], [m.top, 610, 350], [m.a, 520, 480], [m.b, 720, 480], [m.a, 930, Y], [m.b, 1080, Y], [m.air, 300, 230]] }),
+  arena: (m, z, n) => ({ w: 1500, S: [[0, Y, 1500, 200]], P: [[330, 460, 230], [940, 460, 230]], items: [['save', 110, Y], ['candle', 440, 460, 'heart'], ['candle', 1050, 460, 'heart']], foes: [], amb: { x: 200, w: 1150, waves: n ? [[m.a, m.a, m.air], [m.b, m.a, m.b, m.air], [m.big, m.a, m.b, m.a]] : [[m.a, m.a], [m.b, m.air, m.a], z === 'w' || z === 's' ? [m.a, m.b, m.air] : [m.a, m.b, m.a, m.air]] } }),
+};
+function build(z, list, o) {
+  const R = { h: 720, mid: z, seal: 0, S: [], P: [], haz: [], deco: [], items: [['save', 240, Y]], foes: [], say: [], amb: [], route: [], ...o }; let x = 0, n = 0, c = 0; const put = s => { x += s; };
+  R.S.push([0, Y, 460, 200]); put(460);
+  for (const k of list) { const s = SEG[k](MOB[z], z, n > 0); const mv = a => (a || []).map(([p, ...r]) => [p + x, ...r]), it = a => (a || []).map(([p, q, ...r]) => [p, q + x, ...r]);
+    const at = R.P.length; R.S.push(...mv(s.S)); R.P.push(...mv(s.P)); R.haz.push(...it(s.haz)); R.items.push(...it(s.items)); R.foes.push(...it(s.foes)); if (s.route) R.route.push([x + 200, Y], ...s.P.map((_, i) => ['p', at + i]), [x + 1000, Y]);
+    if (++c % 2 === 0 || s.amb) R.items.push(['save', x + s.w - 40, Y]);
+    if (s.amb) { R.amb.push({ ...s.amb, x: s.amb.x + x }); n++; } put(s.w); }
+  R.S.push([x, Y, 460, 200]); R.items.push(['save', x + 130, Y]); R.w = x + 460;
+  // 相鄰的地面併成一塊，接縫才不會露出來
+  const fl = R.S.filter(s => s[1] === Y).sort((a, b) => a[0] - b[0]), out = []; for (const s of fl) { const l = out[out.length - 1]; if (l && Math.abs(l[0] + l[2] - s[0]) < 1) l[2] += s[2]; else out.push([...s]); }
+  R.S = [...out, ...R.S.filter(s => s[1] !== Y)]; R.route.push([R.w - 20, Y]); return R;
+}
+const NEW = [
+  ['w1', 'w5', 'w', ['flat', 'pits', 'step', 'arena', 'bridge', 'trap', 'flat'], { name: '獵人小徑', sub: '路標全都指向同一個方向', bg: 'bg_w5', tone: '#0d0d1c', led: 0, music: 'forest', petal: .25 }],
+  ['w2', 'w6', 'w', ['step', 'bridge', 'arena', 'trap', 'pits', 'tower', 'arena'], { name: '狼群的獵場', sub: '這次，獵物是妳', bg: 'bg_w6', tone: '#0c0f18', led: 0, music: 'forest', petal: .2 }],
+  ['s1', 's5', 's', ['tower', 'pits', 'flat', 'arena', 'trap', 'bridge', 'step'], { name: '無名者的墓道', sub: '沒有名字的人，也有人記得', bg: 'bg_s5', tone: '#0a1216', led: 1, music: 'crypt', petal: .15 }],
+  ['s2', 's6', 's', ['bridge', 'step', 'arena', 'pits', 'tower', 'trap', 'arena'], { name: '骨燈長廊', sub: '每一盞燈，都是一個沒睡著的人', bg: 'bg_s6', tone: '#0a1418', led: 1, music: 'crypt', petal: .1 }],
+  ['g1', 'g5', 'g', ['flat', 'trap', 'step', 'arena', 'pits', 'tower', 'bridge'], { name: '地底的黑市', sub: '什麼都賣，什麼都不保證', bg: 'bg_g5', tone: '#120f0a', led: 2, music: 'mine', petal: 0 }],
+  ['g2', 'g6', 'g', ['pits', 'tower', 'arena', 'bridge', 'trap', 'flat', 'arena'], { name: '月光礦脈', sub: '牆壁裡有月亮在哭', bg: 'bg_g6', tone: '#0b120c', led: 2, music: 'mine', petal: 0 }],
+  ['t1', 't5', 't', ['step', 'flat', 'pits', 'arena', 'tower', 'trap', 'bridge'], { name: '燃燒的營地', sub: '守軍一百年前就走了', bg: 'bg_t5', tone: '#160f0c', led: 3, music: 'fort', petal: .1 }],
+  ['t2', 't6', 't', ['trap', 'bridge', 'arena', 'step', 'pits', 'flat', 'arena'], { name: '巨人的畫廊', sub: '牆上的畫，一年比一年大張', bg: 'bg_t6', tone: '#160f0c', led: 3, music: 'fort', petal: .1 }],
+  ['plaza', 'c5', 'c', ['flat', 'step', 'pits', 'arena', 'tower', 'trap', 'arena'], { name: '赤紅圖書館', sub: '每一本書，都停在同一頁', bg: 'bg_c5', tone: '#17070d', led: 1, music: 'stage', petal: .4 }],
+  ['d1', 'd5', 'd', ['bridge', 'flat', 'tower', 'arena', 'trap', 'pits', 'step'], { name: '倒懸之城', sub: '天空在腳下，地面在頭上', bg: 'bg_d5', tone: '#16040a', led: 1, music: 'abyss', petal: .8 }],
+  ['d2', 'd6', 'd', ['step', 'trap', 'arena', 'bridge', 'pits', 'tower', 'arena'], { name: '血月花園', sub: '這裡種的，是沒說出口的願望', bg: 'bg_d6', tone: '#16040a', led: 1, music: 'abyss', petal: 1.4 }],
+];
+const BACKUP = { w5: 'bg_w1', w6: 'bg_w3', s5: 'bg_s1', s6: 'bg_s3', g5: 'bg_g1', g6: 'bg_g3', t5: 'bg_t1', t6: 'bg_t2', c5: 'bg_hall', d5: 'bg_d1', d6: 'bg_d2' };
+// 補怪：在夠寬的地面上，避開機關、門、既有的怪與進場處
+function crowd(D, z) {
+  const m = MOB[z], add = []; let n = 0;
+  for (const s of D.S) { if (s[2] < 480 || s[3] > 300) continue; for (let x = s[0] + (s[0] < 50 && D.h < 800 ? 640 : 190); x < s[0] + s[2] - 150; x += 90) {
+    if ([...D.foes, ...add].some(f => Math.abs(f[1] - x) < 210 && Math.abs(f[2] - s[1]) < 60)) continue; if ((D.haz || []).some(h => Math.abs(h[1] + (h[0] === 'spike' ? h[3] / 2 : 0) - x) < 150)) continue;
+    if (D.doors.some(d => Math.abs(d.x - x) < 260 && Math.abs(d.y - s[1]) < 60) || D.items.some(i => i[0] === 'save' && Math.abs(i[1] - x) < 130 && Math.abs(i[2] - s[1]) < 60)) continue; if (D.S.some(q => q !== s && x > q[0] - 90 && x < q[0] + q[2] + 90 && q[1] < s[1] && q[1] + q[3] > s[1] - 150)) continue;
+    if (D.foes.some(f => /^(mini|m\d)$/.test(f[3] || '') && Math.abs(f[1] - x) < 560)) continue; add.push([n % 3 === 2 ? m.b : m.a, x, s[1]]); n++; } }
+  D.foes = [...D.foes, ...add]; return add.length;
+}
+export function extend(ROOMS, CHAPTERS) {
+  for (const c of CHAPTERS) for (const id of c.rooms || []) { const D = ROOMS[id]; if (!D.boss && id !== 'd3') crowd(D, c.id); }
+  for (const [after, id, z, segs, o] of NEW) { const A = ROOMS[after], d = A.doors[A.doors.length - 1], R = ROOMS[id] = build(z, segs, o); R.doors = [{ x: R.w - 70, y: Y, to: d.to, at: d.at, dir: 1 }]; d.to = id; d.at = [120, Y]; const c = CHAPTERS.find(q => q.rooms?.includes(after)); c.rooms.splice(c.rooms.indexOf(after) + 1, 0, id); }
+  for (const c of CHAPTERS) for (const id of c.rooms || []) if (!ROOMS[id].boss) mix(ROOMS[id], c.id);
+}
+// 關主門前一定有音樂盒：補滿體力，倒下也從這裡再來
+export function rest(ROOMS) { for (const id in ROOMS) for (const d of ROOMS[id].doors || []) if (ROOMS[d.to]?.boss && !ROOMS[id].items.some(i => i[0] === 'save' && Math.abs(i[1] - d.x) < 420 && Math.abs(i[2] - d.y) < 40)) ROOMS[id].items.push(['save', d.x - (d.dir || 1) * 190, d.y]); }
+export const backup = id => BACKUP[id];
+// 鎖門連戰：走進場地中間就關門，一波一波打完才開
+export function createAmbush({ G, spawn, banner, drop, Snd }) {
+  const key = (R, i) => R.id + 'amb' + i;
+  return {
+    step(dt) {
+      const R = G.room, P = G.P; if (!R.amb || !P || P.dead) return; const A = R.on;
+      if (!A) { const i = R.amb.findIndex((a, j) => !G.flags[key(R, j)] && P.x > a.x + 230 && P.x < a.x + a.w - 120 && P.ground); if (i < 0) return; const a = R.amb[i]; /* 倒下再來時，從打到的那一波接著打 */ const w0 = Math.min(a.waves.length - 1, G.flags[key(R, i) + 'w'] || 0); R.on = { a, i, n: w0 - 1, t: .9, f: [] }; R.S.push([a.x, 280, 60, 320, 'bar:' + key(R, i)], [a.x + a.w - 60, 280, 60, 320, 'bar:' + key(R, i)]); Snd.fx('big'); G.shake = 14; G.foes = G.foes.filter(f => f.x < a.x - 40 || f.x > a.x + a.w + 40); banner('被包圍了', w0 ? `從第 ${w0 + 1} 波繼續，還有 ${a.waves.length - w0} 波` : `擋下 ${a.waves.length} 波攻擊，門才會打開`); return; }
+      const a = A.a, lim = o => { o.x = Math.min(a.x + a.w - 96, Math.max(a.x + 96, o.x)); }; lim(P); A.f = A.f.filter(f => !f.dead && f.hp > 0); for (const f of A.f) if (f.gd || f.k === 'soldier' || f.k === 'bat') lim(f);
+      if (A.f.length) return; if ((A.t -= dt) > 0) return; A.n++; A.t = .8;
+      if (A.n >= a.waves.length) { G.flags[key(R, A.i)] = 1; R.S = R.S.filter(s => s[4] !== 'bar:' + key(R, A.i)); R.on = null; Snd.fx('bell'); banner('突圍成功', '門打開了'); for (const x of [-60, 0, 60]) drop(P.x + x, P.y - 170, x ? 'heart' : 'energy'); return; }
+      a.waves[A.n].forEach((k, j) => { const side = j % 2 ? 1 : -1, x = side < 0 ? a.x + 130 + j * 26 : a.x + a.w - 130 - j * 26, fly = k === 'bat' || k === 'wraith' || k === 'bird', f = spawn(k, x, fly ? 280 : Y); f.hx = a.x + a.w / 2 + side * 180; f.hunt = 1; f.wave = 1; G.foes.push(f); A.f.push(f); G.fx.push({ k: 'impact', x, y: fly ? 280 : 520, s: 260, t: 0, T: .45 }); }); Snd.fx('warn'); if (A.n && !G.flags[key(R, A.i) + 'w' + A.n]) { drop(P.x - 30, P.y - 170, 'heart'); drop(P.x + 30, P.y - 170, 'heart'); } if (A.n) { const k = key(R, A.i) + 'w'; G.flags[k] = A.n; G.flags[k + A.n] = 1; if (G.cp?.room === R.id) { G.cp.flags = { ...G.cp.flags, [k]: A.n, [k + A.n]: 1 }; G.keep?.(); } } if (A.n) banner(`第 ${A.n + 1} 波`, A.n === a.waves.length - 1 ? '最後一波了' : '還沒結束');
+    },
+  };
+}

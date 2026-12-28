@@ -5,10 +5,10 @@ export const IN = [.13, .21], OUT = [1.12, 1.2], SPIN = 25.9;       // 進場、
 export const yaw = t => Math.max(0, Math.min(8 * Math.PI, (t - .17) * SPIN));       // 剛好轉滿四圈，落地時回到側面
 export const standing = t => 1 - sm(IN[0], IN[1], t) * (1 - sm(OUT[0], OUT[1], t));      // 站姿骨架的不透明度
 const DISC = [[.52, 292, .8], [.8, 250, .85], [1.08, 214, .95]];  // 殘影三層：半徑、高度、不透明度（下小上大的漩渦）
-export function handstand(ctx, IMG, meta, x, y, hs, dir, t) {
+export function handstand(ctx, IMG, meta, x, y, hs, dir, t, red) {
   const a = 1 - standing(t); if (a <= .01 || !IMG.hs_body?.width) return;
   const k = hs * S, th = yaw(t), go = sm(.13, .3, t) * (1 - sm(1.0, 1.18, t)), base = ctx.globalAlpha, tilt = .27, wob = Math.sin(t * 13) * 2.4 * D;
-  const part = n => { const [px, py, w, h] = meta[n]; ctx.drawImage(IMG['hs_' + n], px, py, w, h); };
+  const part = n => { const [px, py, w, h] = meta[n]; ctx.drawImage(red && IMG[`hs_${n}_red`] || IMG['hs_' + n], px, py, w, h); };
   const leg = (n, q, al) => { ctx.save(); ctx.globalAlpha = base * a * al; ctx.translate(PX, PY); ctx.rotate(wob); const c = Math.cos(q), s = Math.sin(q); ctx.transform(c, s * tilt, 0, 1 - .12 * Math.abs(s), 0, 0); ctx.translate(-PX, -PY); part(n); ctx.restore(); };
   // 腿：靠近鏡頭的那隻畫在裙子前面；後面拖六個漸淡的殘影
   const legs = front => { for (const [n, sg] of [['leg_l', -1], ['leg_r', 1]]) for (let i = 6; i >= 0; i--) { const q = th - i * 9 * D * go; if ((Math.sin(q) * sg > 0) === front) leg(n, q, i ? .34 * (1 - i / 7) * go : 1); } };
@@ -25,5 +25,7 @@ export function handstand(ctx, IMG, meta, x, y, hs, dir, t) {
     ctx.beginPath(); ctx.rect(ux, uy, uw, HY - uy + .5); ctx.rect(HX, HY, ux + uw - HX, uy + uh - HY); ctx.clip(); part('body');
   }
   ctx.restore();
-  legs(true); disc(true); ctx.restore();
+  legs(true); disc(true);
+  if (meta.skirt) { ctx.translate(PX, PY); ctx.rotate(Math.sin(t * 25) * 2.2 * D); ctx.scale(1 + .035 * Math.sin(t * 50), 1 - .05 * Math.sin(t * 50)); ctx.translate(-PX, -PY); part('skirt'); }      // 百褶裙張開成傘狀，蓋住大腿上半
+  ctx.restore();
 }

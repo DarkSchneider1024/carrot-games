@@ -15,17 +15,17 @@ const BASE = './assets/images/';
 
 /** 首頁遊戲卡縮圖（顯示約 360×180，檔案 800×450 WebP） */
 export const CARD_ART = {
-  'carrot-town':  { legacy: 'town/town.webp',                 alt: '卡洛特小鎮' },
-  'big-two':      { legacy: 'cards/card_bigtwo.webp',         alt: '台灣大老二' },
-  'mahjong':      { legacy: 'cards/card_mahjong.webp',        alt: '台灣16張麻將' },
-  'xiangqi':      { legacy: 'cards/card_xiangqi.webp',        alt: '中國象棋' },
-  'tetris':       { legacy: 'cards/card_tetris.webp',         alt: '俄羅斯方塊對戰' },
-  'poker':        { legacy: 'cards/card_poker.webp',          alt: '德州撲克' },
-  'magic-fighter':{ legacy: 'cards/card_magic_fighter.webp',  alt: '魔法對戰' },
-  'fruit-havoc':  { legacy: 'cards/card_fruit_havoc.webp',    alt: '水果極限闖關' },
-  'bomberman':    { legacy: 'cards/card_bomberman.webp',      alt: '卡洛特炸彈人' },
-  'qing-battle':  { legacy: 'cards/card_qing_battle.webp',    alt: '青・新月戰線' },
-  'hong-plaza':   { legacy: 'cards/card_hong_plaza.webp',     alt: '紅・惡魔來襲的廣場' },
+  'carrot-town':  { legacy: 'cards/town.webp',                 alt: '卡洛特小鎮' },
+  'big-two':      { legacy: 'cards/bigtwo.webp',         alt: '台灣大老二' },
+  'mahjong':      { legacy: 'cards/mahjong.webp',        alt: '台灣16張麻將' },
+  'xiangqi':      { legacy: 'cards/xiangqi.webp',        alt: '中國象棋' },
+  'tetris':       { legacy: 'cards/tetris.webp',         alt: '俄羅斯方塊對戰' },
+  'poker':        { legacy: 'cards/poker.webp',          alt: '德州撲克' },
+  'magic-fighter':{ legacy: 'cards/magic_fighter.webp',  alt: '魔法對戰' },
+  'fruit-havoc':  { legacy: 'cards/fruit_havoc.webp',    alt: '水果極限闖關' },
+  'bomberman':    { legacy: 'cards/bomberman.webp',      alt: '土星炸彈人' },
+  'qing-battle':  { legacy: 'cards/qing_battle.webp',    alt: '青・新月戰線' },
+  'hong-plaza':   { legacy: 'cards/hong_plaza.webp',     alt: '紅・惡魔來襲的廣場' },
 };
 
 /** 角色立繪（透明背景、全身、高 720 WebP） */

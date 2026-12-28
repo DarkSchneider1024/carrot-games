@@ -19,7 +19,7 @@ export async function renderHongPlaza(container) {
           </button>
           <div class="topbar-title">
             <span class="game-name">紅・惡魔來襲的廣場</span>
-            <span class="badge badge-warning">故事模式・紅學姐大戰5男・PK 對戰</span>
+            <span class="badge badge-warning">兩輪故事・圍城・打王回顧・PK 對戰</span>
           </div>
         </div>
         <div class="topbar-actions">
@@ -55,12 +55,13 @@ export async function renderHongPlaza(container) {
         }
         .hong-mobile-hints { display: none; }
         @media (max-height: 500px) and (orientation: landscape) {
-          .hong-plaza-page .topbar { padding: 0.2rem 0.65rem; min-height: 0; }
-          .hong-plaza-page .bomberman-main { padding: 0.25rem; }
+          .hong-plaza-page .topbar { display: none; }
+          .hong-plaza-page .bomberman-main { padding: 0; }
           .hong-frame-wrapper {
             width: 100% !important;
             aspect-ratio: auto !important;
-            height: calc(100dvh - 72px) !important;
+            height: 100dvh !important;
+            border-radius: 0 !important;
             min-height: 0 !important;
           }
           .hong-desktop-hints, .hong-mobile-hints { display: none !important; }
@@ -95,7 +96,7 @@ export async function renderHongPlaza(container) {
 
         <!-- Mobile Touch Controls Bar -->
         <div class="bomberman-controls-bar hong-mobile-hints">
-          <span class="bomberman-control-item" style="font-size:0.82rem;">📱 用畫面上的按鈕操作，建議手機橫放並開全螢幕</span>
+          <span class="bomberman-control-item" style="font-size:0.82rem;">📱 手機請橫放：左邊搖桿移動，右邊「踢、跳、閃、技」，大招能量滿了會自己出現</span>
         </div>
       </main>
     </div>
@@ -120,11 +121,14 @@ export async function renderHongPlaza(container) {
       content: `
         <div style="line-height:1.75;color:var(--color-text-primary);">
           <ul style="padding-left:1.2rem;">
-            <li><strong>故事模式</strong>：紅月升起，穿過廣場、鐘塔與大廳，擊敗深淵惡魔騎士。</li>
-            <li><strong>紅學姐大戰5男</strong>：依序挑戰狼人、骷髏、巨魔、哥布林與惡魔騎士。每隻都有弱點，用對招式傷害變 1.7 倍；輸了可以從那一隻重打。</li>
+            <li><strong>操作教學</strong>：第一次開始會先教一輪，標題選單也能隨時再練；手機、鍵盤、手把的說明會自動切換。</li>
+            <li><strong>故事模式</strong>：紅月升起，穿過廣場、鐘塔與大廳，擊敗深淵惡魔騎士，一路打進血月深淵。打倒一章的首領，就會打開下一章。</li>
+            <li><strong>圍城戰</strong>：站在城牆上拉弓，射斷梯子、擊退攻城獸。</li>
+            <li><strong>打王回顧</strong>：打過的王可以單獨再挑戰。</li>
             <li><strong>PK 對戰</strong>：和電腦打，或兩個人用同一台電腦對打。</li>
-            <li><strong>換裝</strong>：標題選單可以換成功夫紅（拳腳近身連打）或羽毛禮服紅（羽彈遠距離攻擊），三種模式都能用，招式按鍵相同。</li>
+            <li><strong>換裝</strong>：暫停選單可以隨時換成功夫紅（拳腳近身連打）或羽毛禮服紅（羽彈遠距離攻擊），三種模式都能用，招式按鍵相同。</li>
             <li><strong>提膝格擋（E）</strong>：抓準時機擋下近身攻擊，不扣血還能彈開對手。</li>
+            <li><strong>手機操作</strong>：左邊搖桿移動。「技」點一下風車、搖桿往上＋技嵐腳、長按百裂腿；搖桿往下＋閃是格擋。</li>
           </ul>
         </div>
       `,

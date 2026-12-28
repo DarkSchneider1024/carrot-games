@@ -18,3 +18,12 @@ export function drawLeg(ctx, l, [a, s]) {
   ctx.save(); ctx.translate(hx, hy); ctx.rotate(a * D); ctx.translate(kx - hx, ky - hy); ctx.rotate((s - a) * D); ctx.translate(-kx, -ky); half(0, ky - l.lap, y + h + 9); ctx.restore();
   ctx.save(); ctx.translate(hx, hy); ctx.rotate(a * D); ctx.translate(-hx, -hy); half(0, y - 9, ky + l.lap); ctx.restore();
 }
+// 走路專用腿：站姿是三七步的角色，一開始走就換成側面畫的兩條腿（art/walk/legs.json：每條腿的髖、膝、腳底座標）
+export const SL = {};
+export async function loadLegs(load, V, IMG) { Object.assign(SL, await (await fetch('art/walk/legs.json' + V)).json()); await Promise.all(Object.keys(SL).flatMap(k => ['f', 'n'].map(q => load(`wl_${k}_${q}`, `art/walk/${k}_${q}.webp${V}`).then(() => { SL[k][q].img = IMG[`wl_${k}_${q}`]; })))); }
+// 髖在 (hx,hy)、腿長 L（和身體同一個座標）；還站著或沒有圖就回傳 0
+export function sideLegs(name, o, go, hx, hy, L, amp, now, scale = 1, gap = .05) {
+  const M = SL[name]; if (!M?.n?.img) return 0; const w = stride(o, go, L * scale, amp, now); if (w.k < .16) return 0;
+  const legs = ['f', 'n'].map((q, i) => { const m = M[q], s = L / (m.foot[1] - m.hip[1]), x = hx + (i ? gap : -gap) * L, y = hy - (i ? 0 : .012 * L), at = p => [x + (p[0] - m.hip[0]) * s, y + (p[1] - m.hip[1]) * s]; return { img: m.img, box: [...at([0, 0]), m.w * s, m.h * s], hip: at(m.hip), knee: at(m.knee), foot: at(m.foot), lap: m.lap * s }; });
+  return { ...solve(legs, w), w, draw(c) { legs.forEach((l, i) => drawLeg(c, l, this.q[i])); } };
+}
