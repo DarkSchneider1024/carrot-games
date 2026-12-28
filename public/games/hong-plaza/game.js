@@ -22,11 +22,12 @@ import { cloth, limb, loadKin, gearDown } from './kin.js';
 import { createTitle } from './title.js'; import { loadLive } from './live.js'; import { createLoading } from './loading.js';
 import { createSave } from './save.js';
 import { createSystem, SET, hurtK, shakeK, cap, padTip } from './system.js';
-import { drawGate, stepGates } from './gate.js';
+import { drawGate, drawDoor, stepGates } from './gate.js';
 import { extend, rest, createAmbush, backup } from './more.js';
 import { createGallery } from './gallery.js';
 import { bladesMake, bladesStep, bladesDraw, bladesTime, chargeDraw, chLv, CH } from './blades.js';
 import { tigerMake, tigerStep, tigerDraw, tigerFront, RUSH, FIRE, REACH } from './tiger.js';
+import { riftMake, riftStep, riftDraw, riftPost, LEN as RLEN } from './rift.js';
 import { OUT, HEROES, MOVES, NAMES, SHORT, tip, loadOutfits, outfitRig, drawShot } from './outfit.js';
 import { vitals, bossBar, keycap, gem, hint, drawText, title as bigTitle } from './hud.js';
 
@@ -355,7 +356,15 @@ function tigerHit() {      // 收招之後虎頭還在飛，也要算
 }
 function ultBoom() { if (CLIPS.ult?.tiger) { P.inv = 1; G.shake = 26; G.stop = .06; P.vx = -P.dir * 160; return; } const bl = CLIPS.ult?.blades; P.inv = 1.4; G.shake = 26; Snd.fx('big'); const x0 = G.cam.x - 40, x1 = G.cam.x + VW + 40; for (const f of G.foes) if (!f.dead && f.x > x0 && f.x < x1) hitFoe(f, bl ? 60 : 80, P.dir, 1); G.shots = G.shots.filter(s => !s.foe); if (G.boss) hitBoss(G.boss, bl ? 50 : 95, P.dir); }
 function ultimate() { if (hrig) { P.bl = null; P.en = 0; P.vx = 0; act('ult'); if (CLIPS.ult.blades || CLIPS.ult.tiger) { const y = floorAt(P.x, P.y + 640, 640); P.bl = (CLIPS.ult.tiger ? tigerMake : bladesMake)(P, y === null ? P.y : y); P.bl.R = R; } G.stop = .22; G.shake = 10; Snd.fx('big'); text(P.x, P.y - 215, NAMES[hero].ult, '#ffd66b', 34); return; } P.en = 0; P.act = null; P.vx = 0; G.mode = 'cut'; const l = G.ulted ? ['crescent'] : ['eye', 'crescent']; G.ulted = 1; Snd.fx('big');
-  seq(l, () => { G.mode = 'play'; P.inv = 1.4; G.shake = 26; Snd.fx('big'); act('storm'); P.fired = 1; const x0 = G.cam.x - 40, x1 = G.cam.x + VW + 40; G.fx.push({ k: 'slash', x: P.x + P.dir * 330, y: P.y - 150, s: 1150, t: 0, T: .6, dir: P.dir, rot: 0 }); for (const f of G.foes) if (!f.dead && f.x > x0 && f.x < x1) hitFoe(f, 80, P.dir, 1); G.shots = G.shots.filter(s => !s.foe); if (G.boss) hitBoss(G.boss, 95, P.dir); }); }
+  seq(l, () => { G.mode = 'play'; P.inv = RLEN + .9; G.shake = 22; Snd.fx('big'); act('storm'); P.fired = 1; const x0 = G.cam.x - 40, x1 = G.cam.x + VW + 40, L = G.foes.filter(f => !f.dead && f.x > x0 && f.x < x1).map(f => ({ x: f.x, y: f.y, h: f.h || 180, f })), B = G.boss && !G.boss.dead ? G.boss : null; if (B) { const b = bossBox(B); L.unshift({ x: (b[0] + b[2]) / 2, y: b[3], h: b[3] - b[1] }); }
+    L.sort((a, b) => (a.x - P.x) * P.dir < 0 ? 1 : Math.abs(a.x - P.x) - Math.abs(b.x - P.x)); G.rift = riftMake(P.x, P.y, P.dir, L.length ? L : [{ x: P.x + P.dir * 330, y: P.y, h: 180 }]); G.rift.R = R; }); }
+// 斷界：五道月牙各補一刀，合攏時重擊全畫面
+function riftTick(dt) {
+  const U = G.rift; if (!U) return; if (U.R !== R || P.dead) { G.rift = null; return; } P.inv = Math.max(P.inv, .5); P.vx = 0; G.shots = G.shots.filter(s => !s.foe); if (P.at > .3 && U.t < .62 && P.act === 'storm') P.at = .16;
+  const x0 = G.cam.x - 40, x1 = G.cam.x + VW + 40, on = () => G.foes.filter(f => !f.dead && f.x > x0 && f.x < x1); for (const f of on()) { f.vx = 0; f.t = Math.max(f.t || 0, .3); }
+  for (const e of riftStep(U, dt, Snd)) { const last = e === 'slam'; G.shake = last ? 32 : Math.max(G.shake, 9); if (last) { G.stop = .1; act('kick3'); P.at = .2; P.done = 1; } for (const f of on()) { const q = f.guard; f.guard = 0; hitFoe(f, last ? 80 : 5, P.dir, last); f.guard = q; } if (G.boss && !G.boss.dead) hitBoss(G.boss, last ? 85 : 6, P.dir); if (G.mode !== 'play') return; }
+  if (U.t > RLEN) G.rift = null;
+}
 const nearDoor = () => R.doors.find(d => d.up && Math.abs(P.x - d.x) < 60 && Math.abs(P.y - d.y) < 12);
 
 // ---------- 每格更新 ----------
@@ -364,7 +373,7 @@ function step(dt) {
   if (G.mode !== 'play') return; if (G.tut) { tutor.step(dt); if (!G.tut) return; } G.t += dt; G.morph = Math.max(0, (G.morph || 0) - dt); if (G.down) G.down.t += dt; if (G.lie?.length) { for (const o of G.lie) { o.t += dt; const y = o.y; if (o.fl === undefined) { const q = floorAt(o.x, o.y + 260, 262); o.fl = q === null ? 600 : q; } o.y = Math.min(o.fl, y + 900 * dt); } G.lie = G.lie.filter(o => o.t < 1.1); } if (G.after && (G.after.t -= dt) <= 0) { const f = G.after.f; G.after = null; G.down = null; return f(); } R.t += dt; for (const k in press) press[k] -= dt;
   if (G.stop > 0) { G.stop -= dt; return; } if (G.slow > 0) { G.slow -= dt; dt *= .35; }
   for (const p of R.P) { p.px = p.x; p.py = p.y; if (p.T && !p.m) { const s = Math.sin(R.t * 2 * Math.PI / p.T); p.x = p.bx + p.ax * s; p.y = p.by + p.ay * s; } }
-  beasts.hazards(dt); updPlayer(dt); if (P.bl && G.mode === 'play') tigerHit(); ambush.step(dt); if (G.mode !== 'play') return;
+  beasts.hazards(dt); updPlayer(dt); if (P.bl && G.mode === 'play') tigerHit(); riftTick(dt); ambush.step(dt); if (G.mode !== 'play') return;
   for (const f of G.foes) if (Math.abs(f.x - P.x) < 1300) updFoe(f, dt); G.foes = G.foes.filter(f => !f.dead && f.hp > 0); if (G.boss && !G.boss.dead) updBoss(G.boss, dt);
   for (const s of G.shots) {
     if (s.wait > 0) { s.wait -= dt; continue; } s.t -= dt; s.x += s.vx * dt; s.y += s.vy * dt;
@@ -408,7 +417,7 @@ function anim(dt) {
 const petals = Array.from({ length: 46 }, () => ({ x: rnd(0, VW), y: rnd(0, VH), s: rnd(14, 34), v: rnd(24, 70), i: Math.random() * 24 | 0, a: rnd(0, 6) }));
 const spr = (k, x, y, h, dir = 1, base = 1) => { const i = IMG[k]; if (!i) return false; const w = i.width * h / i.height; ctx.save(); ctx.translate(x, y); ctx.scale(dir, 1); ctx.drawImage(i, -w / 2, base ? -h : -h / 2, w, h); ctx.restore(); return true; };
 function sheet(k, f) { const im = IMG['fx_' + k]; if (!im) return; const n = Math.min(15, f.t / f.T * 16 | 0), cw = im.width / 4, ch = im.height / 4, w = f.s, h = w * ch / cw; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(f.x, f.y); ctx.scale(f.dir || 1, 1); ctx.rotate((f.rot || 0) + (k === 'slash' ? -.9 : 0)); ctx.drawImage(im, n % 4 * cw + 1, (n / 4 | 0) * ch + 1, cw - 2, ch - 2, -w / 2, -h / 2, w, h); ctx.restore(); }
-const bar = b => { const s = b.s; if (b.o < 1) glow(s[0] + 30, s[1] + s[3] / 2, 190, '#ff2040', (.28 + .08 * Math.sin(G.t * 4)) * (1 - b.o)); drawGate(ctx, IMG.p_gate, s[0] + 30, s[1] + s[3] + 4, s[3] + 6, b.o, glow); };
+const doors25 = part => { for (const b of R.bars) { const s = b.s; drawDoor(ctx, IMG, s[0] + 30, s[1] + s[3] + 4, 300, b.o, glow, b.m || 1, part, G.t); } for (const d of R.doors) if (d.gate) drawDoor(ctx, IMG, d.x, d.y + 4, 270, d.o, glow, d.dir > 0 ? 1 : -1, part, G.t); };
 const LED = () => (R && G.mode !== 'pvp' && IMG['ledge' + R.led]) || IMG.ledge;
 // 地磚圖上緣是透明的草葉；量出實心面從第幾列開始，底色只能墊在那之下，不然透明處會露出一條方形底
 const solidTop = new Map(); const topOf = i => { if (solidTop.has(i)) return solidTop.get(i); const c = document.createElement('canvas'); c.width = 200; c.height = i.height; const x = c.getContext('2d', { willReadFrequently: true }); let r = 0; try { x.drawImage(i, i.width * .25, 0, i.width * .5, i.height, 0, 0, 200, i.height); const d = x.getImageData(0, 0, 200, i.height).data; for (r = 0; r < i.height * .5; r++) { let n = 0; for (let a = 0; a < 200; a++) if (d[(r * 200 + a) * 4 + 3] > 230) n++; if (n > 192) break; } } catch { r = i.height * .3; } solidTop.set(i, r / i.height); return r / i.height; };
@@ -475,8 +484,9 @@ function draw(dt) {
   scene.back(R, cx, cy, dt); ctx.save(); const sk = G.shake * shakeK(); ctx.translate(-cx + rnd(-1, 1) * sk, -cy + rnd(-1, 1) * sk * .6);
   for (const d of R.deco) if (d[0] === 'lamp') { glow(d[1], 600 - 262, 130, '#ff9a4a', .4); spr('p_lamp', d[1], 606, 300); } else if (d[0] === 'gear') { if (IMG.p_gear) { ctx.save(); ctx.translate(d[1] + 120, 330); ctx.rotate(R.t * .2); spr('p_gear', 0, 0, 150, 1, 0); ctx.restore(); } } else spr('p_' + d[0], d[1], 604, d[0] === 'pedestal' ? 90 : 230);
   if (R.id === 'tower' && IMG.p_gear) for (const [gx, gy, gr, gs] of [[180, 2150, 300, .3], [1080, 1580, 360, -.25], [200, 1250, 260, .35], [1050, 850, 300, -.3], [240, 600, 220, .4]]) { ctx.save(); ctx.globalAlpha = .55; ctx.translate(gx, gy); ctx.rotate(R.t * gs); spr('p_gear', 0, 0, gr, 1, 0); ctx.restore(); }
-  for (const d of R.doors) if (d.up || d.gate) { const open = !d.need || G.flags[d.need]; if (d.up) { const g = ctx.createLinearGradient(0, d.y - 200, 0, d.y); g.addColorStop(0, '#1b0a10'); g.addColorStop(1, open ? '#a01d33' : '#0b0508'); ctx.fillStyle = g; ctx.strokeStyle = '#6e4a3a'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(d.x - 60, d.y); ctx.lineTo(d.x - 60, d.y - 130); ctx.quadraticCurveTo(d.x - 50, d.y - 190, d.x, d.y - 220); ctx.quadraticCurveTo(d.x + 50, d.y - 190, d.x + 60, d.y - 130); ctx.lineTo(d.x + 60, d.y); ctx.fill(); ctx.stroke(); } drawGate(ctx, IMG.p_gate, d.x, d.y + 4, d.gate ? 260 : 196, d.o, glow); if (d.up && Math.abs(P.x - d.x) < 90) label(d.x, d.y - 240, open ? d.label : '打不開。好像需要什麼'); }
-  beasts.drawHaz(0); for (const s of R.S) s[4]?.startsWith('bar:') || block(s); for (const b of R.bars) bar(b); for (const p of R.P) beasts.plat(p, ledge) || ledge(p.x, p.y, p.w, 58); for (const i of G.items) drawItem(i);
+  for (const d of R.doors) if (d.up || d.gate) { const open = !d.need || G.flags[d.need]; if (d.up) { const g = ctx.createLinearGradient(0, d.y - 200, 0, d.y); g.addColorStop(0, '#1b0a10'); g.addColorStop(1, open ? '#a01d33' : '#0b0508'); ctx.fillStyle = g; ctx.strokeStyle = '#6e4a3a'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(d.x - 60, d.y); ctx.lineTo(d.x - 60, d.y - 130); ctx.quadraticCurveTo(d.x - 50, d.y - 190, d.x, d.y - 220); ctx.quadraticCurveTo(d.x + 50, d.y - 190, d.x + 60, d.y - 130); ctx.lineTo(d.x + 60, d.y); ctx.fill(); ctx.stroke(); } if (d.up) drawGate(ctx, IMG.p_gate, d.x, d.y + 4, 196, d.o, glow); if (d.up && Math.abs(P.x - d.x) < 90) label(d.x, d.y - 240, open ? d.label : '打不開。好像需要什麼'); }
+  beasts.drawHaz(0); for (const s of R.S) s[4]?.startsWith('bar:') || block(s); for (const p of R.P) beasts.plat(p, ledge) || ledge(p.x, p.y, p.w, 58); for (const i of G.items) drawItem(i);
+  doors25(0);
   for (const d of G.drops) if (d.t > 2 || d.t * 8 % 2 > 1) { glow(d.x, d.y - 20, 40, d.k === 'heart' ? '#ff4060' : '#ffb050', .7); petal(d.x, d.y - 20, d.k === 'heart' ? 26 : 18, G.t * 2, d.k === 'heart' ? 2 : 9); }
   for (const o of G.lie || []) { koDraw(ctx, IMG, o.k, o.x, o.y + 2, o.dir, o.t, o.h * 1.05, 1.1); if (o.g && o.m) gearDown(ctx, o.g, o.m, o.h * 1.05, o.x, o.y, o.dir, o.t, 1.1); }
   for (const f of G.foes) if (f.x > cx - 200 && f.x < cx + VW + 200) drawFoe(f); if (G.boss && !G.boss.dead) drawBoss(G.boss); if (G.down?.b.kind) fallen(G.down);
@@ -485,17 +495,18 @@ function draw(dt) {
   const RK = (P.rk || 0) > .01 ? P.rk : 0; P.rk = RK * Math.exp(-13 * dt); const px0 = P.x; P.x -= P.dir * RK * 9;      // 後座力：踢中時人往後彈一下
   if (P.ground) { ctx.fillStyle = '#0007'; ctx.beginPath(); ctx.ellipse(P.x, P.y + 2, 46, 6, 0, 0, 7); ctx.fill(); }
   if (P.act === 'ult') { ctx.fillStyle = 'rgba(8,0,12,.5)'; ctx.fillRect(cx - 40, cy - 40, VW + 80, VH + 80); }
-  if (BL) (BL.tiger ? tigerDraw : bladesDraw)(ctx, IMG, BL, BT, 0);
+  if (BL) (BL.tiger ? tigerDraw : bladesDraw)(ctx, IMG, BL, BT, 0); if (G.rift) riftDraw(ctx, IMG, G.rift, 0);
   if (P.dead) P.kt = P.kt >= 0 ? P.kt + dt : P.ground ? 0 : -1; else P.kt = -1; if (P.kt >= 0 && koDraw(ctx, IMG, hero === 'hong' && G.flags.relic ? 'hong_red' : hero, P.x, P.y, P.dir, P.kt, 178)) ; else if (hrig) { if (!(P.inv > 0 && !P.nb && P.act !== 'ult' && P.hurt <= 0 && P.dash <= 0 && G.t * 14 % 2 < .7)) hrig.draw(ctx, P.x, P.y, HS, P.dir); }
   else if (!(P.inv > 0 && !P.nb && P.hurt <= 0 && P.dash <= 0 && G.t * 14 % 2 < .7)) { const w = f => P.act === 'mill' && whirl(ctx, IMG.fx_whirl, P.x, P.y + 6, P.at, 1.15, f); w(0); if (P.act === 'mill' && META.hs) { ctx.globalAlpha = standing(P.at); if (ctx.globalAlpha > .01) rig.draw(ctx, P.x, P.y, HS, P.dir); ctx.globalAlpha = 1; handstand(ctx, IMG, META.hs, P.x, P.y, HS, P.dir, P.at, G.flags.relic); } else rig.draw(ctx, P.x, P.y, HS, P.dir); w(1); }
   P.x = px0;
   if (!hrig && P.act && P.act !== 'mill' && P.at > .06) glow(P.x + P.dir * rig.foot[0] * HS, P.y - HIPY + rig.foot[1] * HS, 46, '#ff2846', .8);
-  if (BL) (BL.tiger ? tigerDraw : bladesDraw)(ctx, IMG, BL, BT, 1);
+  if (BL) (BL.tiger ? tigerDraw : bladesDraw)(ctx, IMG, BL, BT, 1); if (G.rift) riftDraw(ctx, IMG, G.rift, 1);
   if (hero === 'feather') { if (P.act === 'power' && !P.go && P.chg > .02) chargeDraw(ctx, IMG, P.x + P.dir * 78, P.y - 116, P.dir, P.chg, G.t); else if (P.act === 'hyaku') chargeDraw(ctx, IMG, P.x + P.dir * 78, P.y - 116, P.dir, P.at, G.t); } else if (P.act === 'power') powerFx();
+  doors25(1);
   for (const s of G.shots) { if (s.foe && beasts.shotDraw(s)) continue; if (s.wait > 0) { if (s.mark) beasts.warn(s.x, 90); continue; } if (s.act) { glow(s.x, s.y, s.z ? s.z * 1.9 : s.big ? 90 : 60, s.k === 'fire' ? '#ff5a20' : '#ffc860', .5); drawShot(ctx, IMG, s); } else if (s.k === 'cres') sheet('slash', { x: s.x, y: s.y, s: 330, t: .46, T: 1, dir: -Math.sign(s.vx), rot: -.65 }); else if (s.k === 'quake') { glow(s.x, s.y - 40, 90, '#ff2a3c', .8); beasts.atk('quake', s.x, s.y + 8, 112, { flip: s.vx < 0, sy: 1 + .1 * Math.sin(G.t * 38), a: Math.min(1, s.t * 5) }); if (Math.random() < .5) ember(s.x, s.y - 5); } else { glow(s.x, s.y, s.r * 3, '#ff2a4c', .6); beasts.atk('orb', s.x, s.y, s.r * 5.2, { r: G.t * 7, py: .5 }); } }
   for (const f of G.fx) sheet(f.k, f); ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const p of G.parts) { ctx.globalAlpha = Math.min(1, p.t * 2); ctx.fillStyle = p.t > .5 ? '#ffb0a0' : '#ff2846'; ctx.fillRect(p.x, p.y, p.r, p.r); } ctx.restore();
   ctx.textAlign = 'center'; for (const t of G.texts) { ctx.globalAlpha = Math.min(1, t.t * 3); drawText(ctx, t.s, t.x, t.y, { z: t.z, w: 900, col: t.c, align: 'center', line: 5 }); } ctx.globalAlpha = 1;
-  ctx.restore(); scene.front(R, cx, cy, dt);
+  ctx.restore(); scene.front(R, cx, cy, dt); if (G.rift) riftPost(ctx, IMG, G.rift, G.rift.tg[0].x - cx, G.rift.tg[0].y - G.rift.tg[0].h * .55 - cy, VW, VH, DPR);
   for (let n = 0; n < Math.min(46, 26 * R.petal); n++) { const q = petals[n]; q.x -= (q.v * 1.4 + (cx - (G.pcx ?? cx)) / Math.max(dt, .001) * .5) * dt; q.y += q.v * dt; q.a += dt; if (q.x < -40) q.x += VW + 80; if (q.x > VW + 40) q.x -= VW + 80; if (q.y > VH + 30) q.y = -30; petal(q.x, q.y, q.s * .6, q.a, q.i); } G.pcx = cx;
   hud(); if (G.morph > 0) { ctx.fillStyle = `rgba(255,${G.morph > 1.2 ? 235 : 40},${G.morph > 1.2 ? 225 : 60},${Math.min(.9, G.morph * .55)})`; ctx.fillRect(0, 0, VW, VH); } if (G.mode === 'talk') talk.draw(); if (G.fade > 0) { ctx.fillStyle = `rgba(5,0,3,${G.fade})`; ctx.fillRect(0, 0, VW, VH); }
 }

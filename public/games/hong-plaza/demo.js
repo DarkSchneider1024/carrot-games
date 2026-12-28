@@ -29,7 +29,7 @@ function boss(k, a) {
 // ───── 紅的招式：ult 大招、charge 蓄力攻擊（蓄滿才放），對著兩個不會動的士兵重複放 ─────
 function skill(a) {
   const key = (c, d) => dispatchEvent(new KeyboardEvent(d ? 'keydown' : 'keyup', { code: c })); let F = [], fin = 0; const put = () => { key('KeyJ', 0); clean(); F = [1130, 1260].map(x => { const f = A().spawn('soldier', x, 600); f.dir = -1; f.hp = f.mx = 1e5; f.t = 9; return f; }); G.foes = F; const p = P(); p.act = null; p.lock = 0; hero(720, 1); fin = busy = t = 0; }; put();
-  return { cam: 420, pre() { for (const f of F) { f.hp = f.mx; f.vx = 0; if (f.st === 'idle') f.t = 9; } }, tick() { const p = P(); if (!busy && t > .6) { busy = 1; if (a === 'ult') { p.en = 100; G.ultimate(); } else key('KeyJ', 1); } if (busy === 1 && a !== 'ult' && p.act === 'power' && p.chg > 1.3) { busy = 2; key('KeyJ', 0); } if (busy && !p.act && t > 1.5) { fin ||= t; if (t > fin + 1.3) put(); } if (t > 9) put(); } };
+  return { cam: 420, pre() { for (const f of F) { f.hp = f.mx; f.vx = 0; if (f.st === 'idle') f.t = 9; } }, tick() { const p = P(); if (G.mode !== 'play' || G.rift) { t = Math.min(t, 1.6); return; } if (!busy && t > .6) { busy = 1; if (a === 'ult') { p.en = 100; G.ulted = 1; G.ultimate(); } else key('KeyJ', 1); } if (busy === 1 && a !== 'ult' && p.act === 'power' && p.chg > 1.3) { busy = 2; key('KeyJ', 0); } if (busy && !p.act && t > 1.5) { fin ||= t; if (t > fin + 1.3) put(); } if (t > 9) put(); } };
 }
 // ───── 小怪 ─────
 function foe(k, a) {
@@ -50,7 +50,7 @@ function QS(k, a) {
     f = M({ x: .001, z: a === 'walk' ? .15 : .86, stop: a === 'walk' ? 1.2 : .86, a: 1, t: a === 'attack' ? .4 : 99 }); if (f.fly) f.tx = 0; }; mk();
   return { pre() { const s = S(); s.hp = s.max; s.inv = 1; s.cover = 100; s.next = s.ln = 99; s.i = 99; s.boss = null; s.score = 0; if (/fall|break/.test(a) && !fired && t > .8) { fired = 1; g.snapL(L); } if (a === 'ko' && !fired && t > .8) { fired = 1; f.hp = 1; g.dmg(f); } if (a === 'idle' && f) { f.st = 'go'; f.t = 9; } if (t > (a === 'carry' ? 3 : a === 'raise' ? 2.4 : a === 'walk' ? 5 : /climb|top/.test(a) ? 8 : a === 'attack' ? 6 : 2.6)) mk(); }, tick() {} };
 }
-function step(d) { t += d; X.pre?.(); if (P()) { P().inv = 9; P().nb = 1; P().hp = P().max; } G.fade = G.title = 0; G.ban = null; G.mode === 'siege' ? G.siege.step(d) : G.mode === 'play' && G.step(d); X.tick?.(); if (G.mode !== 'siege' && G.mode !== 'play') { const [k, a] = [id, an]; room = ''; go(k, a); } if (G.boss && P() && !X.moved) snapCam(); else snapCam(); }
+function step(d) { t += d; X.pre?.(); if (P()) { P().inv = 9; P().nb = 1; P().hp = P().max; } G.fade = G.title = 0; G.ban = null; G.mode === 'siege' ? G.siege.step(d) : G.mode === 'play' && G.step(d); X.tick?.(); if (G.mode === 'cut' && id === 'h_hong') return; if (G.mode !== 'siege' && G.mode !== 'play') { const [k, a] = [id, an]; room = ''; go(k, a); } if (G.boss && P() && !X.moved) snapCam(); else snapCam(); }
 function draw(dt) { if (G.mode === 'siege') return G.siege.draw(); G.draw(dt); }
 function sound(v) { G.Snd.level(v ? .7 : 0, v ? .9 : 0); if (v) G.Snd.init?.(); }
 window.DEMO = { go, step, draw, set: s => { const [k, a] = s.split('/'); go(k, a || 'idle'); parent !== window && parent.postMessage({ hongNow: s }, '*'); }, get id() { return id + '/' + an; } };
