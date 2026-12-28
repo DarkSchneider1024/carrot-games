@@ -408,10 +408,14 @@ export async function signInWithGoogle() {
   } catch (err) {
     console.error('Google Sign in error:', err);
     let msg = 'Google 登入失敗';
-    if (err.code === 'auth/popup-blocked' || err.code === 'auth/popup-closed-by-user') {
-      msg = '手機瀏覽器阻擋了 Google 登入彈出視窗，請在手機瀏覽器設置中允許彈窗，或使用 Email 帳號密碼登入！';
+    if (err.code === 'auth/popup-blocked') {
+      msg = '瀏覽器擋住了 Google 登入視窗，請允許彈出視窗後再試一次，或改用 Email 登入！';
+    } else if (['auth/popup-closed-by-user', 'auth/cancelled-popup-request', 'auth/user-cancelled'].includes(err.code)) {
+      msg = 'Google 登入視窗關掉了，還沒登入成功，請再試一次！';
     } else if (err.code === 'auth/unauthorized-domain' || err.code === 'auth/invalid-origin') {
       msg = '目前手機發起的 Domain 未在 Firebase 白名單中，請使用 Email/密碼 登入！';
+    } else {
+      msg += `（${String(err.code || err.message || '不明原因').replace('auth/', '').slice(0, 60)}），請重新整理網頁再試一次`;
     }
 
     showToast(msg, 'warning');

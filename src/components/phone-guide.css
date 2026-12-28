@@ -1,0 +1,35 @@
+/* 手機怎麼玩（配色跟著《紅》的選單） */
+.phone-guide { --bg:#14070c; --panel:#220c14; --line:#5a2a36; --ink:#f8ece6; --soft:#cfaeb0; --gold:#f3cf94; --red:#c22443;
+  display:flex; flex-direction:column; background:var(--bg); color:var(--ink); font-family:'Noto Sans TC',system-ui,sans-serif; line-height:1.55; }
+.pg-over { position:fixed; inset:0; z-index:9000; height:100dvh; }
+.phone-guide.pg-page { min-height:100dvh; }
+.pg-body { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
+  padding:calc(14px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) 20px calc(18px + env(safe-area-inset-left)); }
+.phone-guide header { display:flex; align-items:center; justify-content:space-between; max-width:960px; margin:0 auto 14px; }
+.phone-guide h1 { margin:0; font-size:26px; font-weight:700; line-height:1.3; color:var(--ink); }
+.phone-guide h2 { margin:0 0 12px; font-size:18px; font-weight:700; color:var(--gold); }
+.phone-guide p { margin:0; }
+.phone-guide button { font:inherit; color:inherit; cursor:pointer; border:0; }
+.phone-guide button:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+.pg-x { width:44px; height:44px; margin-right:-10px; background:none; font-size:18px; color:var(--soft)!important; }
+.pg-cols { display:grid; gap:30px; max-width:960px; margin:0 auto; }
+.pg-tabs { display:grid; grid-template-columns:1fr 1fr; padding:3px; margin-bottom:16px; background:var(--panel); border-radius:10px; }
+.pg-tabs button { min-height:42px; background:none; border-radius:8px; color:var(--soft); }
+.pg-tabs button[aria-selected=true] { background:#4a1623; color:var(--ink); font-weight:700; }
+.pg-os[hidden], .pg-oneclick[hidden] { display:none; }
+.phone-guide ol { list-style:none; margin:0; padding:0; display:grid; gap:14px; }
+.phone-guide li { display:grid; grid-template-columns:46px 1fr; gap:14px; align-items:center; }
+.pg-ico { width:46px; height:46px; display:grid; place-items:center; border-radius:12px; background:var(--panel); border:1px solid var(--line); color:var(--gold); overflow:hidden; }
+.pg-ico svg { width:26px; height:26px; } .pg-ico img { width:100%; height:100%; object-fit:cover; }
+.phone-guide li strong { font-size:16px; } .phone-guide li p { font-size:14px; color:var(--soft); }
+.pg-note { margin-top:14px!important; font-size:14px; color:var(--soft); } .pg-note b { color:var(--ink); }
+.pg-shot { display:block; width:100%; height:auto; border-radius:10px; margin-bottom:12px; }
+.phone-guide dl { margin:0; } .phone-guide dl div { display:grid; grid-template-columns:3.4em 1fr; gap:12px; padding:7px 0; border-bottom:1px solid #3a1822; }
+.phone-guide dl div:last-child { border-bottom:0; } .phone-guide dt { font-weight:700; color:var(--gold); } .phone-guide dd { margin:0; font-size:15px; }
+.pg-inapp { max-width:960px; margin:0 auto 22px; padding:14px 16px; background:#4a1623; border-radius:10px; }
+.pg-inapp button { margin-top:10px; min-height:44px; padding:0 18px; background:var(--gold); color:#2a0a12; font-weight:700; border-radius:8px; } .pg-inapp small { margin-left:10px; color:var(--soft); }
+.pg-oneclick { width:100%; min-height:48px; margin-bottom:16px; border-radius:10px; background:var(--gold)!important; color:#2a0a12!important; font-weight:700!important; }
+.phone-guide footer { flex:none; position:sticky; bottom:0; padding:12px calc(18px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left)); background:var(--bg); border-top:1px solid #3a1822; }
+.pg-go { display:block; width:100%; max-width:420px; min-height:50px; margin:0 auto; border-radius:10px; background:var(--red)!important; color:#fff!important; font-size:17px!important; font-weight:700!important; }
+@media (min-width:640px) { .pg-cols:has(section + section) { grid-template-columns:1fr 1fr; gap:34px; } }
+@media (max-height:480px) { .phone-guide h1 { font-size:21px; } .phone-guide header { margin-bottom:6px; } .phone-guide footer { padding-top:7px; padding-bottom:calc(7px + env(safe-area-inset-bottom)); } .pg-go { min-height:42px; } }

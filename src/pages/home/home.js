@@ -59,7 +59,7 @@ export async function renderHome(container) {
           <span class="lativ-divider">|</span>
 
           <button class="lativ-nav-btn" id="btn-pwa-guide">
-            ${SVG_ICONS.smartphone} 手機安裝指南
+            ${SVG_ICONS.smartphone} 手機怎麼玩
           </button>
 
           <span class="lativ-divider">|</span>
@@ -162,8 +162,8 @@ export async function renderHome(container) {
             <button class="drawer-menu-item" id="drawer-btn-pwa-guide">
               <span class="drawer-item-icon">${SVG_ICONS.smartphone}</span>
               <div class="drawer-item-text">
-                <strong>手機 App 安裝指南</strong>
-                <small>體驗無邊框全螢幕與極速載入</small>
+                <strong>手機怎麼玩</strong>
+                <small>加到主畫面、按鍵說明</small>
               </div>
               <span class="drawer-chevron">›</span>
             </button>
@@ -179,6 +179,19 @@ export async function renderHome(container) {
       </aside>
 
       <!-- Hero Section -->
+      <!-- 宣傳影片：點了才播，不自動出聲 -->
+      <section class="home-trailer animate-fade-in-up" aria-label="《紅・惡魔來襲的廣場》宣傳影片">
+        <video id="home-trailer-video" controls playsinline preload="none"
+               poster="./assets/video/hong-trailer.jpg" src="./assets/video/hong-trailer.mp4"></video>
+        <div class="home-trailer-bar">
+          <div>
+            <strong>紅・惡魔來襲的廣場</strong>
+            <span>宣傳影片 56 秒</span>
+          </div>
+          <button class="btn btn-primary" id="btn-trailer-play-game">立即遊玩</button>
+        </div>
+      </section>
+
       <section class="home-hero animate-fade-in-up">
         <div class="hero-tagline">
           <span class="badge badge-warning">免下載 點擊即玩</span>
@@ -222,7 +235,7 @@ export async function renderHome(container) {
             <p>原創餐廳經營模擬！排班、菜單、研發、招募來自異世界的夥伴，用客人的笑容穩住異界之門！</p>
             
             <div class="game-card-tags">
-              <span class="tag">${SVG_ICONS.cpu} Godot 4.7 引擎</span>
+              <span class="tag">${SVG_ICONS.cpu} 免下載直接玩</span>
               <span class="tag">${SVG_ICONS.globe} 餐廳經營模擬</span>
               <span class="tag">${SVG_ICONS.user} 異界夥伴招募</span>
             </div>
@@ -388,7 +401,7 @@ export async function renderHome(container) {
           </div>
           <div class="game-card-content">
             <h3>魔法對戰 (MAGIC FIGHTER)</h3>
-            <p>傳承經典《坦克大戰》靈魂！重塑為魔法戰機空戰對決，保護蘿蔔水晶基地！</p>
+            <p>駕駛魔法戰機飛上天空！擊退一波波敵軍，保護蘿蔔水晶基地！</p>
             <div class="game-card-tags">
               <span class="tag">${SVG_ICONS.cpu} 36關卡進程</span>
               <span class="tag">${SVG_ICONS.globe} 火龍Boss戰</span>
@@ -416,7 +429,7 @@ export async function renderHome(container) {
           </div>
           <div class="game-card-content">
             <h3>水果極限闖關 (FRUIT EXTREME)</h3>
-            <p>類似《超級雞馬》的派對平台對戰！支援單機同屏輪流擺放 20 種陷阱道具，闖過重重危險衝向終點！</p>
+            <p>派對平台大混戰！輪流擺放 20 種陷阱道具，闖過重重危險衝向終點！</p>
             <div class="game-card-tags">
               <span class="tag">${SVG_ICONS.user} 單機同屏對戰</span>
               <span class="tag">${SVG_ICONS.globe} 20種陷阱道具</span>
@@ -473,7 +486,7 @@ export async function renderHome(container) {
           </div>
           <div class="game-card-content">
             <h3>青・新月戰線 (QING BATTLE DEMO)</h3>
-            <p>Godot 4.7 + Spine 4.3 妮姬風格掩體射擊！操控魔法師「青」瞄準連射、躲掩體擋雷射並施放新月星隕 FULL BURST！</p>
+            <p>新月之夜的掩體射擊！操控魔法師「青」瞄準連射、躲掩體擋雷射，施放新月星隕大絕招！</p>
 
             <div class="game-card-tags">
               <span class="tag">${SVG_ICONS.cpu} 滑鼠瞄準連射</span>
@@ -806,6 +819,7 @@ export async function renderHome(container) {
   document.getElementById('btn-bomberman-multi')?.addEventListener('click', () => navigate('/bomberman/versus'));
   document.getElementById('btn-qing-battle-play')?.addEventListener('click', () => navigate('/qing-battle'));
   document.getElementById('btn-hong-plaza-play')?.addEventListener('click', () => navigate('/hong-plaza'));
+  document.getElementById('btn-trailer-play-game')?.addEventListener('click', () => navigate('/hong-plaza'));
 
   // Initialize storage badge
   try {

@@ -80,10 +80,10 @@ const ROUTE_SEO = {
   '/xiangqi': { title: '中國象棋 (Xiangqi) — Carrot Games', desc: '楚河漢界戰術攻防！提供高智能 AI 陪練與線上好友連線對弈。' },
   '/poker': { title: '德州撲克 (Texas Holdem Poker) — Carrot Games', desc: '心理博弈與籌碼決戰！支援可愛 AI 電腦對決與好友連線開房。' },
   '/tetris': { title: '俄羅斯方塊對戰 (Tetris Battle 2P) — Carrot Games', desc: '經典 2 分鐘對決！考驗反應與消除技巧，支援 K.O. 擊倒與反制攻擊。' },
-  '/magic-fighter': { title: '魔法對戰 3D (Magic Fighter) — Carrot Games', desc: '重塑經典《坦克大戰》靈魂為魔法戰機 3D 空戰對決，保護蘿蔔水晶基地！' },
-  '/fruit-havoc': { title: '水果極限闖關 (Fruit Extreme) — Carrot Games', desc: '類似《超級雞馬》的派對平台對戰！支援單機同屏輪流擺放 20 種陷阱道具。' },
+  '/magic-fighter': { title: '魔法對戰 3D (Magic Fighter) — Carrot Games', desc: '駕駛魔法戰機飛上天空！擊退一波波敵軍，保護蘿蔔水晶基地！' },
+  '/fruit-havoc': { title: '水果極限闖關 (Fruit Extreme) — Carrot Games', desc: '派對平台大混戰！輪流擺放 20 種陷阱道具，闖過重重危險衝向終點！' },
   '/bomberman': { title: '土星炸彈人 (Saturn Bomberman) — Carrot Games', desc: '經典 13x13 網格炸彈超人！獨家騎龍載具系統，支援 1-4 人同樂與單人故事模式關卡！' },
-  '/qing-battle': { title: '青・新月戰線 (Qing Battle Demo) — Carrot Games', desc: 'Godot 4.7 + Spine 4.3 妮姬風格掩體射擊試玩版！操作魔法師「青」瞄準連射、躲避雷射並施放新月星隕大招！' },
+  '/qing-battle': { title: '青・新月戰線 (Qing Battle Demo) — Carrot Games', desc: '新月之夜的掩體射擊！操控魔法師「青」瞄準連射、躲掩體擋雷射，施放新月星隕大絕招！' },
   '/hong-plaza': { title: '紅・惡魔來襲的廣場 — Carrot Games', desc: '紅月之夜的橫向動作格鬥！故事模式、紅學姐大戰5男五連戰與 PK 對戰，瀏覽器直接玩。' },
   '/guide': { title: '遊戲玩法與規則教學手冊 — Carrot Games', desc: 'Carrot Games 全系列遊戲詳細規則、台數計算與技巧操作教學。' }
 };

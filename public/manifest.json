@@ -1,7 +1,7 @@
 {
-  "name": "Carrot Games 對戰平台",
+  "name": "Carrot Games",
   "short_name": "CarrotGames",
-  "description": "卡洛特小鎮線上遊戲大廳：台灣16張麻將、大老二、中國象棋、德州撲克、俄羅斯方塊、魔法對戰與水果極限闖關，免下載即點即玩。",
+  "description": "免費線上遊戲：麻將、大老二、象棋、德州撲克，還有動作遊戲《紅・惡魔來襲的廣場》",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -27,5 +27,6 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "id": "./"
 }

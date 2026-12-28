@@ -152,7 +152,7 @@ export async function renderGameGuide(container, params = {}) {
 
           <section class="guide-section">
             <h4>1. 遊戲核心目標與戰局簡介</h4>
-            <p>傳承經典《坦克大戰 (Battle City)》靈魂，重塑為 Three.js WebGL 3D 魔法空戰對決！玩家駕駛橘黑雙色賽亞戰機，保護地圖底部的 <strong>蘿蔔 HQ 水晶總部</strong>，擊退一共 5 波次攻勢敵軍，保護基地不被摧毀！</p>
+            <p>玩家駕駛橘黑雙色魔法戰機，保護地圖底部的 <strong>蘿蔔 HQ 水晶總部</strong>，擊退一共 5 波次攻勢敵軍，保護基地不被摧毀！</p>
           </section>
 
           <!-- 3D 角色與技能特刊 (3D Character & Skill Showcase) -->
@@ -262,7 +262,7 @@ export async function renderGameGuide(container, params = {}) {
           <h3>🍓 水果極限闖關 (FRUIT EXTREME) — 派對對戰手冊</h3>
 
           <section class="guide-section">
-            <h4>1. 遊戲核心玩法與《超級雞馬》對戰機制</h4>
+            <h4>1. 遊戲核心玩法與對戰機制</h4>
             <p>《水果極限闖關》是一款橫向平台派對競速對戰遊戲！玩家們輪流或同時在關卡地圖中<strong>自由擺放陷阱與助攻道具</strong>，擺放完畢後一齊衝向終點蛋糕旗！<br/>
             <strong>得分規則</strong>：如果所有人通通順利抵達終點，或所有人通通陣亡，則該輪「沒有人得分」；唯有<strong>成功穿越自己或朋友設置的危險陷阱到達終點</strong>，才能獲得勝場積分！</p>
           </section>
