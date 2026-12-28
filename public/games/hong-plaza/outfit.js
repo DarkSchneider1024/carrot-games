@@ -65,29 +65,31 @@ export class OutfitRig {
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, g2 ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); if (g2) gl.generateMipmap(gl.TEXTURE_2D);
     this.m = {}; const S = im.width; for (const s in d.skin) for (const n in d.skin[s]) { const a = d.skin[s][n], [rx, ry, rw, rh] = d.reg[a.r], uv = a.uv || [0, 0, 1, 0, 1, 1, 0, 1], tri = a.t || [0, 1, 2, 0, 2, 3]; const w = []; if (a.v) for (let i = 0; i < a.v.length;) { const c = a.v[i++]; w.push(a.v.slice(i, i + c * 4)); i += c * 4; }
-      this.m[s + '/' + n] = { tri, w, box: a.box, uv: uv.map((v, i) => i % 2 ? (ry + v * rh) / S : (rx + v * rw) / S), buf: new Float32Array(tri.length * 4) }; }
-    this.b = d.bones.map(b => [b[4], 0, 0, 1, 1]); this.free = new Set(d.bones.map((b, i) => /^(fx|ring|fe_)/.test(b[0]) ? i : -1)); this.hip = d.bones.findIndex(b => b[0] === 'hip'); this.cur = ''; this.t = 0; this.tint = null; this.foot = [0, 0]; this.dirty = true;
+      this.m[s + '/' + n] = { tri, w, off: a.o, box: a.box, uv: uv.map((v, i) => i % 2 ? (ry + v * rh) / S : (rx + v * rw) / S), buf: new Float32Array(tri.length * 4) }; }
+    this.b = d.bones.map(b => [b[4], 0, 0, 1, 1]); this.free = new Set(d.bones.map((b, i) => /^(fx|ring|fe_)/.test(b[0]) ? i : -1)); this.hip = d.bones.findIndex(b => b[0] === 'hip'); this.cur = ''; this.t = 0; this.tint = null; this.lk = 0; this.foot = [0, 0]; this.dirty = true;
   }
   res(q, l = L) { this.q = q; this.L = l; this.c.width = l * 2 * q | 0; this.c.height = (U + BT) * q | 0; this.dirty = true; }
   // 擺姿勢：k＝往目標靠近的速度（1＝直接到位）、still＝去掉動作本身的前後位移、fx＝是否畫招式特效
   pose(an, t, k = 1, { still, fx = true } = {}) {
     const A = this.d.anims[an]; t = Math.max(0, Math.min(A.d, t)); this.fx = fx; const l = fx && an === 'ultimate' ? LW : L; if (l !== this.L) this.res(this.q, l);      // 大招的火焰、羽光飛得遠，繪圖範圍要放寬才不會被切成直線
     this.b.forEach((c, i) => { const q = A.b[i] || {}, e = this.free.has(i) ? 1 : k; const r = this.d.bones[i][4] + (q.r ? at(q.r, t, 1) : 0), v = [near(c[0], r), q.p ? at(q.p, t, 1) : 0, q.p ? at(q.p, t, 2) : 0, q.s ? at(q.s, t, 1) : 1, q.s ? at(q.s, t, 2) : 1]; if (still && i === this.hip) v[1] = 0; for (let n = 0; n < 5; n++) c[n] += (v[n] - c[n]) * e; });
-    this.at = {}; this.al = {}; for (const [n, , a0, o0] of this.d.slots) { const q = A.s[n] || {}; let a = a0; if (q.a) for (const f of q.a) if (f[0] <= t + 1e-4) a = f[1]; this.at[n] = a; this.al[n] = q.c ? at(q.c, t, 1) : o0; } this.dirty = true;
+    this.at = {}; this.al = {}; for (const [n, , a0, o0] of this.d.slots) { const q = A.s[n] || {}; let a = a0; if (q.a) for (const f of q.a) if (f[0] <= t + 1e-4) a = f[1]; this.at[n] = a; this.al[n] = q.c ? at(q.c, t, 1) : o0; }
+    const u = Math.min(1, this.lk), sm = (a, b) => { const q = Math.min(1, Math.max(0, (u - a) / (b - a))); return q * q * (3 - 2 * q); }; this.lq = u * u * (3 - 2 * u); if (u > 0 && this.m['look/look']) { this.at.look = 'look'; this.at.look_front = 'look_front'; this.al.look = this.al.look_front = sm(.2, .3); this.al.head *= 1 - sm(.3, .38); }      // 站著 2 秒：頭轉 45 度看鏡頭（光頭＋前髮兩層）
+    this.dirty = true;
   }
   flush() {
     if (!this.dirty || !this.at) return; this.dirty = false; const gl = this.gl, W = []; gl.viewport(0, 0, this.c.width, this.c.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(this.l, this.L); gl.uniform4f(this.k, ...(this.tint || [0, 0, 0, 0]));
     this.d.bones.forEach(([, p, bx, by], i) => { const [r, x, y, sx, sy] = this.b[i], c = Math.cos(r * D), s = Math.sin(r * D), m = [c * sx, s * sx, -s * sy, c * sy, bx + x, by + y], q = W[p]; W[i] = q ? [q[0] * m[0] + q[2] * m[1], q[1] * m[0] + q[3] * m[1], q[0] * m[2] + q[2] * m[3], q[1] * m[2] + q[3] * m[3], q[0] * m[4] + q[2] * m[5] + q[4], q[1] * m[4] + q[3] * m[5] + q[5]] : m; });
     for (const [n, bone] of this.d.slots) { const a = this.m[n + '/' + this.at[n]], op = this.al[n] ?? 1; if (!a || op < .01 || (n === 'fx' && !this.fx)) continue; const P = [];
       if (a.box) { const [x, y, r, w, h] = a.box, c = Math.cos(r * D), s = Math.sin(r * D), m = W[bone]; for (const [u, v] of [[-w / 2, h / 2], [w / 2, h / 2], [w / 2, -h / 2], [-w / 2, -h / 2]]) { const X = x + u * c - v * s, Y = y + u * s + v * c; P.push(m[0] * X + m[2] * Y + m[4], m[1] * X + m[3] * Y + m[5]); } }
-      else for (const v of a.w) { let x = 0, y = 0; for (let i = 0; i < v.length; i += 4) { const m = W[v[i]], w = v[i + 3]; x += (m[0] * v[i + 1] + m[2] * v[i + 2] + m[4]) * w; y += (m[1] * v[i + 1] + m[3] * v[i + 2] + m[5]) * w; } P.push(x, y); }
+      else for (let j = 0; j < a.w.length; j++) { const v = a.w[j]; let x = a.off && this.lq ? a.off[j] * (n.startsWith('look') ? 1 - this.lq : this.lq) : 0, y = 0; for (let i = 0; i < v.length; i += 4) { const m = W[v[i]], w = v[i + 3]; x += (m[0] * v[i + 1] + m[2] * v[i + 2] + m[4]) * w; y += (m[1] * v[i + 1] + m[3] * v[i + 2] + m[5]) * w; } P.push(x, y); }
       let o = 0; for (const i of a.tri) { a.buf[o++] = P[i * 2]; a.buf[o++] = P[i * 2 + 1]; a.buf[o++] = a.uv[i * 2]; a.buf[o++] = a.uv[i * 2 + 1]; } gl.uniform1f(this.o, op); gl.bufferData(gl.ARRAY_BUFFER, a.buf, gl.DYNAMIC_DRAW); gl.drawArrays(gl.TRIANGLES, 0, a.tri.length); }
   }
   get canvas() { this.flush(); return this.c; }
   draw(ctx, x, y, s, dir, src) { const z = s * 1.02; src ||= this.canvas; const w = src.width / src.height * (U + BT); ctx.save(); ctx.translate(x, y); ctx.scale(dir, 1); ctx.drawImage(src, -w / 2 * z, -U * z, w * z, (U + BT) * z); ctx.restore(); }
   // 依角色狀態選動作。o：遊戲裡的角色；back＝往後閃；win＝勝利；calm＝放鬆站姿
-  live(o, dt, { back, win, calm, hurt, block } = {}) {
-    const mv = MOVES[this.id], c = o.act && mv[o.act], K = k => 1 - Math.exp(-k * dt); this.tint = o.flash > 0 ? [1, .1, .2, .35] : null; this.t += dt;
+  live(o, dt, { back, win, calm, hurt, block, look } = {}) {
+    this.lk = look ? Math.min(1, this.lk + dt * 2) : Math.max(0, this.lk - dt * 6); const mv = MOVES[this.id], c = o.act && mv[o.act], K = k => 1 - Math.exp(-k * dt); this.tint = o.flash > 0 ? [1, .1, .2, .35] : null; this.t += dt;
     const loop = (a, k, sp = 1) => { if (this.cur !== a) { this.cur = a; this.t = 0; } this.pose(a, this.t * sp % this.d.anims[a].d, K(k), { still: 1 }); };
     if (hurt) { if (this.cur !== 'hurt') { this.cur = 'hurt'; this.t = 0; } return this.pose('hurt', Math.min(.2, this.t), K(26), { still: 1 }); }
     if (block) { this.cur = 'block'; return this.pose(this.id === 'kungfu' ? 'guard' : 'feather_shield', .3, K(34), { still: 1 }); }
