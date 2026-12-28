@@ -33,7 +33,7 @@ export function createTutor({ G, $, ctx, VW, Snd, spawn }) {
   function stop() { T.fin = null; G.tut = null; cue(null); skip.style.display = 'none'; }
   function finish() { const f = T.fin; stop(); try { localStorage.setItem(KEY, 1); } catch {} f && f(); }
   skip.onclick = () => G.tut && G.mode === 'play' && finish();
-  return { stop, finish, next: () => T.i <= last && go(T.i + 1), T,
+  return { L, cue, stop, finish, next: () => T.i <= last && go(T.i + 1), T,
     seen() { try { return !!localStorage.getItem(KEY); } catch { return false; } },
     begin(f) { T.fin = f; T.end = 0; G.tut = T; G.title = 1.5; skip.style.display = 'block'; go(0); },
     step(dt) {

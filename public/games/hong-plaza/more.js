@@ -35,19 +35,21 @@ function build(z, list, o) {
   R.S = [...out, ...R.S.filter(s => s[1] !== Y)]; R.route.push([R.w - 20, Y]); return R;
 }
 const NEW = [
-  ['w1', 'w5', 'w', ['flat', 'pits', 'step', 'arena', 'bridge', 'trap', 'flat'], { name: '獵人小徑', sub: '路標全都指向同一個方向', bg: 'bg_w5', tone: '#0d0d1c', led: 0, music: 'forest', petal: .25 }],
-  ['w2', 'w6', 'w', ['step', 'bridge', 'arena', 'trap', 'pits', 'tower', 'arena'], { name: '狼群的獵場', sub: '這次，獵物是妳', bg: 'bg_w6', tone: '#0c0f18', led: 0, music: 'forest', petal: .2 }],
+  ['w1', 'w5', 'w', ['pits', 'step', 'flat'], { give: [['storm', 420]], name: '獵人小徑', sub: '路標全都指向同一個方向', bg: 'bg_w5', tone: '#0d0d1c', led: 0, music: 'forest', petal: .25 }],
+  ['w2', 'w6', 'w', ['step', 'arena'], { open: 1, time: 60, name: '狼群的獵場', sub: '限時清怪：一分鐘內打完三波有獎勵', bg: 'bg_w6', tone: '#0c0f18', led: 0, music: 'forest', petal: .2 }],
+  ['w5', 'w7', 'w', ['flat', 'bridge', 'step', 'pits'], { open: 1, chase: { from: 520, v: 178 }, thin: 3, name: '狼嚎谷', sub: '追逐：不要被狼群追上', bg: 'bg_w7', tone: '#1a0812', led: 0, music: 'forest', petal: .5 }],
+  ['w6', 'w8', 'w', ['trap', 'bridge', 'tower'], { open: 1, name: '獵人的陷阱場', sub: '機關：看準時機再過去', bg: 'bg_w8', tone: '#0a1416', led: 0, music: 'forest', petal: .15 }],
   ['s1', 's5', 's', ['tower', 'pits', 'flat', 'arena', 'trap', 'bridge', 'step'], { name: '無名者的墓道', sub: '沒有名字的人，也有人記得', bg: 'bg_s5', tone: '#0a1216', led: 1, music: 'crypt', petal: .15 }],
   ['s2', 's6', 's', ['bridge', 'step', 'arena', 'pits', 'tower', 'trap', 'arena'], { name: '骨燈長廊', sub: '每一盞燈，都是一個沒睡著的人', bg: 'bg_s6', tone: '#0a1418', led: 1, music: 'crypt', petal: .1 }],
   ['g1', 'g5', 'g', ['flat', 'trap', 'step', 'arena', 'pits', 'tower', 'bridge'], { name: '地底的黑市', sub: '什麼都賣，什麼都不保證', bg: 'bg_g5', tone: '#120f0a', led: 2, music: 'mine', petal: 0 }],
   ['g2', 'g6', 'g', ['pits', 'tower', 'arena', 'bridge', 'trap', 'flat', 'arena'], { name: '月光礦脈', sub: '牆壁裡有月亮在哭', bg: 'bg_g6', tone: '#0b120c', led: 2, music: 'mine', petal: 0 }],
   ['t1', 't5', 't', ['step', 'flat', 'pits', 'arena', 'tower', 'trap', 'bridge'], { name: '燃燒的營地', sub: '守軍一百年前就走了', bg: 'bg_t5', tone: '#160f0c', led: 3, music: 'fort', petal: .1 }],
   ['t2', 't6', 't', ['trap', 'bridge', 'arena', 'step', 'pits', 'flat', 'arena'], { name: '巨人的畫廊', sub: '牆上的畫，一年比一年大張', bg: 'bg_t6', tone: '#160f0c', led: 3, music: 'fort', petal: .1 }],
-  ['plaza', 'c5', 'c', ['flat', 'step', 'pits', 'arena', 'tower', 'trap', 'arena'], { name: '赤紅圖書館', sub: '每一本書，都停在同一頁', bg: 'bg_c5', tone: '#17070d', led: 1, music: 'stage', petal: .4 }],
+  ['plaza', 'c5', 'c', ['step', 'pits', 'arena', 'tower'], { name: '赤紅圖書館', sub: '每一本書，都停在同一頁', bg: 'bg_c5', tone: '#17070d', led: 1, music: 'stage', petal: .4 }],
   ['d1', 'd5', 'd', ['bridge', 'flat', 'tower', 'arena', 'trap', 'pits', 'step'], { name: '倒懸之城', sub: '天空在腳下，地面在頭上', bg: 'bg_d5', tone: '#16040a', led: 1, music: 'abyss', petal: .8 }],
   ['d2', 'd6', 'd', ['step', 'trap', 'arena', 'bridge', 'pits', 'tower', 'arena'], { name: '血月花園', sub: '這裡種的，是沒說出口的願望', bg: 'bg_d6', tone: '#16040a', led: 1, music: 'abyss', petal: 1.4 }],
 ];
-const BACKUP = { w5: 'bg_w1', w6: 'bg_w3', s5: 'bg_s1', s6: 'bg_s3', g5: 'bg_g1', g6: 'bg_g3', t5: 'bg_t1', t6: 'bg_t2', c5: 'bg_hall', d5: 'bg_d1', d6: 'bg_d2' };
+const BACKUP = { w7: 'bg_w4', w8: 'bg_w5', w5: 'bg_w1', w6: 'bg_w3', s5: 'bg_s1', s6: 'bg_s3', g5: 'bg_g1', g6: 'bg_g3', t5: 'bg_t1', t6: 'bg_t2', c5: 'bg_hall', d5: 'bg_d1', d6: 'bg_d2' };
 // 補怪：在夠寬的地面上，避開機關、門、既有的怪與進場處
 function crowd(D, z) {
   const m = MOB[z], add = []; let n = 0;
@@ -58,9 +60,9 @@ function crowd(D, z) {
   D.foes = [...D.foes, ...add]; return add.length;
 }
 export function extend(ROOMS, CHAPTERS) {
-  for (const c of CHAPTERS) for (const id of c.rooms || []) { const D = ROOMS[id]; if (!D.boss && id !== 'd3') crowd(D, c.id); }
-  for (const [after, id, z, segs, o] of NEW) { const A = ROOMS[after], d = A.doors[A.doors.length - 1], R = ROOMS[id] = build(z, segs, o); R.doors = [{ x: R.w - 70, y: Y, to: d.to, at: d.at, dir: 1 }]; d.to = id; d.at = [120, Y]; const c = CHAPTERS.find(q => q.rooms?.includes(after)); c.rooms.splice(c.rooms.indexOf(after) + 1, 0, id); }
-  for (const c of CHAPTERS) for (const id of c.rooms || []) if (!ROOMS[id].boss) mix(ROOMS[id], c.id);
+  for (const c of CHAPTERS) for (const id of c.rooms || []) { const D = ROOMS[id]; if (!D.boss && id !== 'd3' && !D.hand) crowd(D, c.id); }
+  for (const [after, id, z, segs, o] of NEW) { const A = ROOMS[after], d = A.doors[A.doors.length - 1], R = ROOMS[id] = build(z, segs, o); if (R.thin) R.foes = R.foes.filter((f, i) => i % R.thin === 0); if (R.time) for (const a of R.amb) a.time = R.time; if (R.chase) R.chase.to = R.w - 620; for (const [k, x] of R.give || []) R.items.push(['skill', x, Y, k]); R.doors = [{ x: R.w - 70, y: Y, to: d.to, at: d.at, dir: 1 }]; d.to = id; d.at = [120, Y]; const c = CHAPTERS.find(q => q.rooms?.includes(after)); c.rooms.splice(c.rooms.indexOf(after) + 1, 0, id); }
+  for (const c of CHAPTERS) for (const id of c.rooms || []) if (!ROOMS[id].boss && !ROOMS[id].hand) mix(ROOMS[id], c.id);
 }
 // 關主門前一定有音樂盒：補滿體力，倒下也從這裡再來
 export function rest(ROOMS) { for (const id in ROOMS) for (const d of ROOMS[id].doors || []) if (ROOMS[d.to]?.boss && !ROOMS[id].items.some(i => i[0] === 'save' && Math.abs(i[1] - d.x) < 420 && Math.abs(i[2] - d.y) < 40)) ROOMS[id].items.push(['save', d.x - (d.dir || 1) * 190, d.y]);
@@ -75,10 +77,10 @@ export function createAmbush({ G, spawn, banner, drop, Snd }) {
     step(dt) {
       const R = G.room, P = G.P; if (!R.amb || !P || P.dead) return; const A = R.on;
       if (!A) { const i = R.amb.findIndex((a, j) => !G.flags[key(R, j)] && P.x > a.x + 230 && P.x < a.x + a.w - 120 && P.ground); if (i < 0) return; const a = R.amb[i]; /* 倒下再來時，從打到的那一波接著打 */ const w0 = Math.min(a.waves.length - 1, G.flags[key(R, i) + 'w'] || 0); R.on = { a, i, n: w0 - 1, t: .9, f: [] }; R.S.push([a.x, 280, 60, 320, 'bar:' + key(R, i)], [a.x + a.w - 60, 280, 60, 320, 'bar:' + key(R, i)]); Snd.fx('big'); G.shake = 14; G.foes = G.foes.filter(f => f.x < a.x - 40 || f.x > a.x + a.w + 40); banner('被包圍了', w0 ? `從第 ${w0 + 1} 波繼續，還有 ${a.waves.length - w0} 波` : `擋下 ${a.waves.length} 波攻擊，門才會打開`); return; }
-      const a = A.a, lim = o => { o.x = Math.min(a.x + a.w - 96, Math.max(a.x + 96, o.x)); }; lim(P); A.f = A.f.filter(f => !f.dead && f.hp > 0); for (const f of A.f) if (f.gd || f.k === 'soldier' || f.k === 'bat') lim(f);
+      A.T = (A.T || 0) + (A.n >= 0 ? dt : 0); const a = A.a, lim = o => { o.x = Math.min(a.x + a.w - 96, Math.max(a.x + 96, o.x)); }; lim(P); A.f = A.f.filter(f => !f.dead && f.hp > 0); for (const f of A.f) if (f.gd || f.k === 'soldier' || f.k === 'bat') lim(f);
       if (A.f.length) return; if ((A.t -= dt) > 0) return; A.n++; A.t = .8;
-      if (A.n >= a.waves.length) { G.flags[key(R, A.i)] = 1; R.S = R.S.filter(s => s[4] !== 'bar:' + key(R, A.i)); R.on = null; Snd.fx('bell'); banner('突圍成功', '門打開了'); for (const x of [-60, 0, 60]) drop(P.x + x, P.y - 170, x ? 'heart' : 'energy'); return; }
-      a.waves[A.n].forEach((k, j) => { const side = j % 2 ? 1 : -1, x = side < 0 ? a.x + 130 + j * 26 : a.x + a.w - 130 - j * 26, fly = k === 'bat' || k === 'wraith' || k === 'bird', f = spawn(k, x, fly ? 280 : Y); f.hx = a.x + a.w / 2 + side * 180; f.hunt = 1; f.wave = 1; G.foes.push(f); A.f.push(f); G.fx.push({ k: 'impact', x, y: fly ? 280 : 520, s: 260, t: 0, T: .45 }); }); Snd.fx('warn'); if (A.n && !G.flags[key(R, A.i) + 'w' + A.n]) { drop(P.x - 30, P.y - 170, 'heart'); drop(P.x + 30, P.y - 170, 'heart'); } if (A.n) { const k = key(R, A.i) + 'w'; G.flags[k] = A.n; G.flags[k + A.n] = 1; if (G.cp?.room === R.id) { G.cp.flags = { ...G.cp.flags, [k]: A.n, [k + A.n]: 1 }; G.keep?.(); } } if (A.n) banner(`第 ${A.n + 1} 波`, A.n === a.waves.length - 1 ? '最後一波了' : '還沒結束');
+      if (A.n >= a.waves.length) { G.flags[key(R, A.i)] = 1; R.S = R.S.filter(s => s[4] !== 'bar:' + key(R, A.i)); R.on = null; Snd.fx('bell'); if (a.time && A.T <= a.time) { if (G.run) G.run.bonus = 1; P.hp = Math.min(P.max, P.hp + 30); P.en = 100; banner('限時清怪達成', '體力 +30，能量補滿'); } else banner('突圍成功', '門打開了'); for (const x of [-60, 0, 60]) drop(P.x + x, P.y - 170, x ? 'heart' : 'energy'); return; }
+      a.waves[A.n].forEach((k, j) => { const side = j % 2 ? 1 : -1, x = side < 0 ? a.x + 130 + j * 26 : a.x + a.w - 130 - j * 26, fly = k === 'bat' || k === 'wraith' || k === 'bird', f = spawn(k, x, fly ? 280 : Y); f.hx = a.x + a.w / 2 + side * 180; f.hunt = 1; f.wave = 1; G.foes.push(f); A.f.push(f); G.fx.push({ k: 'impact', x, y: fly ? 280 : 520, s: 260, t: 0, T: .45 }); }); Snd.fx('warn'); if (A.n && !G.flags[key(R, A.i) + 'w' + A.n]) drop(P.x, P.y - 170, 'heart'); if (A.n) { const k = key(R, A.i) + 'w'; G.flags[k] = A.n; G.flags[k + A.n] = 1; if (G.cp?.room === R.id) { G.cp.flags = { ...G.cp.flags, [k]: A.n, [k + A.n]: 1 }; G.keep?.(); } } if (A.n) banner(`第 ${A.n + 1} 波`, A.n === a.waves.length - 1 ? '最後一波了' : '還沒結束');
     },
   };
 }

@@ -2,7 +2,7 @@
 import { drawBat } from './title.js';
 const { sin, cos, PI, min, max } = Math, ss = u => (u = min(1, max(0, u)), u * u * (3 - 2 * u));
 const R0 = 193.5, CY = .4; // tt_sky 裡月亮的半徑（畫面寬 1280 時）與中心高度（圖高的比例）
-const TIPS = ['閃避按 L 或 Shift', '碰到音樂盒，體力會回滿，也會記住位置', '格擋按 E 或 F', '暫停選單的「換裝」可以隨時換成功夫紅或羽毛禮服紅', '標題的「打王回顧」可以直接挑一隻王來打', 'PK 對戰可以兩個人用同一台電腦玩'];
+const TIPS = ['閃避按 L 或 Shift', '過關時受傷越少，回復的體力越多', '格擋按 E 或 F', '暫停選單的「換裝」可以隨時換成功夫紅或羽毛禮服紅', '標題的「打王回顧」可以直接挑一隻王來打', 'PK 對戰可以兩個人用同一台電腦玩'];
 export function createLoading({ IMG, ctx, VW, VH, DPR, glow }) {
   let t = 0, p = 0, end = 0, a0 = 0, tip = Math.random() * TIPS.length | 0; const self = {
     n: 0, ok: 0, ready: false, fail: false,

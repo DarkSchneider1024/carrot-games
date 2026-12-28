@@ -21,7 +21,7 @@ export function createScene({ G, IMG, ctx, VW, VH, glow }) {
     back(R, cx, cy) {
       const k = keyOf(R), t = TH[k]; ctx.fillStyle = 'rgba(8,3,10,.16)'; ctx.fillRect(0, 0, VW, VH); const F = fogImg(t.fog), tall = R.h > 900; ctx.globalAlpha = .8; roll(F, cx * .2 + G.t * 9, 330 - (tall ? 0 : cy * .3), 1500, 300); ctx.globalAlpha = 1;
       // 中景：不半透明（會像鬼影），直接壓暗再罩一層霧，讓角色跳出來。直向房只在底層出現一次；關主房不放，看得到整片遠景
-      const m = IMG['mid_' + k], gy = R.h - 120 - cy; if (m && !R.boss) { const h = 660, y = 604 - h + (tall ? (gy - 600) * .85 : 0); if (y < VH) roll(dark(k, m, tall), cx * .5, y, m.width * 2 * h / m.height, h); }
+      const m = IMG['mid_' + k], gy = R.h - 120 - cy; if (m && !R.boss && !R.open) { const h = 660, y = 604 - h + (tall ? (gy - 600) * .85 : 0); if (y < VH) roll(dark(k, m, tall), cx * .5, y, m.width * 2 * h / m.height, h); }
       if (gy < VH) { const g = ctx.createLinearGradient(0, gy - 46, 0, gy + 34); g.addColorStop(0, '#04010600'); g.addColorStop(.57, '#040106b0'); g.addColorStop(1, '#040106fa'); ctx.fillStyle = g; ctx.fillRect(0, gy - 46, VW, VH - gy + 46); }
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 4; i++) { const x = ((i * 430 - cx * .3 + 120) % 1720 + 1720) % 1720 - 220, a = .075 + .035 * Math.sin(G.t * .6 + i * 2), g = ctx.createLinearGradient(x, 0, x - 150, 620); g.addColorStop(0, t.ray); g.addColorStop(1, '#0000'); ctx.globalAlpha = a; ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x, -10); ctx.lineTo(x + 90, -10); ctx.lineTo(x - 60, 640); ctx.lineTo(x - 290, 640); ctx.fill(); } ctx.restore();
       ctx.globalAlpha = .55; roll(F, cx * .55 - G.t * 14, 440, 1300, 220); ctx.globalAlpha = 1;
