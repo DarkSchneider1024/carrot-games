@@ -3,21 +3,21 @@
  * Strategy: Network-First for HTML/JS/SW & Stale-While-Revalidate for Assets
  */
 
-const CACHE_NAME = 'carrot-games-v37-hong-trailer';
+const CACHE_NAME = 'carrot-games-v38-phone-guide';
 const STATIC_ASSETS = [
-  '/carrot-games/',
-  '/carrot-games/index.html',
-  '/carrot-games/manifest.json',
-  '/carrot-games/assets/images/loading_splash.png',
-  '/carrot-games/assets/images/logo_carrot.png',
-  '/carrot-games/assets/images/icon_xiangqi.png',
-  '/carrot-games/assets/images/icon_gomoku.png',
-  '/carrot-games/assets/images/icon_poker.png',
-  '/carrot-games/assets/images/icon_magic_fighter.png',
-  '/carrot-games/assets/images/player_fighter.png',
-  '/carrot-games/assets/images/enemy_fighter.png',
-  '/carrot-games/assets/images/icon_192.png',
-  '/carrot-games/assets/images/icon_512.png',
+  './',
+  './index.html',
+  './manifest.json',
+  './assets/images/loading_splash.png',
+  './assets/images/logo_carrot.png',
+  './assets/images/icon_xiangqi.png',
+  './assets/images/icon_gomoku.png',
+  './assets/images/icon_poker.png',
+  './assets/images/icon_magic_fighter.png',
+  './assets/images/player_fighter.png',
+  './assets/images/enemy_fighter.png',
+  './assets/images/icon_192.png',
+  './assets/images/icon_512.png',
 ];
 
 // Skip waiting message listener

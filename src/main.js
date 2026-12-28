@@ -6,7 +6,6 @@ import './styles/index.css';
 import './pages/home/home.css';
 import './pages/xiangqi/xiangqi.css';
 import './pages/tetris/tetris.css';
-import './pages/pwa-guide/pwa-guide.css';
 import './pages/poker/poker.css';
 import './pages/magic-fighter/magic-fighter.css';
 import './pages/fruit-havoc/fruit-havoc.css';

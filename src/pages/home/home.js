@@ -47,7 +47,7 @@ export async function renderHome(container) {
           <span class="lativ-divider">|</span>
 
           <button class="lativ-nav-btn" id="btn-pwa-guide">
-            ${SVG_ICONS.smartphone} 手機安裝指南
+            ${SVG_ICONS.smartphone} 手機怎麼玩
           </button>
 
           <span class="lativ-divider">|</span>
@@ -150,8 +150,8 @@ export async function renderHome(container) {
             <button class="drawer-menu-item" id="drawer-btn-pwa-guide">
               <span class="drawer-item-icon">${SVG_ICONS.smartphone}</span>
               <div class="drawer-item-text">
-                <strong>手機 App 安裝指南</strong>
-                <small>體驗無邊框全螢幕與極速載入</small>
+                <strong>手機怎麼玩</strong>
+                <small>加到主畫面、按鍵說明</small>
               </div>
               <span class="drawer-chevron">›</span>
             </button>

@@ -7,6 +7,7 @@ import { SVG_ICONS } from '../../components/icons.js';
 import { navigate } from '../../router.js';
 import { showModal } from '../../components/modal.js';
 import { showToast } from '../../components/toast.js';
+import { isPhone, openPhoneGuide, phoneGuideSeen } from '../../components/phone-guide.js';
 import { trackPlay } from '../../network/play-tracker.js';
 
 export async function renderHongPlaza(container) {
@@ -56,12 +57,15 @@ export async function renderHongPlaza(container) {
         }
         .hong-mobile-hints { display: none; }
         @media (max-height: 500px) and (orientation: landscape) {
+          /* 釘住整個螢幕：iPhone 網址列收合時，畫面才不會被推上去 */
+          .hong-plaza-page { position: fixed; inset: 0; z-index: 50; min-height: 0 !important; overflow: hidden; background: #050204; }
           .hong-plaza-page .topbar { display: none; }
-          .hong-plaza-page .bomberman-main { padding: 0; }
+          .hong-plaza-page .bomberman-main { padding: 0; height: 100%; max-width: none; }
           .hong-frame-wrapper {
             width: 100% !important;
             aspect-ratio: auto !important;
-            height: 100dvh !important;
+            height: 100% !important;
+            border: 0 !important;
             border-radius: 0 !important;
             min-height: 0 !important;
           }
@@ -116,7 +120,12 @@ export async function renderHongPlaza(container) {
     }
   });
 
+  // 手機第一次進來先看一頁教學：加到主畫面＋按鍵
+  let closeGuide = null;
+  if (isPhone() && !phoneGuideSeen()) closeGuide = openPhoneGuide();
+
   container.querySelector('#btn-guide')?.addEventListener('click', () => {
+    if (isPhone()) { closeGuide?.(); closeGuide = openPhoneGuide({ startText: '回到遊戲' }); return; }
     showModal({
       title: '紅・惡魔來襲的廣場 玩法說明',
       content: `
@@ -150,6 +159,7 @@ export async function renderHongPlaza(container) {
   });
 
   return () => {
+    closeGuide?.();
     stopTrack();
     if (iframe) iframe.src = 'about:blank';
   };
