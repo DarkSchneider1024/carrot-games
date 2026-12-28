@@ -1,7 +1,7 @@
 // 紅的兩套服裝：功夫紅（拳腳系）、羽毛禮服紅（法師系）。招式沿用同一組按鍵，各有自己的招式表
 export const DATA = {}, OUT = ['kungfu', 'feather'], KEYOF = { kungfu: 'kf', feather: 'fd' };
 export const HEROES = { hong: '原版紅', kungfu: '功夫紅', feather: '羽毛禮服紅' };
-export async function loadOutfits(load, V) { await Promise.all(OUT.flatMap(n => { const k = KEYOF[n]; return [fetch(`art/outfit/${k}.json${V}`).then(r => r.json()).then(d => { DATA[n] = d; }), ...['', '_head', '_shot'].map(s => load(`o_${n}${s}`, `art/outfit/${k}${s}.webp${V}`))]; })); }
+export async function loadOutfits(load, V) { await Promise.all(OUT.flatMap(n => { const k = KEYOF[n]; return [fetch(`art/outfit/${k}.json${V}`).then(r => r.json()).then(d => { DATA[n] = d; }), ...['', '_head', '_shot'].map(s => load(`o_${n}${s}`, `art/outfit/${k}${s}.webp${V}`))]; }).concat([['sword', 'sword'], ['plume', 'feather']].map(([a, b]) => load('o_feather_' + a, `art/outfit/fd_${b}.webp${V}`)), load('o_kungfu_tiger', `art/outfit/kf_tiger.webp${V}`))); }
 
 // 招式：an 動作、sp 播放速度、from 起點、len 長度、hit 判定時間、reach 距離、h 高度、dmg 傷害、shots 飛行道具
 const B = (t, o) => ({ t, y: 100, v: 900, life: .42, d: 6, s: .34, ...o });
@@ -19,7 +19,8 @@ export const MOVES = {
     power: { an: 'side_kick', from: -.13, len: .86, hold: .26, hit: [.32, .46], reach: 178, h: [40, 170], dmg: 30, launch: 1 },
     check: { an: 'leg_check', len: .52, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0 },
     sweep: { an: 'sweep', len: .46, hit: [.11, .25], reach: 128, h: [0, 62], dmg: 13 },
-    ult: { an: 'ultimate', len: 1.9, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0, hits: [[.32, 3], [.42, 3], [.52, 3], [.64, 4], [.87, 5]], boom: 1.27, last: 16 },
+    // 百烈虎拳波（tiger.js）：seq＝[招式時間, 動作, 起點, 速度, 重複的區段]，前衝 → 連打 → 收拳聚氣 → 推掌
+    ult: { an: 'ultimate', tiger: 1, len: 2.85, seq: [[0, 'ultimate', .02, .8], [.3, 'rapid_punch', .12, 2.1, [.12, .48]], [1.72, 'palm_strike', 0, .36], [2.12, 'palm_strike', .15, 1.1], [2.22, 'palm_strike', .26, .3], [2.6, 'palm_strike', .4, 1.3]], hit: [9, 9], reach: 0, h: [0, 0], dmg: 0, hits: Array.from({ length: 14 }, (_, i) => [.34 + i * .1, 1.3]), boom: 2.17, last: 16 },
   },
   feather: {
     kick1: { an: 'triple_cast', from: .02, len: .32, cx: .2, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0, shots: [B(.13, { d: 5 })] },
@@ -34,16 +35,17 @@ export const MOVES = {
     power: { an: 'cast_bolt', from: -.06, len: .86, cx: .5, hold: .26, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0, shots: [B(.34, { d: 18, s: .9, v: 1150, life: 1, big: 1 })] },
     check: { an: 'feather_shield', len: .52, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0 },
     sweep: { an: 'low_cast', len: .46, cx: .26, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0, shots: [B(.15, { y: 44, d: 8 })] },
-    ult: { an: 'ultimate', len: 2.1, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0, hits: [[1.24, 4], [1.34, 4], [1.44, 5], [1.54, 5]], boom: 1.66, last: 16 },
+    // 羽化萬劍（blades.js）：map＝招式時間對到動作時間，先浮起聚羽、推掌出劍、最後落地
+    ult: { an: 'ultimate', blades: 1, len: 3.05, map: [[0, 0], [.4, .4], [1.3, 1.0], [1.46, 1.17], [2.55, 1.7], [3.05, 2.1]], hit: [9, 9], reach: 0, h: [0, 0], dmg: 0, hits: [[1.66, 3], [1.84, 3], [2.02, 4], [2.2, 4], [2.38, 4]], boom: 2.56, last: 16 },
   },
 };
 export const NAMES = {
   hong: { atk: '踢', sweep: '掃腿', dive: '天殘腳', check: '提膝格擋', storm: '嵐腳', mill: '風車', hyaku: '百裂腿', power: '赤月穿雲', ult: '赤月斷界' },
-  kungfu: { atk: '拳', sweep: '掃腿', dive: '俯衝踢', check: '提膝格擋', storm: '火焰掌', mill: '翻身踢', hyaku: '連環拳', power: '赤月穿雲', ult: '烈火連擊', weak: [0, '肘擊　連打第二下', '掃腿　蹲下＋打', '空中飛踢', '上勾拳　連打第三下'] },
-  feather: { atk: '羽彈', sweep: '低空羽彈', dive: '羽落', check: '羽盾格擋', storm: '三連羽彈', mill: '羽毛風暴', hyaku: '聚氣', power: '月羽穿雲', ult: '羽光轟擊', weak: [0, '羽彈　連發第二下', '低空羽彈　蹲下＋打', '空中羽彈', '大羽彈　連發第三下'] },
+  kungfu: { atk: '拳', sweep: '掃腿', dive: '俯衝踢', check: '提膝格擋', storm: '火焰掌', mill: '翻身踢', hyaku: '連環拳', power: '赤月穿雲', ult: '百烈虎拳波', weak: [0, '肘擊　連打第二下', '掃腿　蹲下＋打', '空中飛踢', '上勾拳　連打第三下'] },
+  feather: { atk: '羽彈', sweep: '低空羽彈', dive: '羽落', check: '羽盾格擋', storm: '三連羽彈', mill: '羽毛風暴', hyaku: '聚氣', power: '羽光集氣砲', ult: '羽化萬劍', weak: [0, '羽彈　連發第二下', '低空羽彈　蹲下＋打', '空中羽彈', '大羽彈　連發第三下'] },
 };
 // 觸控按鈕放得下的短名
-export const SHORT = { kungfu: { storm: '火掌', mill: '翻踢', hyaku: '連拳', ult: '烈火', check: '格擋' }, feather: { storm: '三連', mill: '風暴', hyaku: '聚氣', ult: '羽光', check: '格擋' } };
+export const SHORT = { kungfu: { storm: '火掌', mill: '翻踢', hyaku: '連拳', ult: '虎拳', check: '格擋' }, feather: { storm: '三連', mill: '風暴', hyaku: '聚氣', ult: '萬劍', check: '格擋' } };
 // 故事模式的教學提示換成這套服裝的招式名
 const TIP = { kungfu: [['踢：J', '拳：J'], ['連按踢最多三連踢。↑＋踢＝嵐腳（月牙飛出去）', '連按拳最多三連擊。↑＋拳＝火焰掌'], ['↓＋踢＝天殘腳，往下重踩', '↓＋拳＝俯衝踢，往下重踩'], ['踢開它', '打開它']], feather: [['踢：J', '羽彈：J'], ['連按踢最多三連踢。↑＋踢＝嵐腳（月牙飛出去）', '連按羽彈最多三連發。↑＋羽彈＝三連羽彈'], ['↓＋踢＝天殘腳，往下重踩', '↓＋羽彈＝羽落，往下重踩'], ['踢開它', '打開它']] };
 export const tip = (hero, s) => (TIP[hero] || []).reduce((s, [a, b]) => s.replace(a, b), s);
@@ -73,7 +75,7 @@ export class OutfitRig {
   pose(an, t, k = 1, { still, fx = true } = {}) {
     const A = this.d.anims[an]; t = Math.max(0, Math.min(A.d, t)); this.fx = fx; const l = fx && an === 'ultimate' ? LW : L; if (l !== this.L) this.res(this.q, l);      // 大招的火焰、羽光飛得遠，繪圖範圍要放寬才不會被切成直線
     this.b.forEach((c, i) => { const q = A.b[i] || {}, e = this.free.has(i) ? 1 : k; const r = this.d.bones[i][4] + (q.r ? at(q.r, t, 1) : 0), v = [near(c[0], r), q.p ? at(q.p, t, 1) : 0, q.p ? at(q.p, t, 2) : 0, q.s ? at(q.s, t, 1) : 1, q.s ? at(q.s, t, 2) : 1]; if (still && i === this.hip) v[1] = 0; for (let n = 0; n < 5; n++) c[n] += (v[n] - c[n]) * e; });
-    this.at = {}; this.al = {}; for (const [n, , a0, o0] of this.d.slots) { const q = A.s[n] || {}; let a = a0; if (q.a) for (const f of q.a) if (f[0] <= t + 1e-4) a = f[1]; this.at[n] = a; this.al[n] = q.c ? at(q.c, t, 1) : o0; }
+    this.at = {}; this.al = {}; for (const [n, , a0, o0] of this.d.slots) { const q = A.s[n] || {}; let a = a0; if (q.a) for (const f of q.a) if (f[0] <= t + 1e-4) a = f[1]; this.at[n] = a; this.al[n] = !fx && an === 'ultimate' && n.startsWith('fe_') ? 0 : q.c ? at(q.c, t, 1) : o0; }
     const u = Math.min(1, this.lk), sm = (a, b) => { const q = Math.min(1, Math.max(0, (u - a) / (b - a))); return q * q * (3 - 2 * q); }; this.lq = u * u * (3 - 2 * u); if (u > 0 && this.m['look/look']) { this.at.look = 'look'; this.at.look_front = 'look_front'; this.al.look = this.al.look_front = sm(.2, .3); this.al.head *= 1 - sm(.3, .38); }      // 站著 2 秒：頭轉 45 度看鏡頭（光頭＋前髮兩層）
     this.dirty = true;
   }
@@ -94,7 +96,8 @@ export class OutfitRig {
     if (hurt) { if (this.cur !== 'hurt') { this.cur = 'hurt'; this.t = 0; } return this.pose('hurt', Math.min(.2, this.t), K(26), { still: 1 }); }
     if (block) { this.cur = 'block'; return this.pose(this.id === 'kungfu' ? 'guard' : 'feather_shield', .3, K(34), { still: 1 }); }
     if (o.dash > 0) { this.cur = 'dash'; return back ? this.pose('dodge', .14, K(34), { still: 1 }) : this.id === 'kungfu' ? this.pose('dash', .1, K(34)) : this.pose('float_dash', .3, K(34), { still: 1 }); }
-    if (c) { this.cur = o.act; let t = (c.from || 0) + o.at * (c.sp || 1); if (c.loop && t > c.loop[0]) t = c.loop[0] + (t - c.loop[0]) % c.loop[1]; return this.pose(c.an, t, K(o.act === 'mill' || o.act === 'hyaku' ? 240 : 70), { fx: this.id === 'kungfu' ? o.act !== 'storm' : o.act === 'ult' }); }
+    if (c?.seq) { this.cur = o.act; const q = c.seq.filter(s => s[0] <= o.at).pop() || c.seq[0]; let t = q[2] + (o.at - q[0]) * q[3]; if (q[4]) t = q[2] + (t - q[2]) % q[4][1]; return this.pose(q[1], t, K(q[4] ? 240 : 60), { still: 1, fx: !!q[4] }); }
+    if (c) { this.cur = o.act; let t = (c.from || 0) + o.at * (c.sp || 1); if (c.map) t = at(c.map, o.at, 1); if (c.loop && t > c.loop[0]) t = c.loop[0] + (t - c.loop[0]) % c.loop[1]; return this.pose(c.an, t, K(o.act === 'mill' || o.act === 'hyaku' ? 240 : 70), { fx: this.id === 'kungfu' ? o.act !== 'storm' : o.act === 'ult' && !c.blades }); }
     if (!o.ground) return loop(o.vy < 0 ? 'rise' : 'fall', 18); if (o.crouch || (o.lock > .05 && o.slam)) return loop('crouch', 20);
     if (win) { if (this.cur !== 'win') { this.cur = 'win'; this.t = 0; } const v = this.d.anims.victory; return this.pose('victory', Math.min(this.t, this.id === 'kungfu' ? .95 : 1.3), K(16), { still: 1 }); }
     const v = o.vx * o.dir; if (Math.abs(v) > 45) { const a = v > 0 ? 'run' : 'walk', n = this.d.anims[a].d; this.cur = a; this.ph = (((this.ph || 0) + v * dt / (v > 0 ? 165 : 140)) % 1 + 1) % 1; return this.pose(a, this.ph * n, K(24)); }

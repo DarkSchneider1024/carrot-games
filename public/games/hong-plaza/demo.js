@@ -2,7 +2,7 @@
 // 外層網頁可以用 postMessage({ hong: '角色/動作' }) 換動作，pl=0 不畫紅、hud=0 不畫血條、mute=1 靜音
 Storage.prototype.setItem = () => {};   // 示範不寫存檔，不動到玩家的進度
 let G; const D = 1 / 120, q = new URLSearchParams(location.search), ROOM = { knight: 'throne', werewolf: 'w4', dire: 'w4', king: 's4', king2: 's4', elder: 'g4', troll: 't4', colossus: 't4', demon1: 'd4', demon2: 'd4', demon3: 'd4', drake: 'n1', dtail: 'd7', demon4: 'n3' };
-const FR = k => /^(wolf|w..|asn)$/.test(k) ? 'w4' : /^(bone|arch|axe|bsw|bird|horse)$/.test(k) ? 's4' : /^(gob|gobb|gred|gmage|gxb|grider|giant)$/.test(k) ? 'g4' : /^(brute|tank)$/.test(k) ? 't4' : 'throne';
+const FR = k => /^(wolf|w..|asn|h_.*)$/.test(k) ? 'w4' : /^(bone|arch|axe|bsw|bird|horse)$/.test(k) ? 's4' : /^(gob|gobb|gred|gmage|gxb|grider|giant)$/.test(k) ? 'g4' : /^(brute|tank)$/.test(k) ? 't4' : 'throne';
 const WT = { knight: { slash: .62, wave: .75, charge: .7, leap: .6, rain: .8 }, dtail: { slam: .95, stab: .8, sweep: .8, thorns: .7, burrow: .9, rain: .8 }, drake: { claw: .55, bite: .48, tail: .7, breath: .85, soar: .6, moonfall: .8, wave: .6 }, demon4: { claw: .8, bite: .62, breath: .95, tstab: .85, gust: .8, meteor: .85, pillars: .8, lava: .9 }, _: { gclaw: .85, axes: .6, bite: .45, magma: .75, cut: .52, charge: .72, fist: .8, rake: .7, impale: .65, staff: .5, warp: .42, fballs: .6, firerain: .75, ring: .75, claw: .5, pounce: .55, howl: .9, rush: .62, swipe: .6, leap: .62, smash: .78, blade: .5, blink: .42, slam: .75, sweep: .85, beam: .9 } };
 let id = '', an = '', X = 0, t = 0, busy = 0, room = '', bad = '';
 const A = () => G.dev, P = () => G.P;
@@ -12,7 +12,7 @@ function go(k, a) {
   id = k; an = a; t = 0; busy = 0; bad = ''; X = { bad: 1 };
   if (k.startsWith('q_')) { room = ''; G.replay = 0; G.flags = {}; G.heard = { q: 1 }; G.boss = null; const s = G.siege; k === 'q_front' ? s.front(160, () => {}) : s.begin(160); if (k !== 'q_front') { s.S.fresh = 0; s.S.w = 2; s.S.i = 99; } X = QS(k.slice(2), a); return; }
   const r = ROOM[k] || FR(k); if (room !== r || G.mode !== 'play') { room = r; G.replay = 0; G.t = 0; G.sg = null; G.start({ room: r, x: 700, y: 600, flags: k === 'demon4' ? { form: 4 } : {}, max: 160, heard: { [r]: 1 }, t: 0 }); }
-  clean(); G.boss = null; X = ROOM[k] ? boss(k, a) : foe(k, a); G.mode = 'play'; hero(P().x, P().dir); G.cam.x = -1; for (let i = 0; i < 2; i++) step(D); snapCam();
+  clean(); G.boss = null; G.setHero(k.startsWith('h_') ? k.slice(2) : 'hong'); X = k.startsWith('h_') ? skill(a) : ROOM[k] ? boss(k, a) : foe(k, a); G.mode = 'play'; hero(P().x, P().dir); G.cam.x = -1; for (let i = 0; i < 2; i++) step(D); snapCam();
 }
 const VWD = 1280; function snapCam() { const c = X.cam; if (c === undefined) return; G.cam.x = Math.max(0, Math.min(G.room.w - VWD, c)); }
 // ───── 王 ─────
@@ -25,6 +25,11 @@ function boss(k, a) {
       if (a === 'idle') return; if (a === 'ko') { if (t > .6 && !busy) { busy = 1; G.boss = null; G.down = { b, t: 0 }; b.dead = 1; } else if (busy && G.down) G.down.t += D; if (t > 3) { t = 0; busy = 0; put(); } return; }
       if (!b) return; if (!busy && t > .55) { busy = 1; if (a === 'stagger') { b.st = 'stagger'; b.t = b.T = 1.6; } else if (a === 'rage') { b.st = 'rage'; b.t = b.T = 1.3; } else { b.mv = b.last = m; b.cn = b.n = 0; b.ag = 1; b.did = 0; b.tx = P().x; b.side = k === 'demon3' ? 1 : 0; if (k === 'knight') { b.st = m + '1'; b.t = WT.knight[m]; } else { b.st = 'wind'; b.t = b.T = WT[k]?.[m] || WT._[m] || .7; } } busy = 2; }
       if (busy && t > .8 && b.st === 'idle' && !(b.y < 598 && !fix && k !== 'demon2')) { X.end = X.end || t; if (t > X.end + 1.5 || t > 9) { t = 0; busy = 0; X.end = 0; put(); } } if (t > 11) { t = 0; busy = 0; X.end = 0; put(); } } };
+}
+// ───── 紅的招式：ult 大招、charge 蓄力攻擊（蓄滿才放），對著兩個不會動的士兵重複放 ─────
+function skill(a) {
+  const key = (c, d) => dispatchEvent(new KeyboardEvent(d ? 'keydown' : 'keyup', { code: c })); let F = [], fin = 0; const put = () => { key('KeyJ', 0); clean(); F = [1130, 1260].map(x => { const f = A().spawn('soldier', x, 600); f.dir = -1; f.hp = f.mx = 1e5; f.t = 9; return f; }); G.foes = F; const p = P(); p.act = null; p.lock = 0; hero(720, 1); fin = busy = t = 0; }; put();
+  return { cam: 420, pre() { for (const f of F) { f.hp = f.mx; f.vx = 0; if (f.st === 'idle') f.t = 9; } }, tick() { const p = P(); if (!busy && t > .6) { busy = 1; if (a === 'ult') { p.en = 100; G.ultimate(); } else key('KeyJ', 1); } if (busy === 1 && a !== 'ult' && p.act === 'power' && p.chg > 1.3) { busy = 2; key('KeyJ', 0); } if (busy && !p.act && t > 1.5) { fin ||= t; if (t > fin + 1.3) put(); } if (t > 9) put(); } };
 }
 // ───── 小怪 ─────
 function foe(k, a) {
