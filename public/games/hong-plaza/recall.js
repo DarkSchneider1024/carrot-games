@@ -1,4 +1,4 @@
-// 打王回顧：任選一場王戰直接打，不用重跑關卡。全部開放；不動主線存檔與進度，另外記每一場的最快時間
+// 打王回顧：任選一場王戰直接打，不用重跑關卡。打倒過那一章的首領才列出來；不動主線存檔與進度，另外記每一場的最快時間
 // form／f：從第幾型態開始（後面的型態照樣接著打）；q＝圍城的攻城獸，fr＝正面對決
 export const BOSSES = [
   { id: 'throne', n: '深淵惡魔騎士', ch: 0, room: 'throne' },
@@ -11,9 +11,9 @@ export const BOSSES = [
   { id: 'n1', n: '金月龍', ch: 7, room: 'n1' }, { id: 'd7', n: '血月魔龍　龍尾', ch: 7, room: 'd7', f: { form: 3 } }, { id: 'n2', n: '血月魔龍　正面對決', ch: 7, fr: 1 }, { id: 'n3', n: '血月魔龍　合體', ch: 7, room: 'n3', f: { form: 4 } },
 ];
 export const mmss = t => `${t / 60 | 0}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-export function createRecall({ G, ui, menu, cards, dress, start, siege, baseMax, title, Snd, V, secret }) {
+export function createRecall({ G, ui, menu, cards, dress, start, siege, baseMax, title, Snd, V, prog }) {
   const KEY = 'hong-plaza-boss', best = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } };
-  const at = e => BOSSES.indexOf(e), list = () => BOSSES.filter(e => e.ch < 7 || secret());
+  const at = e => BOSSES.indexOf(e), list = () => BOSSES.filter(e => e.ch < prog());
   function open(i = 0) {
     if (G.mode !== 'title' || G.replay) title(); const B = best();
     menu('<h1>打王回顧</h1><h2>挑一隻王直接打，不會動到你的存檔</h2>', [['返回', title]]);

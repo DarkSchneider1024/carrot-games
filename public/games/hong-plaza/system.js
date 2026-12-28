@@ -12,7 +12,7 @@ const CAP = { U: 'Y', I: 'LB', H: 'RB', O: 'RT' };
 export const cap = (G, k) => G.pad ? CAP[k] || k : k;
 export const padTip = (G, s) => !G.pad ? isTouch() ? s.replace('方向鍵／AD', '左邊搖桿').replace('空白鍵或 K', '「跳」').replace('J 或 Z', '右下大按鈕').replace('L 或 Shift', '「閃」').replace(/站到門前按 ↑/, '站到門前把搖桿往上推').replace(/↑＋/g, '搖桿往上＋').replace(/↓＋/g, '搖桿往下＋') : s : s.replace('方向鍵／AD', '左搖桿').replace('空白鍵或 K', 'A 鍵').replace('J 或 Z', 'X 鍵').replace('L 或 Shift', 'B 鍵').replace(/站到門前按 ↑/, '站到門前把搖桿往上推');
 
-export function createSystem({ G, IMG, ctx, VW, VH, DPR, ui, Snd, video, vd, menu, drawText, face, glow, title, V, stage }) {
+export function createSystem({ G, IMG, ctx, VW, VH, DPR, ui, Snd, video, vd, menu, drawText, face, glow, title, V, stage, prog }) {
   const shown = () => ui.className !== 'hide' && !video.on && ui.querySelector('button');
   // ───── 選單用方向鍵／搖桿移動：往那個方向找最近的按鈕 ─────
   function move(dx, dy) {
@@ -64,9 +64,9 @@ export function createSystem({ G, IMG, ctx, VW, VH, DPR, ui, Snd, video, vd, men
 
   // ───── 看影片 ─────
   const MOV = [['opening', '開場　紅月之夜'], ['eye', '赤月之眼'], ['crescent', '大招　赤月斷界'], ['phase2', '深淵解放'], ['finisher', '終結　十字斬'], ['ending', '結局　天亮了']];
-  function movies() {
-    menu('<h1>看影片</h1><h2>結局影片會透露故事的最後</h2>', [['全部播放', () => run(MOV.map(m => m[0]))], ['返回', title]]); ui.className = 'slots'; const g = document.createElement('div'); g.className = 'grid mov';
-    for (const [k, n] of MOV) { const b = document.createElement('button'); b.className = 'slot'; b.innerHTML = `<i style="background-image:url(media/mv_${k}.jpg${V})"></i><div><span class="n">${n}</span><span class="q">${{ opening: '23 秒', eye: '2 秒', crescent: '3 秒', phase2: '3 秒', finisher: '8 秒', ending: '23 秒' }[k]}</span></div>`; b.onclick = () => run([k]); b.onmouseenter = () => b.focus(); g.append(b); } ui.insertBefore(g, ui.lastChild); g.firstChild.focus();
+  function movies() { const L = MOV.filter(m => m[0] !== 'ending' || prog() > 6);
+    menu(`<h1>看影片</h1><h2>${L.length < MOV.length ? '破關後會多一部結局' : '全部影片都開了'}</h2>`, [['全部播放', () => run(L.map(m => m[0]))], ['返回', title]]); ui.className = 'slots'; const g = document.createElement('div'); g.className = 'grid mov';
+    for (const [k, n] of L) { const b = document.createElement('button'); b.className = 'slot'; b.innerHTML = `<i style="background-image:url(media/mv_${k}.jpg${V})"></i><div><span class="n">${n}</span><span class="q">${{ opening: '23 秒', eye: '2 秒', crescent: '3 秒', phase2: '3 秒', finisher: '8 秒', ending: '23 秒' }[k]}</span></div>`; b.onclick = () => run([k]); b.onmouseenter = () => b.focus(); g.append(b); } ui.insertBefore(g, ui.lastChild); g.firstChild.focus();
   }
   function run(l) { Snd.init(); const music = l.includes('ending'); ui.className = 'hide'; const next = () => { if (!l.length) { Snd.music(null); movies(); return; } const k = l.shift(); Snd.music(k === 'ending' ? 'ending' : null); video.play(k, next, true); }; next(); }
 
