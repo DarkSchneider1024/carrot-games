@@ -487,7 +487,7 @@ export async function renderHome(container) {
           </div>
           <div class="game-card-content">
             <h3>紅・惡魔來襲的廣場</h3>
-            <p>紅月之夜的橫向動作格鬥！踢擊連段、提膝格擋、城牆拉弓守城，迎戰金月龍與血月魔龍！</p>
+            <p>紅月之夜的橫向動作格鬥！踢擊連段、提膝格擋、城牆拉弓守城，一路打進深淵，迎戰血月惡魔！</p>
 
             <div class="game-card-tags">
               <span class="tag">${SVG_ICONS.cpu} 故事模式</span>

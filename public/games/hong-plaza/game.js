@@ -518,8 +518,8 @@ function pause() { const m0 = G.mode, resume = () => { G.mode = m0; pause(); }; 
   if (G.mode === 'pvp') { G.mode = 'pause'; Snd.pause(1); menu(`<h1>暫停</h1><h2>${pvp.M.cpu ? '移動 方向鍵／AD　往後走＝防禦<br>' + moves5(pvp.M.chars[0]) : HELP}</h2>`, [['繼續', () => { again(); G.mode = 'pvp'; Snd.pause(0); }], ['設定', () => SYS.settings(resume)], ['離開對戰', pkMenu], ['回標題', title]]); return; }
   if (G.mode !== 'play') return; G.mode = 'pause'; Snd.pause(1); const tut = [['跳過這一步', () => { again(); G.mode = 'play'; Snd.pause(0); tutor.next(); }], ['結束教學', () => { again(); G.mode = 'play'; Snd.pause(0); tutor.finish(); }], ['設定', () => SYS.settings(resume)], ['回標題', title]]; menu('<h1>暫停</h1><h2>' + (isTouch() ? n => `「${n.atk}」連按連段　▼＋${n.atk} ${n.sweep}　空中 ▼＋${n.atk} ${n.dive}<br>「技」點一下 ${n.mill}　▲＋技 ${n.storm}　長按 ${n.hyaku}<br>「閃」穿過攻擊　▼＋閃 ${n.check}　能量滿了會出現「${n.ult}」` : n => `移動 方向鍵／AD　跳 空白鍵・K　閃避 L・Shift<br>${n.atk} J・Z　${n.sweep} ↓＋J　${n.check} E・F　${n.storm} U 或 ↑＋J　${n.dive} 空中 ↓＋J<br>${n.mill} I　${n.hyaku} 按住 H・N　${n.ult} O・Q（能量滿）`)(NAMES[hero]) + '</h2>', [['繼續', () => { ui.className = 'hide'; G.mode = 'play'; Snd.pause(0); }], ...(G.tut ? tut : [['換裝', () => redress(m0, resume)], ...(G.replay ? [['重新打這一場', () => loadGame(G.cp)], ['選別的王', () => REC.open(REC.BOSSES.indexOf(G.replay))]] : [['地圖', () => SYS.openMap(resume)], ['存檔', () => { const [o, at] = snap(); saves.saveMenu(o, resume, at ? undefined : '戰鬥中會從上一個音樂盒記起'); }], ['讀取紀錄', () => saves.loadMenu(resume, 1)]]), ['設定', () => SYS.settings(resume)], ['回標題', title]])]); }
 function chMenu() {                                                          // 打倒前一章的首領才會開下一章；沒開的只顯示鎖住
-  const top = prog.get(), bs = menu(`<h1>選擇章節</h1><h2>${top >= NG ? '全部章節都開了，前面拿回的魔力會一起帶著' : '打倒這一章的首領，就會打開下一章'}</h2>`, [...CHAPTERS.map((c, i) => [i <= top ? c.n : c.n.split('　')[0] + '　未解鎖', () => i <= top && dress(() => { G.t = 0; chapter(i); }, chMenu)]), ['返回', title]]);
-  CHAPTERS.forEach((c, i) => { if (i > top) { bs[i].disabled = true; bs[i].classList.add('lock'); } }); }
+  const top = prog.get(), bs = menu(`<h1>選擇章節</h1><h2>${top >= NG ? '全部章節都開了，前面拿回的魔力會一起帶著' : '打倒這一章的首領，就會打開下一章'}</h2>`, [...CHAPTERS.slice(0, top >= NG ? CHAPTERS.length : NG).map((c, i) => [i <= top ? c.n : c.n.split('　')[0] + '　未解鎖', () => i <= top && dress(() => { G.t = 0; chapter(i); }, chMenu)]), ['返回', title]]);
+  CHAPTERS.forEach((c, i) => { if (i > top && i < NG) { bs[i].disabled = true; bs[i].classList.add('lock'); } }); }
 const tutor = createTutor({ G, $, ctx, VW, Snd, spawn });
 // 操作教學：開新遊戲第一次會先進來，之後從標題選單隨時可以再練
 function lesson(f) { G.t = 0; start({ room: 'dojo', x: 200, y: 600, flags: {}, max: 100 }); tutor.begin(f); }
@@ -535,8 +535,8 @@ const ambush = createAmbush({ G, spawn, banner, drop: (...a) => drop(...a), Snd 
 const saves = G.saves = createSave({ G, ui, cv, store, Snd, menu, load: loadGame, info: roomInfo, HEROES });
 const talk = G.talk = createTalk({ G, IMG, ctx, VW, VH, Snd, face, hero: () => hero });
 G.keep = () => store.set(G.cp);
-const GAL = G.gallery = createGallery({ G, IMG, ui, menu, talk, video, Snd, title: () => title(), V });
-const REC = G.recall = createRecall({ G, ui, menu, cards: (...a) => GAL.cards(...a), dress, start: cp => start(cp), siege: () => siege, baseMax, title: () => title(), Snd, V });
+const GAL = G.gallery = createGallery({ G, IMG, ui, menu, talk, video, Snd, title: () => title(), V, secret: () => prog.get() >= NG });   // secret：二周目是隱藏內容，一周目破關前哪裡都不列
+const REC = G.recall = createRecall({ G, ui, menu, cards: (...a) => GAL.cards(...a), dress, start: cp => start(cp), siege: () => siege, baseMax, title: () => title(), Snd, V, secret: () => prog.get() >= NG });
 const scene = createScene({ G, IMG, ctx, VW, VH, glow });
 const touchSend = (k, d) => { if (G.mode === 'pvp') return pvp.touch(k, d); if (G.mode === 'siege') { const c = { ult: 'Space', check: 'ShiftLeft' }[k]; return c && siege.key(c, d); } setKey(k, d); };
 createTouch({ G, $, send: touchSend, pause: () => pause(), energy: m => m === 'play' ? P?.en || 0 : m === 'pvp' ? pvp.M.f[0]?.en || 0 : m === 'siege' || m === 'front' ? siege.S?.en || 0 : 0 });

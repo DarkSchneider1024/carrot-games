@@ -11,13 +11,13 @@ export const BOSSES = [
   { id: 'n1', n: '金月龍', ch: 7, room: 'n1' }, { id: 'd7', n: '血月魔龍　龍尾', ch: 7, room: 'd7', f: { form: 3 } }, { id: 'n2', n: '血月魔龍　正面對決', ch: 7, fr: 1 }, { id: 'n3', n: '血月魔龍　合體', ch: 7, room: 'n3', f: { form: 4 } },
 ];
 export const mmss = t => `${t / 60 | 0}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-export function createRecall({ G, ui, menu, cards, dress, start, siege, baseMax, title, Snd, V }) {
+export function createRecall({ G, ui, menu, cards, dress, start, siege, baseMax, title, Snd, V, secret }) {
   const KEY = 'hong-plaza-boss', best = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } };
-  const at = e => BOSSES.indexOf(e);
+  const at = e => BOSSES.indexOf(e), list = () => BOSSES.filter(e => e.ch < 7 || secret());
   function open(i = 0) {
     if (G.mode !== 'title' || G.replay) title(); const B = best();
     menu('<h1>打王回顧</h1><h2>挑一隻王直接打，不會動到你的存檔</h2>', [['返回', title]]);
-    cards(BOSSES.map((e, j) => [`art/boss/${e.id}.webp${V}`, e.n, B[e.id] ? '最快 ' + mmss(B[e.id]) : '還沒打倒', () => dress(() => go(e), () => open(j))]), 'mov boss', i);
+    cards(list().map((e, j) => [`art/boss/${e.id}.webp${V}`, e.n, B[e.id] ? '最快 ' + mmss(B[e.id]) : '還沒打倒', () => dress(() => go(e), () => open(j))]), 'mov boss', i);
   }
   function go(e) {
     G.replay = e; G.t = 0; G.down = null; G.after = null; G.sg = null; G.boss = null; const max = baseMax(e.ch); ui.className = 'hide';
@@ -27,7 +27,7 @@ export function createRecall({ G, ui, menu, cards, dress, start, siege, baseMax,
     e.fr ? siege().front(max, () => win(siege().S.time)) : siege().rush(max);
   }
   function win(t = G.t) {
-    const e = G.replay, B = best(), old = B[e.id], up = !old || t < old, n = BOSSES[at(e) + 1]; if (up) { B[e.id] = t; try { localStorage.setItem(KEY, JSON.stringify(B)); } catch {} }
+    const e = G.replay, B = best(), old = B[e.id], up = !old || t < old, n = list()[at(e) + 1]; if (up) { B[e.id] = t; try { localStorage.setItem(KEY, JSON.stringify(B)); } catch {} }
     G.mode = 'clear'; G.sg = null; Snd.music(null); Snd.fx('bell');
     menu(`<h1>打倒了${e.n.split('　')[0]}</h1><h2>這一場 ${mmss(t)}${up ? old ? '，刷新紀錄！' : '' : '　最快 ' + mmss(old)}</h2>`, [...(n ? [['下一隻　' + n.n, () => go(n)]] : []), ['再打一次', () => go(e)], ['選別的王', () => open(at(e))], ['回標題', title]]);
   }

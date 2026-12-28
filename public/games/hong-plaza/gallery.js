@@ -14,7 +14,7 @@ export const ACTS = [
   { n: '二周目　金色的月亮', bg: 'bg_n1', mu: 'demon3', l: ['n1', 'fuse', 'front', 'dragon', 'n3_end'] },
 ];
 const BG = { dire: 'bg_w4', king2: 'bg_s4', colossus: 'bg_t4', demon2: 'bg_d4', demon3: 'bg_d4', fuse: 'bg_d7', dragon: 'bg_d7', front: 'bg_n2', q_end: 'bg_plaza' };
-export function createGallery({ G, IMG, ui, menu, talk, video, Snd, title, V }) {
+export function createGallery({ G, IMG, ui, menu, talk, video, Snd, title, V, secret }) {
   const isV = k => k.startsWith('v:'), bgOf = k => BG[k] || G.ROOMS[k.split('_')[0]]?.bg || 'bg_q';
   const name = k => isV(k) ? MOVIE[k.slice(2)] : MORE[k] || (G.ROOMS[k]?.name || k).replace(/^(第.章|終章)　/, '');
   const pic = k => isV(k) ? `media/mv_${k.slice(2)}.jpg${V}` : k === 'd4_end' ? `art/stage/cg_queen.webp${V}` : IMG[bgOf(k)]?.src;
@@ -26,7 +26,7 @@ export function createGallery({ G, IMG, ui, menu, talk, video, Snd, title, V }) 
   function open(at = 0) {
     if (G.mode !== 'title') title(); G.gal = 0;
     menu('<h1>劇情迴廊</h1><h2>選一章重看劇情，裡面會透露故事的最後</h2>', [['返回', title]]);
-    cards(ACTS.map((a, i) => [i === 7 ? pic('v:ending') : IMG[a.bg]?.src, a.n, a.l.length + ' 段', () => act(i)]), 'mov', at);
+    cards(ACTS.slice(0, secret() ? 9 : 8).map((a, i) => [i === 7 ? pic('v:ending') : IMG[a.bg]?.src, a.n, a.l.length + ' 段', () => act(i)]), 'mov', at);
   }
   function act(i, at = 0) {
     const a = ACTS[i]; G.gal = 0; G.mode = 'title';
