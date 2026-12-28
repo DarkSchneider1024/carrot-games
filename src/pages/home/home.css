@@ -314,7 +314,7 @@
 }
 
 .game-card-banner {
-  height: 180px;
+  aspect-ratio: 16 / 9;
   position: relative;
   overflow: hidden;
 }
@@ -346,7 +346,7 @@
 .game-card-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, var(--color-bg-tertiary) 0%, transparent 80%);
+  background: linear-gradient(to bottom, rgba(15, 10, 30, 0.38) 0%, transparent 30%);
 }
 
 .game-card-status {

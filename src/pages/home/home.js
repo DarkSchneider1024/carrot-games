@@ -200,7 +200,7 @@ export async function renderHome(container) {
         <!-- Carrot Town Flagship Sim Card -->
         <div class="game-card animate-fade-in-up stagger-1" id="card-carrot-town" data-category="town strategy party simulation">
           <div class="game-card-banner">
-            <img src="./assets/images/town/town.webp" alt="卡洛特小鎮" class="game-card-img" />
+            <img src="./assets/images/cards/town.webp" alt="卡洛特小鎮" class="game-card-img" loading="lazy" decoding="async" />
             <div class="game-card-overlay"></div>
             <span class="badge badge-category">經營模擬 / 冒險</span>
             <span class="badge badge-warning game-card-status" style="background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;">小鎮旗艦</span>
@@ -226,7 +226,7 @@ export async function renderHome(container) {
         <!-- Big Two 13 Cards Card -->
         <div class="game-card animate-fade-in-up stagger-1" id="card-big-two" data-category="board">
           <div class="game-card-banner">
-            <img src="./assets/images/cards/card_bigtwo.png" alt="台灣大老二" class="game-card-img" />
+            <img src="./assets/images/cards/bigtwo.webp" alt="台灣大老二" class="game-card-img" loading="lazy" decoding="async" />
             <div class="game-card-overlay"></div>
             <span class="badge badge-category">棋牌對戰</span>
             <span class="badge badge-warning game-card-status" style="background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;">熱門爆發</span>
@@ -255,7 +255,7 @@ export async function renderHome(container) {
         <!-- Taiwan Mahjong 16 Card -->
         <div class="game-card animate-fade-in-up stagger-1" id="card-mahjong" data-category="board mahjong">
           <div class="game-card-banner">
-            <img src="./assets/images/cards/card_mahjong.png" alt="台灣16張麻將" class="game-card-img" />
+            <img src="./assets/images/cards/mahjong.webp" alt="台灣16張麻將" class="game-card-img" loading="lazy" decoding="async" />
             <div class="game-card-overlay"></div>
             <span class="badge badge-category">棋牌 / 麻將</span>
             <span class="badge badge-warning game-card-status" style="background:linear-gradient(135deg,#10b981,#047857);color:#fff;">傳統重磅</span>
@@ -284,7 +284,7 @@ export async function renderHome(container) {
         <!-- Chinese Chess Card -->
         <div class="game-card animate-fade-in-up stagger-2" id="card-xiangqi" data-category="board">
           <div class="game-card-banner">
-            <img src="./assets/images/cards/card_xiangqi.png" alt="中國象棋" class="game-card-img" />
+            <img src="./assets/images/cards/xiangqi.webp" alt="中國象棋" class="game-card-img" loading="lazy" decoding="async" />
             <div class="game-card-overlay"></div>
             <span class="badge badge-category">棋牌對戰</span>
             <span class="badge badge-success game-card-status">經典推廣</span>
@@ -313,7 +313,7 @@ export async function renderHome(container) {
         <!-- Tetris Battle Card -->
         <div class="game-card animate-fade-in-up stagger-3" id="card-tetris" data-category="party">
           <div class="game-card-banner">
-            <img src="./assets/images/cards/card_tetris.png" alt="俄羅斯方塊對戰" class="game-card-img" />
+            <img src="./assets/images/cards/tetris.webp" alt="俄羅斯方塊對戰" class="game-card-img" loading="lazy" decoding="async" />
             <div class="game-card-overlay"></div>
             <span class="badge badge-category">派對遊戲</span>
             <span class="badge badge-success game-card-status">熱門推薦</span>
@@ -342,7 +342,7 @@ export async function renderHome(container) {
         <!-- Poker Card -->
         <div class="game-card animate-fade-in-up stagger-4" id="card-poker" data-category="board">
           <div class="game-card-banner">
-            <img src="./assets/images/cards/card_poker.png" alt="德州撲克" class="game-card-img" />
+            <img src="./assets/images/cards/poker.webp" alt="德州撲克" class="game-card-img" loading="lazy" decoding="async" />
             <div class="game-card-overlay"></div>
             <span class="badge badge-category">棋牌對戰</span>
             <span class="badge badge-success game-card-status">熱門推薦</span>
@@ -369,7 +369,7 @@ export async function renderHome(container) {
         <!-- Magic Fighter Card -->
         <div class="game-card animate-fade-in-up stagger-5" id="card-magic-fighter" data-category="strategy">
           <div class="game-card-banner">
-            <img src="./assets/images/cards/card_magic_fighter.png" alt="魔法對戰" class="game-card-img" />
+            <img src="./assets/images/cards/magic_fighter.webp" alt="魔法對戰" class="game-card-img" loading="lazy" decoding="async" />
             <div class="game-card-overlay"></div>
             <span class="badge badge-category">戰略遊戲</span>
             <span class="badge badge-warning game-card-status">3D上市</span>
@@ -397,7 +397,7 @@ export async function renderHome(container) {
         <!-- Fruit Havoc Card -->
         <div class="game-card animate-fade-in-up stagger-6" id="card-fruit-havoc" data-category="party">
           <div class="game-card-banner">
-            <img src="./assets/images/cards/card_fruit_havoc.png" alt="水果極限闖關" class="game-card-img" />
+            <img src="./assets/images/cards/fruit_havoc.webp" alt="水果極限闖關" class="game-card-img" loading="lazy" decoding="async" />
             <div class="game-card-overlay"></div>
             <span class="badge badge-category">派對遊戲</span>
             <span class="badge badge-warning game-card-status" style="background:linear-gradient(135deg,#ff7544,#ff70a6);color:#fff;">全新派對</span>
@@ -425,7 +425,7 @@ export async function renderHome(container) {
         <!-- Saturn Bomberman Card -->
         <div class="game-card animate-fade-in-up stagger-6" id="card-bomberman" data-category="strategy party">
           <div class="game-card-banner">
-            <img src="./assets/images/cards/card_bomberman.png" alt="土星炸彈人" class="game-card-img" />
+            <img src="./assets/images/cards/bomberman.webp" alt="土星炸彈人" class="game-card-img" loading="lazy" decoding="async" />
             <div class="game-card-overlay"></div>
             <span class="badge badge-category">戰略 / 派對</span>
             <span class="badge badge-warning game-card-status" style="background:linear-gradient(135deg,#ff7544,#e11d48);color:#fff;">小鎮實驗室</span>
@@ -454,7 +454,7 @@ export async function renderHome(container) {
         <!-- Qing Battle Demo Card -->
         <div class="game-card animate-fade-in-up stagger-6" id="card-qing-battle" data-category="action strategy">
           <div class="game-card-banner">
-            <img src="./assets/images/cards/card_qing_battle.jpg" alt="青・新月戰線" class="game-card-img" />
+            <img src="./assets/images/cards/qing_battle.webp" alt="青・新月戰線" class="game-card-img" loading="lazy" decoding="async" />
             <div class="game-card-overlay"></div>
             <span class="badge badge-category">動作 / 射擊</span>
             <span class="badge badge-warning game-card-status" style="background:linear-gradient(135deg,#0d9488,#0284c7);color:#fff;">NEW DEMO</span>
@@ -480,7 +480,7 @@ export async function renderHome(container) {
         <!-- Hong Plaza Card -->
         <div class="game-card animate-fade-in-up stagger-6" id="card-hong-plaza" data-category="action">
           <div class="game-card-banner">
-            <img src="./assets/images/cards/card_hong_plaza.jpg" alt="紅・惡魔來襲的廣場" class="game-card-img" />
+            <img src="./assets/images/cards/hong_plaza.webp" alt="紅・惡魔來襲的廣場" class="game-card-img" loading="lazy" decoding="async" />
             <div class="game-card-overlay"></div>
             <span class="badge badge-category">動作 / 格鬥</span>
             <span class="badge badge-warning game-card-status" style="background:linear-gradient(135deg,#b91c1c,#7f1d1d);color:#fff;">NEW</span>
