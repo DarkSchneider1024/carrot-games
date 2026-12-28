@@ -167,6 +167,19 @@ export async function renderHome(container) {
       </aside>
 
       <!-- Hero Section -->
+      <!-- 宣傳影片：點了才播，不自動出聲 -->
+      <section class="home-trailer animate-fade-in-up" aria-label="《紅・惡魔來襲的廣場》宣傳影片">
+        <video id="home-trailer-video" controls playsinline preload="none"
+               poster="./assets/video/hong-trailer.jpg" src="./assets/video/hong-trailer.mp4"></video>
+        <div class="home-trailer-bar">
+          <div>
+            <strong>紅・惡魔來襲的廣場</strong>
+            <span>宣傳影片 56 秒</span>
+          </div>
+          <button class="btn btn-primary" id="btn-trailer-play-game">立即遊玩</button>
+        </div>
+      </section>
+
       <section class="home-hero animate-fade-in-up">
         <div class="hero-tagline">
           <span class="badge badge-warning">免下載 點擊即玩</span>
@@ -794,6 +807,7 @@ export async function renderHome(container) {
   document.getElementById('btn-bomberman-multi')?.addEventListener('click', () => navigate('/bomberman/versus'));
   document.getElementById('btn-qing-battle-play')?.addEventListener('click', () => navigate('/qing-battle'));
   document.getElementById('btn-hong-plaza-play')?.addEventListener('click', () => navigate('/hong-plaza'));
+  document.getElementById('btn-trailer-play-game')?.addEventListener('click', () => navigate('/hong-plaza'));
 
   // Initialize storage badge
   try {

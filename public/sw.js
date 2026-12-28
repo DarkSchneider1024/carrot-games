@@ -3,7 +3,7 @@
  * Strategy: Network-First for HTML/JS/SW & Stale-While-Revalidate for Assets
  */
 
-const CACHE_NAME = 'carrot-games-v36-qing-hong-art';
+const CACHE_NAME = 'carrot-games-v37-hong-trailer';
 const STATIC_ASSETS = [
   '/carrot-games/',
   '/carrot-games/index.html',
@@ -60,6 +60,9 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+
+  // 宣傳影片交給瀏覽器自己分段讀取，不進快取
+  if (url.pathname.endsWith('/hong-trailer.mp4')) return;
 
   // Never stale-cache HTML, JS, CSS, Godot PCK/WASM, or sw.js
   const isCodeAsset = url.pathname.endsWith('/') || 
