@@ -13,7 +13,7 @@ export const CLIPS = {
     K(.24, { ...GUARD, lean: -28, lBu: 112, lBl: 108, lBt: 66, lFu: -12, lFl: -14, aFu: -55, aFl: -40 }), K(.40, { ...GUARD, lBu: 20, lBl: -6, lFu: -8, lFl: -14 })] },
   kick3: { len: .60, hit: [.20, .33], reach: 138, h: [0, 200], dmg: 20, fx: 'slash', launch: 1, k: [
     K(0, { ...GUARD, lBu: 20, lBl: -10 }), K(.10, { lean: 14, chest: 8, lFu: -30, lFl: -60, lBu: 30, lBl: -20, aFu: 40, aBu: -40, aBl: -20 }),
-    K(.19, { y: -40, plant: 0, lean: -22, rot: 10, lFu: 146, lFl: 146, lFt: 108, lBu: -10, lBl: -40, aFu: -70, aFl: -50, aBu: -20, aBl: 10 }),
+    K(.19, { y: -26, plant: 0, lean: -40, chest: -6, head: 8, lFu: 160, lFl: 160, lFt: 118, lBu: 0, lBl: -4, aFu: -70, aFl: -50, aBu: -20, aBl: 10 }),
     K(.29, { lean: 18, lFu: 62, lFl: 60, lFt: 22, lBu: -18, lBl: -40, aFu: -80, aFl: -60, aBu: -60, aBl: -30 }),
     K(.42, { lean: 22, lFu: 44, lFl: 14, lBu: -30, lBl: -52, aFu: -50, aBu: 20, aBl: 50 }), K(.60, { ...GUARD, lFu: 12, lFl: -10, lBu: -10, lBl: -20 })] },
   air: { len: .38, hit: [.08, .26], reach: 122, h: [10, 130], dmg: 12, fx: 'slash', k: [
@@ -23,7 +23,7 @@ export const CLIPS = {
     K(0, { plant: 0, lean: 20, lFu: 90, lFl: -30, lBu: 70, lBl: -50 }), K(.12, { plant: 0, lean: -14, rot: -8, lFu: 16, lFl: 14, lFt: -18, lBu: 78, lBl: -46, lBt: -20, aFu: -110, aFl: -120, aBu: -80, aBl: -100 })] },
   storm: { len: .62, hit: [.20, .30], reach: 130, h: [20, 190], dmg: 8, fx: 'slash', wave: .22, k: [       // 嵐腳
     K(0, { ...GUARD }), K(.14, { lean: 20, chest: 10, lFu: -46, lFl: -92, lFt: -60, lBu: 16, lBl: -14, aFu: 60, aFl: 80, aBu: -50, aBl: -30 }),
-    K(.24, { lean: -34, chest: -8, lFu: 128, lFl: 130, lFt: 86, lBu: -10, lBl: -16, aFu: -90, aFl: -80, aBu: -30, aBl: -10 }),
+    K(.24, { lean: -34, chest: -8, lFu: 134, lFl: 136, lFt: 92, lBu: -4, lBl: -7, aFu: -90, aFl: -80, aBu: -30, aBl: -10 }),
     K(.40, { lean: -30, lFu: 118, lFl: 112, lFt: 70, lBu: -10, lBl: -16, aFu: -80, aFl: -70, aBu: -20 }), K(.62, { ...GUARD, lFu: 14, lFl: -10 })] },
   mill: { len: 1.3, hit: [.14, 1.12], reach: 150, both: 1, multi: .17, h: [0, 200], dmg: 5, fx: 'slash', k: [ // 風車：翻身雙手撐地倒立，兩腿像螺旋槳轉（倒立段由 handstand.js 畫）
     K(0, { ...GUARD, lean: 14, lFu: 40, lFl: -34, lBu: 26, lBl: -40 }), K(.05, { lean: 30, chest: 12, lFu: 40, lFl: -30, lBu: -10, lBl: -40, lBt: -30, aFu: 110, aFl: 120, aBu: 120, aBl: 130 }),
@@ -31,6 +31,10 @@ export const CLIPS = {
     K(1.13, { plant: 0, y: -115, rot: 172, lFu: 70, lFl: 72, lFt: 40, lBu: -70, lBl: -72, lBt: -90, aFu: 172, aFl: 176, aBu: 176, aBl: 180, head: -20 }), K(1.23, { plant: 0, y: -70, rot: 42, lean: 6, lFu: 64, lFl: 20, lFt: 10, lBu: -4, lBl: -40, lBt: -30, aFu: 120, aFl: 130, aBu: 130, aBl: 140 }), K(1.3, { lean: 16, lFu: 34, lFl: -26, lBu: 4, lBl: -44, aFu: 30, aBu: 60, aBl: 90 })] },
 };
 CLIPS.hyaku = { len: 1.7, hit: [.12, 1.7], reach: 142, h: [30, 185], dmg: 6, fx: 'impact', k: [] };     // 百裂腿：按住連踢，放開以重踢收尾
+// 蓄力踢：後勾轉身 → 收膝單腳站（按住就停在這裡蓄力）→ 放開，身體後仰、整條腿水平踢出去
+CLIPS.power = { len: .86, hold: .26, hit: [.32, .46], reach: 178, h: [40, 170], dmg: 30, fx: 'impact', launch: 1, k: [
+  K(0, { ...GUARD, lFu: 20, lFl: -16 }), K(.10, { ...GUARD, lean: 8, chest: 8, lFu: 14, lFl: -96, lFt: -70, lBu: 2, lBl: -8 }), K(.20, { ...GUARD, lean: -6, chest: 4, lFu: 100, lFl: -34, lFt: -8, lBu: -2, lBl: -6 }), K(.26, { ...GUARD, lean: -8, chest: 4, lFu: 106, lFl: -28, lFt: 0, lBu: -2, lBl: -7 }),
+  K(.33, { ...GUARD, lean: -36, chest: -8, head: 12, lFu: 93, lFl: 92, lFt: 72, lBu: -14, lBl: -10 }), K(.52, { ...GUARD, lean: -34, chest: -8, head: 12, lFu: 91, lFl: 90, lFt: 70, lBu: -14, lBl: -10 }), K(.66, { ...GUARD, lean: -14, lFu: 92, lFl: -10, lFt: 6, lBu: -6, lBl: -9 }), K(.86, { ...GUARD, lFu: 14, lFl: -12 })] };
 CLIPS.hyakuEnd = { ...CLIPS.kick2, len: .5, dmg: 16, launch: 1, k: CLIPS.kick2.k };
 // 提膝格擋：整條小腿立在身前擋下攻擊；掃腿：蹲低踢腳踝
 CLIPS.check = { len: .52, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0, fx: '', k: [
@@ -47,7 +51,13 @@ function hyakuPose(t) {
   return pose({ ...GUARD, lean: -20-(a-84)*.25+w, chest: -6+w*1.5, head: 4, aFu: -36+w*5, aFl: 10, aBu: 40-w*4, aBl: 112, lBu: -9, lBl: -13,
     lFu: a+8-e*8, lFl: a-88+e*88, lFt: a-60+e*48 });                    // 膝蓋固定抬高，小腿快速彈出
 }
-export function clipPose(name, t) { const p = clipAt(name, t); p.kick = 1; return p; }        // kick：腿抬高時換前後層裙
+const KICKS = new Set(['kick1', 'kick2', 'kick3', 'storm', 'sweep', 'air', 'hyaku', 'hyakuEnd', 'power']), lim = v => Math.max(-8, Math.min(8, v * .12));
+export function clipPose(name, t) {
+  const p = { ...clipAt(name, t) }; p.kick = 1;
+  if (KICKS.has(name)) { const a = lim(p.aFu), b = lim(p.aBu), n = p.lean * -.4; Object.assign(p, { fist: 1, aFu: 10+a+n, aFl: 130+a*1.4+n, aBu: 36+b+n, aBl: 120+b*1.4+n }); }      // 踢的時候雙手握拳護在身前，只跟著身體微微擺
+  return p;
+}
+// kick：腿抬高時換前後層裙
 function clipAt(name, t) {
   if (name === 'hyaku') return hyakuPose(t);
   const c = CLIPS[name], k = c.k; let i = 0; while (i < k.length-1 && k[i+1][0] <= t) i++;
@@ -56,13 +66,24 @@ function clipAt(name, t) {
   return p;
 }
 const s = Math.sin;
+// 步態：st 大腿擺幅、kn 抬腿時膝蓋彎多少、ar 手臂擺幅、ao 手臂擺動的中心（負＝手肘往後帶）、el 手肘彎度、hop 離地高度、step 一個循環走多遠（px）
+const FOOT = { F: 19.5, B: 0 };                       // 兩隻腳掌放平時的角度（圖上畫的角度不同）
+const WALK = { st: 21, kn: 36, ar: 20, el: 34, ao: -7, lean: 2, hop: 0, step: 155 }, RUN = { st: 38, kn: 74, ar: 27, el: 101, ao: -15, lean: 14, hop: 34, step: 200, fist: 1 };
+const pace = v => { const u = Math.min(1, Math.max(0, (v-110)/90)); return u*u*(3-2*u); };      // 0 走、1 跑；倒退一律用走
+export const stepRate = v => Math.PI*2/(WALK.step+(RUN.step-WALK.step)*pace(v));
+function gait(ph, g) {
+  const o = { lean: g.lean+s(ph*2)*.8, head: g.lean*.25, hop: g.hop*Math.pow(Math.abs(s(ph)), 1.5), fist: g.fist };
+  for (const [k, q] of [['F', ph], ['B', ph+Math.PI]]) {
+    const sw = s(q), up = Math.max(0, Math.cos(q)), th = g.st*sw+g.kn*.18*up, sh = th-8-g.kn*Math.pow(up, 1.7)-6*Math.max(0, -sw);
+    const au = -g.ar*sw+g.ao; Object.assign(o, { ['l'+k+'u']: th, ['l'+k+'l']: sh, ['l'+k+'t']: FOOT[k]+sh*(.25+.45*up), ['a'+k+'u']: au, ['a'+k+'l']: au+g.el+g.ar*.5*Math.max(0, -sw)-g.ar*.1*Math.max(0, sw) });
+  }
+  return pose(o);
+}
 export const LOCO = {
-  idle: t => pose({ lFu: -3.3, lFl: -7.4, lFt: 19.5, lBu: 14.7, lBl: -9.3, br: 8-8*Math.cos(t*2.1), lean: 1+s(t*2.1)*1.1, chest: s(t*2.1)*1.2, head: s(t*2.1-.6)*1.5, aFu: -10+s(t*2.1)*2, aFl: 12+s(t*2.1-.4)*3, aBu: 12-s(t*2.1)*2, aBl: 30-s(t*2.1)*3 }),
-  run: ph => {
-    const a = s(ph), b = -a, kn = q => Math.max(0, Math.cos(q)), f = 5+a*28, g = 5+b*28;
-    return pose({ lean: 8+s(ph*2), y: 0, plant: 1, head: 2, lFu: f, lFl: f-7-kn(ph)*50, lFt: a*15-kn(ph)*28, lBu: g, lBl: g-7-kn(ph+Math.PI)*50, lBt: b*15-kn(ph+Math.PI)*28,
-      aFu: b*26, aFl: b*28+34, aBu: a*26, aBl: a*28+34 });
-  },
+  // 待機：兩手自然垂下，只有呼吸的起伏
+  idle: t => pose({ lFu: -3, lFl: -8, lFt: FOOT.F, lBu: 10, lBl: -6, br: 8-8*Math.cos(t*2.1), lean: 1+s(t*2.1)*.8, chest: s(t*2.1)*1.1, head: s(t*2.1-.6)*1.3, aFu: 2+s(t*2.1), aFl: 12+s(t*2.1-.4)*1.6, aBu: -1-s(t*2.1), aBl: 9-s(t*2.1-.4)*1.6 }),
+  // 走、跑同一個步相，依速度平順轉換
+  move: (ph, v) => { const u = pace(v); return u <= 0 ? gait(ph, WALK) : u >= 1 ? gait(ph, RUN) : mix(gait(ph, WALK), gait(ph, RUN), u); },
   rise: () => pose({ plant: 0, lean: 8, lFu: 62, lFl: -34, lFt: -20, lBu: -12, lBl: -46, lBt: -40, aFu: -40, aFl: -10, aBu: 60, aBl: 90 }),
   fall: () => pose({ plant: 0, lean: 4, lFu: 34, lFl: -26, lFt: -10, lBu: -6, lBl: -32, lBt: -24, aFu: -72, aFl: -48, aBu: 74, aBl: 96 }),
   dash: () => pose({ lean: 34, lFu: 66, lFl: 22, lFt: 10, lBu: -48, lBl: -70, lBt: -60, aFu: -60, aFl: -44, aBu: -48, aBl: -30, head: -10 }),

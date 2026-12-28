@@ -16,6 +16,7 @@ export const MOVES = {
     mill: { an: 'flip_kick', len: 1.3, hit: [.14, 1.12], reach: 140, both: 1, multi: .17, h: [0, 215], dmg: 5 },
     hyaku: { an: 'rapid_punch', len: 1.7, hit: [.12, 1.7], reach: 128, h: [40, 175], dmg: 6, loop: [.12, .6] },
     hyakuEnd: { an: 'side_kick', len: .52, sp: 1.15, hit: [.15, .28], reach: 136, h: [30, 160], dmg: 16, launch: 1 },
+    power: { an: 'power_kick', len: .86, hold: .26, hit: [.32, .46], reach: 178, h: [40, 170], dmg: 30, launch: 1 },
     check: { an: 'leg_check', len: .52, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0 },
     sweep: { an: 'sweep', len: .46, hit: [.11, .25], reach: 128, h: [0, 62], dmg: 13 },
     ult: { an: 'ultimate', len: 1.9, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0, hits: [[.32, 3], [.42, 3], [.52, 3], [.64, 4], [.87, 5]], boom: 1.27, last: 16 },
@@ -30,15 +31,16 @@ export const MOVES = {
     mill: { an: 'feather_storm', len: 1.3, hit: [.14, 1.12], reach: 128, both: 1, multi: .17, h: [0, 215], dmg: 5 },
     hyaku: { an: 'charge', len: 1.7, hit: [.12, 1.7], reach: 96, both: 1, h: [20, 185], dmg: 5, still: 1, loop: [.35, .4] },
     hyakuEnd: { an: 'cast_bolt', from: .16, len: .62, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0, shots: [B(.14, { d: 13, s: .8, v: 1100, life: 1, big: 1 })] },
+    power: { an: 'power_kick', len: .86, hold: .26, hit: [.32, .46], reach: 178, h: [40, 170], dmg: 28, launch: 1 },
     check: { an: 'feather_shield', len: .52, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0 },
     sweep: { an: 'low_cast', len: .46, cx: .26, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0, shots: [B(.15, { y: 44, d: 8 })] },
     ult: { an: 'ultimate', len: 2.1, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0, hits: [[1.24, 4], [1.34, 4], [1.44, 5], [1.54, 5]], boom: 1.66, last: 16 },
   },
 };
 export const NAMES = {
-  hong: { atk: '踢', sweep: '掃腿', dive: '天殘腳', check: '提膝格擋', storm: '嵐腳', mill: '風車', hyaku: '百裂腿', ult: '赤月斷界' },
-  kungfu: { atk: '拳', sweep: '掃腿', dive: '俯衝踢', check: '提膝格擋', storm: '火焰掌', mill: '翻身踢', hyaku: '連環拳', ult: '烈火連擊', weak: ['肘擊　連打第二下', '上勾拳　連打第三下', '空中飛踢', '掃腿　蹲下＋打'] },
-  feather: { atk: '羽彈', sweep: '低空羽彈', dive: '羽落', check: '羽盾格擋', storm: '三連羽彈', mill: '羽毛風暴', hyaku: '聚氣', ult: '羽光轟擊', weak: ['羽彈　連發第二下', '大羽彈　連發第三下', '空中羽彈', '低空羽彈　蹲下＋打'] },
+  hong: { atk: '踢', sweep: '掃腿', dive: '天殘腳', check: '提膝格擋', storm: '嵐腳', mill: '風車', hyaku: '百裂腿', power: '赤月穿雲', ult: '赤月斷界' },
+  kungfu: { atk: '拳', sweep: '掃腿', dive: '俯衝踢', check: '提膝格擋', storm: '火焰掌', mill: '翻身踢', hyaku: '連環拳', power: '赤月穿雲', ult: '烈火連擊', weak: [0, '肘擊　連打第二下', '掃腿　蹲下＋打', '空中飛踢', '上勾拳　連打第三下'] },
+  feather: { atk: '羽彈', sweep: '低空羽彈', dive: '羽落', check: '羽盾格擋', storm: '三連羽彈', mill: '羽毛風暴', hyaku: '聚氣', power: '月羽穿雲', ult: '羽光轟擊', weak: [0, '羽彈　連發第二下', '低空羽彈　蹲下＋打', '空中羽彈', '大羽彈　連發第三下'] },
 };
 // 觸控按鈕放得下的短名
 export const SHORT = { kungfu: { storm: '火掌', mill: '翻踢', hyaku: '連拳', ult: '烈火', check: '格擋' }, feather: { storm: '三連', mill: '風暴', hyaku: '聚氣', ult: '羽光', check: '格擋' } };
@@ -49,7 +51,7 @@ export const weakText = (hero, i, d) => NAMES[hero]?.weak?.[i] || d;
 // 羽彈與火焰掌：圖案朝右
 export function drawShot(ctx, IMG, s) { const im = IMG[s.k === 'fire' ? 'o_kungfu_shot' : 'o_feather_shot']; if (!im) return; const w = im.width * s.s * .42, h = w * im.height / im.width; ctx.save(); ctx.translate(s.x, s.y); ctx.scale(Math.sign(s.vx) || 1, 1); ctx.rotate(Math.atan2(s.vy || 0, Math.abs(s.vx))); ctx.globalAlpha *= Math.min(1, s.t * 9); ctx.drawImage(im, -w * .72, -h / 2, w, h); ctx.restore(); }
 
-const D = Math.PI / 180, L = 1650, U = 2900, BT = 420;
+const D = Math.PI / 180, L = 1650, LW = 2960, U = 2900, BT = 420;
 const at = (f, t, n) => { let i = 0; while (i < f.length - 1 && f[i + 1][0] <= t) i++; const a = f[i], b = f[i + 1]; if (!b) return a[n]; return a[n] + (b[n] - a[n]) * (t - a[0]) / (b[0] - a[0]); };
 const near = (a, b) => b - Math.round((b - a) / 360) * 360;
 export class OutfitRig {
@@ -57,24 +59,24 @@ export class OutfitRig {
     const d = this.d = DATA[id], im = imgs['o_' + id]; this.id = id; this.c = document.createElement('canvas'); this.res(q);
     const o = { premultipliedAlpha: true, antialias: true, preserveDrawingBuffer: true }, g2 = this.c.getContext('webgl2', o), gl = this.gl = g2 || this.c.getContext('webgl', o);
     const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; }, p = gl.createProgram();
-    gl.attachShader(p, sh(gl.VERTEX_SHADER, `attribute vec4 a;varying vec2 v;void main(){v=a.zw;gl_Position=vec4(a.x/${L}.,(a.y+${BT}.)*2./${U + BT}.-1.,0.,1.);}`));
+    gl.attachShader(p, sh(gl.VERTEX_SHADER, `attribute vec4 a;uniform float l;varying vec2 v;void main(){v=a.zw;gl_Position=vec4(a.x/l,(a.y+${BT}.)*2./${U + BT}.-1.,0.,1.);}`));
     gl.attachShader(p, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec2 v;uniform sampler2D t;uniform vec4 k;uniform float o;void main(){vec4 c=texture2D(t,v);gl_FragColor=vec4(mix(c.rgb,k.rgb*c.a,k.a),c.a)*o;}'));
-    gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); gl.useProgram(p); this.k = gl.getUniformLocation(p, 'k'); this.o = gl.getUniformLocation(p, 'o'); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); gl.useProgram(p); this.k = gl.getUniformLocation(p, 'k'); this.o = gl.getUniformLocation(p, 'o'); this.l = gl.getUniformLocation(p, 'l'); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, g2 ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); if (g2) gl.generateMipmap(gl.TEXTURE_2D);
     this.m = {}; const S = im.width; for (const s in d.skin) for (const n in d.skin[s]) { const a = d.skin[s][n], [rx, ry, rw, rh] = d.reg[a.r], uv = a.uv || [0, 0, 1, 0, 1, 1, 0, 1], tri = a.t || [0, 1, 2, 0, 2, 3]; const w = []; if (a.v) for (let i = 0; i < a.v.length;) { const c = a.v[i++]; w.push(a.v.slice(i, i + c * 4)); i += c * 4; }
       this.m[s + '/' + n] = { tri, w, box: a.box, uv: uv.map((v, i) => i % 2 ? (ry + v * rh) / S : (rx + v * rw) / S), buf: new Float32Array(tri.length * 4) }; }
     this.b = d.bones.map(b => [b[4], 0, 0, 1, 1]); this.free = new Set(d.bones.map((b, i) => /^(fx|ring|fe_)/.test(b[0]) ? i : -1)); this.hip = d.bones.findIndex(b => b[0] === 'hip'); this.cur = ''; this.t = 0; this.tint = null; this.foot = [0, 0]; this.dirty = true;
   }
-  res(q) { this.c.width = L * 2 * q | 0; this.c.height = (U + BT) * q | 0; this.dirty = true; }
+  res(q, l = L) { this.q = q; this.L = l; this.c.width = l * 2 * q | 0; this.c.height = (U + BT) * q | 0; this.dirty = true; }
   // 擺姿勢：k＝往目標靠近的速度（1＝直接到位）、still＝去掉動作本身的前後位移、fx＝是否畫招式特效
   pose(an, t, k = 1, { still, fx = true } = {}) {
-    const A = this.d.anims[an]; t = Math.max(0, Math.min(A.d, t)); this.fx = fx;
+    const A = this.d.anims[an]; t = Math.max(0, Math.min(A.d, t)); this.fx = fx; const l = fx && an === 'ultimate' ? LW : L; if (l !== this.L) this.res(this.q, l);      // 大招的火焰、羽光飛得遠，繪圖範圍要放寬才不會被切成直線
     this.b.forEach((c, i) => { const q = A.b[i] || {}, e = this.free.has(i) ? 1 : k; const r = this.d.bones[i][4] + (q.r ? at(q.r, t, 1) : 0), v = [near(c[0], r), q.p ? at(q.p, t, 1) : 0, q.p ? at(q.p, t, 2) : 0, q.s ? at(q.s, t, 1) : 1, q.s ? at(q.s, t, 2) : 1]; if (still && i === this.hip) v[1] = 0; for (let n = 0; n < 5; n++) c[n] += (v[n] - c[n]) * e; });
     this.at = {}; this.al = {}; for (const [n, , a0, o0] of this.d.slots) { const q = A.s[n] || {}; let a = a0; if (q.a) for (const f of q.a) if (f[0] <= t + 1e-4) a = f[1]; this.at[n] = a; this.al[n] = q.c ? at(q.c, t, 1) : o0; } this.dirty = true;
   }
   flush() {
-    if (!this.dirty || !this.at) return; this.dirty = false; const gl = this.gl, W = []; gl.viewport(0, 0, this.c.width, this.c.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform4f(this.k, ...(this.tint || [0, 0, 0, 0]));
+    if (!this.dirty || !this.at) return; this.dirty = false; const gl = this.gl, W = []; gl.viewport(0, 0, this.c.width, this.c.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(this.l, this.L); gl.uniform4f(this.k, ...(this.tint || [0, 0, 0, 0]));
     this.d.bones.forEach(([, p, bx, by], i) => { const [r, x, y, sx, sy] = this.b[i], c = Math.cos(r * D), s = Math.sin(r * D), m = [c * sx, s * sx, -s * sy, c * sy, bx + x, by + y], q = W[p]; W[i] = q ? [q[0] * m[0] + q[2] * m[1], q[1] * m[0] + q[3] * m[1], q[0] * m[2] + q[2] * m[3], q[1] * m[2] + q[3] * m[3], q[0] * m[4] + q[2] * m[5] + q[4], q[1] * m[4] + q[3] * m[5] + q[5]] : m; });
     for (const [n, bone] of this.d.slots) { const a = this.m[n + '/' + this.at[n]], op = this.al[n] ?? 1; if (!a || op < .01 || (n === 'fx' && !this.fx)) continue; const P = [];
       if (a.box) { const [x, y, r, w, h] = a.box, c = Math.cos(r * D), s = Math.sin(r * D), m = W[bone]; for (const [u, v] of [[-w / 2, h / 2], [w / 2, h / 2], [w / 2, -h / 2], [-w / 2, -h / 2]]) { const X = x + u * c - v * s, Y = y + u * s + v * c; P.push(m[0] * X + m[2] * Y + m[4], m[1] * X + m[3] * Y + m[5]); } }
@@ -82,7 +84,7 @@ export class OutfitRig {
       let o = 0; for (const i of a.tri) { a.buf[o++] = P[i * 2]; a.buf[o++] = P[i * 2 + 1]; a.buf[o++] = a.uv[i * 2]; a.buf[o++] = a.uv[i * 2 + 1]; } gl.uniform1f(this.o, op); gl.bufferData(gl.ARRAY_BUFFER, a.buf, gl.DYNAMIC_DRAW); gl.drawArrays(gl.TRIANGLES, 0, a.tri.length); }
   }
   get canvas() { this.flush(); return this.c; }
-  draw(ctx, x, y, s, dir, src) { const z = s * 1.02; src ||= this.canvas; ctx.save(); ctx.translate(x, y); ctx.scale(dir, 1); ctx.drawImage(src, -L * z, -U * z, L * 2 * z, (U + BT) * z); ctx.restore(); }
+  draw(ctx, x, y, s, dir, src) { const z = s * 1.02; src ||= this.canvas; const w = src.width / src.height * (U + BT); ctx.save(); ctx.translate(x, y); ctx.scale(dir, 1); ctx.drawImage(src, -w / 2 * z, -U * z, w * z, (U + BT) * z); ctx.restore(); }
   // 依角色狀態選動作。o：遊戲裡的角色；back＝往後閃；win＝勝利；calm＝放鬆站姿
   live(o, dt, { back, win, calm, hurt, block } = {}) {
     const mv = MOVES[this.id], c = o.act && mv[o.act], K = k => 1 - Math.exp(-k * dt); this.tint = o.flash > 0 ? [1, .1, .2, .35] : null; this.t += dt;
