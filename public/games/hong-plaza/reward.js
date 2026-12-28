@@ -50,14 +50,14 @@ export function createReward({ G, IMG, ctx, VW, VH, Snd, glow, petal, banner, hu
   function clear(d) {
     const R = G.room, key = 'clr_' + R.id; if (G.replay || G.tut || R.secret || d.hid || d.dir < 0 || G.flags[key] || order(R.id) < 0 || order(d.to) <= order(R.id) || R.id === 'hall' && d.up) return false;
     const r = G.run || { t: 0, h: 0, m: 0, k: 0 }, g = r.h === 0 ? 'S' : r.h <= 2 || r.m >= 25 || r.bonus ? 'A' : 'B', heal = { S: 45, A: 25, B: 10 }[g], P = G.P, h0 = P.hp;
-    P.hp = Math.min(P.max, P.hp + heal); if (g === 'S') P.en = Math.min(100, P.en + 40); G.flags[key] = 1; G.card = { t: 0, d, g, r, heal: Math.round(P.hp - h0), full: h0 >= P.max, name: R.name.split('　').pop(), hid: R.hid ? G.flags['rift_' + R.id] && G.flags[R.id + '~chest820'] ? 2 : 1 : 0 }; P.vx = 0; setCue(null); Snd.fx('bell'); return true;
+    P.hp = Math.min(P.max, P.hp + heal); if (g === 'S') P.en = Math.min(100, P.en + 40); G.flags[key] = 1; G.card = { pan: G.panther?.reward(R.id, g), t: 0, d, g, r, heal: Math.round(P.hp - h0), full: h0 >= P.max, name: R.name.split('　').pop(), hid: R.hid ? G.flags['rift_' + R.id] && G.flags[R.id + '~chest820'] ? 2 : 1 : 0 }; P.vx = 0; setCue(null); Snd.fx('bell'); return true;
   }
   function cardStep(dt, press) { const c = G.card; if (!c) return null; c.t += dt; const go = c.t > 3.4 || c.t > .8 && (press.atk > 0 || press.jump > 0); for (const k in press) press[k] = 0; if (!go) return true; G.card = null; return c.d; }
   // ── 追逐：狼群從後面追上來 ──
   function chase(dt) {
     const R = G.room, P = G.P, q = R.chase; if (!q || G.replay) return; let c = G.chase; if (!c) { if (P.x < q.from || P.x > q.to) return; c = G.chase = { x: P.x - 560, w: [0, 1, 2, 3].map(i => Object.assign(spawn(q.k || 'wolf', 0, 600), { shadow: q.k === 'asn',  off: i * 105 + (i % 2) * 22, y: 600, dir: 1, st: 'idle' })) }; Snd.fx('big'); G.shake = 14; banner(q.say?.[0] || '狼群追上來了', q.say?.[1] || '往前跑，別停下來'); }
     if (c.end) { c.end += dt; c.x -= 200 * dt; return; } if (P.x > q.to) { c.end = .01; Snd.fx('bell'); banner(q.say?.[2] || '甩掉狼群了', q.say?.[3] || '牠們停在橋的另一頭'); return; }
-    c.x = Math.max(c.x + q.v * dt, P.x - 470); if (P.dead) return; if (c.x > P.x - 46) { if (hurt(12, 1)) P.vx = 420; c.x = P.x - 440; }
+    c.x = Math.max(c.x + q.v * (P.ride ? 1.5 : 1) * dt, P.x - 470); if (P.dead) return; if (c.x > P.x - 46) { if (hurt(12, 1)) P.vx = 420; c.x = P.x - 440; }
     for (const f of G.foes) if (f.x < c.x - 60 && !f.dead) f.x = -9999; G.foes = G.foes.filter(f => f.x > -9000);
   }
   function chaseDraw(dt) {
@@ -73,8 +73,8 @@ export function createReward({ G, IMG, ctx, VW, VH, Snd, glow, petal, banner, hu
     const A = G.room.on; if (A?.a.time && A.n >= 0) { const l = A.a.time - A.T; drawText(ctx, l > 0 ? `限時　${Math.ceil(l)}` : '時間到了，慢慢打也可以', VW / 2, 60, { z: l > 0 ? 34 : 22, w: 900, align: 'center', col: l > 10 ? '#ffe6b8' : '#ff6a7e', line: 6 }); }
   }
   function card() {
-    const c = G.card; if (!c) return; const u = Math.min(1, c.t * 3), w = 660, h = 330, x = (VW - w) / 2, y = 190 + 24 * (1 - u); ctx.globalAlpha = u; ctx.fillStyle = 'rgba(5,0,3,.55)'; ctx.fillRect(0, 0, VW, VH); panel(x, y, w, h, .93); drawText(ctx, c.name + '　通過', VW / 2, y + 52, { z: 32, w: 900, serif: 1, align: 'center', col: '#ffe6b8', line: 5 });
-    const L = [`時間　${Math.floor(c.r.t / 60)} 分 ${Math.floor(c.r.t % 60)} 秒`, `受傷　${c.r.h} 次`, `最高連擊　${c.r.m}`]; if (c.r.bonus) L.push('限時清怪　達成'); if (c.hid) L.push(c.hid === 2 ? '隱藏門　找到了' : '隱藏門　還沒找到'); L.forEach((s, i) => { if (c.t > .3 + i * .16) drawText(ctx, s, x + 52, y + 104 + i * 36, { z: 23, w: 700, line: 4, col: /還沒/.test(s) ? '#b9a3a0' : '#fff' }); });
+    const c = G.card; if (!c) return; const u = Math.min(1, c.t * 3), w = 660, h = 330 + (c.pan ? 34 : 0), x = (VW - w) / 2, y = 190 + 24 * (1 - u); ctx.globalAlpha = u; ctx.fillStyle = 'rgba(5,0,3,.55)'; ctx.fillRect(0, 0, VW, VH); panel(x, y, w, h, .93); drawText(ctx, c.name + '　通過', VW / 2, y + 52, { z: 32, w: 900, serif: 1, align: 'center', col: '#ffe6b8', line: 5 });
+    const L = [`時間　${Math.floor(c.r.t / 60)} 分 ${Math.floor(c.r.t % 60)} 秒`, `受傷　${c.r.h} 次`, `最高連擊　${c.r.m}`]; if (c.r.bonus) L.push('限時清怪　達成'); if (c.hid) L.push(c.hid === 2 ? '隱藏門　找到了' : '隱藏門　還沒找到'); if (c.pan) L.push('黑豹　會再來救妳一次'); L.forEach((s, i) => { if (c.t > .3 + i * .16) drawText(ctx, s, x + 52, y + 104 + i * 36, { z: 23, w: 700, line: 4, col: /還沒/.test(s) ? '#b9a3a0' : '#fff' }); });
     if (c.t > .9) { const z = 150 * (1 + Math.max(0, 1.2 - c.t) * 2.4); glow(x + w - 150, y + 150, 150, c.g === 'S' ? '#ffb040' : '#ff4060', .5); drawText(ctx, c.g, x + w - 150, y + 150 + z * .36, { z, w: 900, serif: 1, align: 'center', col: c.g === 'S' ? '#ffd66b' : c.g === 'A' ? '#ff8a9a' : '#d8cfd6', line: 8 }); }
     if (c.t > 1.2) drawText(ctx, c.full ? '體力全滿　沒有浪費任何一步' : `體力回復 +${c.heal}` + (c.g === 'S' ? '　能量 +40' : ''), VW / 2, y + h - 26, { z: 24, w: 700, align: 'center', col: '#ff9db0', line: 5 }); ctx.globalAlpha = 1;
   }

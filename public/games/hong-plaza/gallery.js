@@ -4,7 +4,7 @@ const MORE = { c5_m: '空白的那一頁', w5_m: '圍巾', w2_m: '十二副碗�
 // v: 開頭的是動畫，其他是劇本代號，照遊戲裡出現的順序
 export const ACTS = [
   { n: '序章　學院廣場', bg: 'bg_plaza', mu: 'stage', l: ['v:opening', 'plaza', 'c5', 'c5_m', 'throne', 'v:finisher', 'throne_end'] },
-  { n: '第一章　黑森林', bg: 'bg_w1', mu: 'forest', l: ['w1', 'w5', 'w5_m', 'w7', 'w2', 'w2_m', 'w6', 'w6_m', 'w8', 'w3', 'w3_m', 'w4', 'dire', 'w4_end'] },
+  { n: '第一章　黑森林', bg: 'bg_w1', mu: 'forest', l: ['w1', 'w5', 'w5_m', 'w7', 'w2', 'w2_m', 'w6', 'w6_m', 'w8', 'w8_pan', 'w8_pan2', 'w3', 'w3_m', 'w4', 'dire', 'w4_end'] },
   { n: '第二章　不眠墓園', bg: 'bg_s1', mu: 'crypt', l: ['s1', 's1_m', 's5', 's5_m', 's8', 's2', 's2_m', 's6', 's6_m', 's7', 's3', 's3_m', 's4', 'king2', 's4_end'] },
   { n: '第三章　吃月亮的礦坑', bg: 'bg_g1', mu: 'mine', l: ['g1', 'g1_m', 'g5', 'g5_m', 'g7', 'g2', 'g6', 'g6_m', 'g8', 'g3', 'g3_m', 'g4', 'g4_end'] },
   { n: '第四章　斷橋要塞', bg: 'bg_t1', mu: 'fort', l: ['t1', 't1_m', 't5', 't5_m', 't7', 't2', 't2_m', 't6', 't6_m', 't8', 't3', 't3_m', 't4', 'colossus', 't4_end'] },

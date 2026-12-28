@@ -27,6 +27,7 @@ import { drawGate, drawDoor, stepGates } from './gate.js';
 import { extend, rest, createAmbush, backup } from './more.js';
 import { SK, setupRewards, createReward } from './reward.js';
 import { createGallery } from './gallery.js';
+import { createPanther } from './panther.js';
 import { bladesMake, bladesStep, bladesDraw, bladesTime, chargeDraw, chLv, CH } from './blades.js';
 import { tigerMake, tigerStep, tigerDraw, tigerFront, RUSH, FIRE, REACH } from './tiger.js';
 import { riftMake, riftStep, riftDraw, riftPost, LEN as RLEN } from './rift.js';
@@ -110,7 +111,7 @@ function enter(id, at, dir = 1) {
   G.fx = []; G.shots = []; G.drops = []; G.texts = []; G.boss = null;
   G.foes = D.foes.filter(f => !(f[3] && G.flags[id + f[3]])).map(f => spawn(...f));
   G.items = D.items.filter(i => !G.flags[id + i[0] + i[1]] && !(i[0] === 'skill' && RW.has(i[3])) && !(i[0] === 'rift' && (G.flags['rift_' + id] || G.replay)) && !(i[0] === 'relic' && G.flags.relic)).map(i => ({ k: i[0], x: i[1], y: i[2], v: i[3], t: rnd(0, 6) }));
-  G.fade = 1; G.title = 3.2; RW.enter(id); cam(1, true); Snd.music(D.boss && !G.bossSeen ? null : D.music);
+  G.fade = 1; G.title = 3.2; RW.enter(id); PAN.enter(R); cam(1, true); Snd.music(D.boss && !G.bossSeen ? null : D.music);
   const T = (d) => { if (!G.heard[id] && talk.has(id)) { G.heard[id] = 1; talk.start(id, d); } else d(); };
   if (D.boss && D.boss !== 1) { if (id === 'n3') G.flags.form = 4; G.boss = D.boss === 'demon' && G.flags.form ? beasts.form(id === 'd4' ? Math.min(3, G.flags.form) : G.flags.form) : beasts.boss(G.flags[NEXT[D.boss]] ? NEXT[D.boss] : D.boss); T(() => { G.bossSeen = 1; Snd.music(G.boss.form > 2 ? 'demon3' : D.music); G.boss.wait = Math.max(1.1, G.morph || 0); Snd.fx('big'); G.shake = 14; }); return; }
   if (D.boss) { G.boss = makeBoss(); if (!G.bossSeen) { G.bossSeen = 1; G.mode = 'cut'; Snd.music('boss'); seq(['eye'], () => { G.mode = 'play'; T(() => { Snd.music('boss'); G.boss.wait = 1.6; }); }); } }
@@ -122,7 +123,7 @@ function midTalk() {
   const u = R.h > 1000 ? (R.down ? P.y / R.h : 1 - P.y / R.h) : P.x / R.w; if (u < .56 || G.shots.some(s => s.foe) || G.foes.some(f => !f.dead && Math.abs(f.x - P.x) < 420 && Math.abs(f.y - P.y) < 300)) return;
   G.heard[k] = 1; for (const q in press) press[q] = 0; P.vx = 0; talk.start(k, () => { P.inv = Math.max(P.inv, 1); });
 }
-const keepRun = () => ({ learn: G.learn, pw: G.pw || 0, sec: G.sec || [] });
+const keepRun = () => ({ pan: G.pan || 0, learn: G.learn, pw: G.pw || 0, sec: G.sec || [] });
 function save(x, y) { G.cp = { room: R.id, x, y, flags: { ...G.flags }, max: P.max, ...keepRun(), heard: { ...G.heard }, t: G.t, hero, at: Date.now(), img: saves.shot() }; store.set(G.cp); }
 // 手動存檔的內容：平常記現在站的位置與體力；關主戰、圍攻戰或人在半空中，記上一個音樂盒
 function snap() { const c = G.cp, at = !(G.boss && !G.boss.dead) && !R.on && P.ground && !P.on && P.hp > 0; const o = at ? { room: R.id, x: P.x, y: P.y, flags: { ...G.flags }, max: P.max, hp: P.hp, en: P.en, ...keepRun(), heard: { ...G.heard } } : { ...c }; delete o.img; o.t = G.t; return [o, at]; }
@@ -130,7 +131,7 @@ const SIEGE = CHAPTERS.findIndex(c => c.siege);
 function loadGame(cp, h) { Snd.pause(0); if (G.replay) { if (cp === G.cp) return REC.go(G.replay); G.replay = 0; } if (h) setHero(h, 1); G.t = cp.t || 0; G.sg = null; if (cp.front || cp.room === 'n2') { G.cp = { ...cp, front: 1, hero }; store.set(G.cp); G.flags = { ...cp.flags }; G.heard = { ...cp.heard }; for (const k in press) press[k] = 0; for (const k in keys) keys[k] = false; G.labels(hero); return faceOff(cp.max || 160); } G.run = null; if (cp.siege) { G.cp = cp; store.set(cp); return chapter(SIEGE, cp.max ? cp.max - baseMax(SIEGE) + baseMax(SIEGE - 1) : 0); } store.set({ ...cp, hero, at: Date.now() }); start(cp); }
 const roomInfo = cp => cp ? cp.siege ? { ch: CHAPTERS[SIEGE].n, room: '攻城戰', bg: IMG.bg_plaza?.src } : { ch: CHAPTERS[chapterOf((cp.room || '').split('~')[0])]?.n || '', room: ROOMS[cp.room]?.name || '', bg: (IMG[ROOMS[cp.room]?.bg] || IMG[backup(cp.room)])?.src } : {};
 function start(cp) {
-  P = G.P = fresh(); G.flags = cp ? { ...cp.flags } : {}; G.heard = { ...(cp?.heard || {}) }; G.ch = Math.max(0, chapterOf((cp?.room || 'plaza').split('~')[0])); G.learn = !!cp?.learn && !G.replay; G.pw = cp?.pw || 0; G.sec = cp?.sec || []; G.card = G.lesson = G.chase = null; tutor.stop(); G.bossSeen = G.replay ? 1 : 0; for (const k in press) press[k] = 0; for (const k in keys) keys[k] = false;
+  P = G.P = fresh(); G.flags = cp ? { ...cp.flags } : {}; G.heard = { ...(cp?.heard || {}) }; G.ch = Math.max(0, chapterOf((cp?.room || 'plaza').split('~')[0])); G.learn = !!cp?.learn && !G.replay; G.pw = cp?.pw || 0; G.sec = cp?.sec || []; G.pan = cp?.pan ?? (G.ch > 1 ? 1 : 0); G.card = G.lesson = G.chase = null; tutor.stop(); G.bossSeen = G.replay ? 1 : 0; for (const k in press) press[k] = 0; for (const k in keys) keys[k] = false;
   if (cp) { P.max = cp.max || 100; P.hp = cp.hp || P.max; if (cp.en !== undefined) P.en = cp.en; } if (G.ch > 0) G.flags.relic = 1;
   G.cp = cp || { room: 'plaza', x: 160, y: 600, flags: {}, max: 100 }; ui.className = 'hide'; G.mode = 'play'; G.labels(hero); hrig?.res(.185); enter(G.cp.room, [G.cp.x, G.cp.y]);
 }
@@ -237,7 +238,7 @@ const prog = { get() { if (admin.on()) return 9; try { return +localStorage.getI
 // 從某一章開始：前面幾章拿回的魔力直接給
 // 接著玩下一章時，前一章撿到的體力上限要一起帶過去
 const baseMax = i => 100 + (i > 0 ? 10 : 0) + (i > 1 ? 5 : 0) + (i > 2 ? 10 : 0) + (i > 4 ? 15 : 0) + (i > 5 ? 20 : 0);
-function chapter(i, had = 0, L) { const q = had ? G.cp || {} : {}, kp = { learn: L ?? !!q.learn, pw: q.pw || 0, sec: q.sec || [] }, c = CHAPTERS[i], max = Math.max(baseMax(i), had ? had + baseMax(i) - baseMax(i - 1) : 0); G.ch = i; if (c.siege) { G.pw = kp.pw; G.cp = { siege: 1, max, ...kp, flags: {}, t: G.t, hero, at: Date.now() }; store.set(G.cp); ui.className = 'hide'; siege.begin(max); return; } const cp = { room: c.start[0], x: c.start[1], y: c.start[2], flags: {}, max, ...kp, t: G.t, hero, at: Date.now() }; store.set(cp); G.run = null; start(cp); }
+function chapter(i, had = 0, L) { const q = had ? G.cp || {} : {}, kp = { pan: q.pan ?? (i > 1 ? 1 : 0), learn: L ?? !!q.learn, pw: q.pw || 0, sec: q.sec || [] }, c = CHAPTERS[i], max = Math.max(baseMax(i), had ? had + baseMax(i) - baseMax(i - 1) : 0); G.ch = i; if (c.siege) { G.pw = kp.pw; G.cp = { siege: 1, max, ...kp, flags: {}, t: G.t, hero, at: Date.now() }; store.set(G.cp); ui.className = 'hide'; siege.begin(max); return; } const cp = { room: c.start[0], x: c.start[1], y: c.start[2], flags: {}, max, ...kp, t: G.t, hero, at: Date.now() }; store.set(cp); G.run = null; start(cp); }
 function ending(ng) { G.boss = null; if (ng) { prog.set(8); Snd.music('ending'); G.mode = 'end'; store.set(null); return menu(`<h1>金色的月亮</h1><h2>金月龍回到月亮背面，繼續睡了。<br>遊玩時間 ${Math.floor(G.t / 60)} 分 ${Math.floor(G.t % 60)} 秒</h2>`, [['回標題', title], ['劇情迴廊', () => GAL.open(8)]]); }  Snd.music('ending'); G.mode = 'end'; video.play('ending', () => { Snd.music(null); store.set(null); prog.set(7); menu(`<h1>月之女王</h1><h2>天亮了。鐘聲重新響起，鴿子回到廣場。<br>遊玩時間 ${Math.floor(G.t / 60)} 分 ${Math.floor(G.t % 60)} 秒</h2>`, [['進入二周目', () => dress(() => chapter(NG), title)], ['回標題', () => title()], ['劇情迴廊', () => GAL.open(7)]]); }); }
 
 // ---------- 效果 ----------
@@ -252,7 +253,7 @@ function floorAt(x, y, d = 6) { let m = null; for (const s of R.S) if (x > s[0] 
 function hurt(d, dir) { if (P.inv > 0 || P.dash > 0 || P.dead || G.mode !== 'play') return 0;
   if (P.act === 'check' && P.at > .03 && P.at < .40 && dir === -P.dir) {                                      // 提膝格擋：不扣血，近身的敵人被震退，魔王累積破綻
     const x = P.x + P.dir * 58, y = P.y - 92; P.inv = .45; P.parry = 1; P.vx = dir * 90; P.en = Math.min(100, P.en + 8); P.nb = 1; fxHit(x, y, 230); G.stop = .11; G.shake = 9; Snd.fx('hit'); Snd.fx('parry'); text(P.x, P.y - 200, NAMES[hero].check, '#ffd66b', 28);
-    for (const f of G.foes) if (!f.dead && Math.abs(f.x - P.x) < 170 && Math.abs(f.y - P.y) < 200 && Math.sign(f.x - P.x) === P.dir) { f.st = 'stun'; f.t = .8; f.vx = P.dir * 240; } const b = G.boss; if (b && Math.abs(b.x - P.x) < 330 && b.st !== 'stagger') b.poise += 40; return 1; } if (G.boss) d *= .6; d *= hurtK(); P.hp -= d; RW.hurt(); P.inv = G.boss ? 1.4 : 1.1; P.nb = 0; P.hurt = .3; P.act = null; P.vx = dir * 300; P.vy = -230; P.flash = .15; G.shake = 10; G.stop = .06; Snd.fx('hurt'); text(P.x, P.y - 190, '-' + Math.round(d), '#ff8a9a'); if (P.hp <= 0) { P.hp = 0; P.dead = 1.7; G.slow = .8; } return 1; }
+    for (const f of G.foes) if (!f.dead && Math.abs(f.x - P.x) < 170 && Math.abs(f.y - P.y) < 200 && Math.sign(f.x - P.x) === P.dir) { f.st = 'stun'; f.t = .8; f.vx = P.dir * 240; } const b = G.boss; if (b && Math.abs(b.x - P.x) < 330 && b.st !== 'stagger') b.poise += 40; return 1; } if (G.boss) d *= .6; d *= hurtK(); P.hp -= d; RW.hurt(); P.inv = G.boss ? 1.4 : 1.1; P.nb = 0; P.hurt = .3; P.act = null; P.vx = dir * 300; P.vy = -230; P.flash = .15; G.shake = 10; G.stop = .06; Snd.fx('hurt'); text(P.x, P.y - 190, '-' + Math.round(d), '#ff8a9a'); if (P.hp <= 0 && !PAN.save()) { P.hp = 0; P.dead = 1.7; G.slow = .8; } return 1; }
 function act(n) { P.sent = 0; P.slam = 0; P.act = n; P.at = 0; P.go = 0; P.hitSet = new Set(); P.tick = 0; P.fired = 0; P.arc = 0; Snd.fx(/kick3|power|dive|mill|hyakuEnd/.test(n) ? 'swingH' : 'swingL', P.x); if (n === 'power') Snd.fx('charge', P.x, .7); }
 function updPlayer(dt) {
   if (P.ground) P.gy = P.y;
@@ -280,7 +281,7 @@ function updPlayer(dt) {
     if (P.dcd <= 0 && P.dash <= 0 && P.act !== 'dive' && take('dash')) { P.act = null; P.dash = .26; P.dcd = G.ch > 1 ? .42 : .62; if (ix) P.dir = ix; P.inv = Math.max(P.inv, .3); P.vy = 0; Snd.fx('dash'); }
     if (P.dash > 0) { P.dash -= dt; P.vx = P.dir * 780; P.vy = 0; if (P.dash <= 0) P.vx = P.dir * 300; }
     else {
-      const free = !P.act || P.act === 'air' || P.act === 'mill', sp = P.act === 'mill' ? 210 : P.ground ? 260 : 330; if (free) { if (keys.down && P.ground && !P.act) { P.crouch = 1; P.vx *= Math.pow(.001, dt); } else { P.vx = lerp(P.vx, ix * sp, 1 - Math.exp(-(P.ground ? 14 : 7) * dt)); if (ix && !P.act) P.dir = ix; } } else if (P.act !== 'dive') P.vx *= Math.pow(.004, dt);
+      const free = !P.act || P.act === 'air' || P.act === 'mill', sp = P.act === 'mill' ? 210 : P.ride ? P.ground ? 390 : 430 : P.ground ? 260 : 330; if (free) { if (keys.down && P.ground && !P.act) { P.crouch = 1; P.vx *= Math.pow(.001, dt); } else { P.vx = lerp(P.vx, ix * sp, 1 - Math.exp(-(P.ground ? 14 : 7) * dt)); if (ix && !P.act) P.dir = ix; } } else if (P.act !== 'dive') P.vx *= Math.pow(.004, dt);
       if (press.jump > 0 && P.act !== 'dive' && !P.lock) {
         if (P.ground && keys.down && P.on) { press.jump = 0; P.dropT = .22; P.y += 6; P.ground = false; P.coy = 0; }
         else if (P.coy > 0) { press.jump = 0; P.vy = -800; P.coy = 0; P.ground = false; P.jumps = 1; P.act = null; Snd.fx('jump'); }
@@ -294,7 +295,7 @@ function updPlayer(dt) {
   if (!wasAir && !P.ground && P.act && P.act !== 'mill' && !P.dash && P.hurt <= 0 && P.vy >= 0) { P.x = x0 + (on0 && on0.T ? on0.x - on0.px : 0); P.y = on0 ? on0.y : y0; P.vx = P.vy = 0; P.ground = true; P.on = on0; }        // 踢腿踢到平台邊緣會停住，不會掉下去
   if (wasAir && P.ground) { P.jumps = 0; if (P.act === 'dive') { P.act = null; P.lock = .22; P.slam = 1; G.shake = 14; Snd.fx('big'); G.fx.push({ k: 'impact', x: P.x, y: P.y - 10, s: 360, t: 0, T: .4 }); strike([P.x - 130, P.y - 90, P.x + 130, P.y + 10], 14 + fallK(), 1); } else if (P.act === 'air') P.act = null; }
   if (P.act) attack(c || CLIPS[P.act], dt);
-  if (P.y > R.h + 160) { P.hp -= 15; RW.hurt(); P.inv = 1.5; const s = P.safe || [160, 600]; P.x = s[0]; P.y = s[1]; P.vx = P.vy = 0; P.act = null; Snd.fx('hurt'); G.fade = .7; if (P.hp <= 0) { P.hp = 0; P.dead = .6; } }
+  if (P.y > R.h + 160) { P.hp -= 15; RW.hurt(); P.inv = 1.5; const s = P.safe || [160, 600]; P.x = s[0]; P.y = s[1]; P.vx = P.vy = 0; P.act = null; Snd.fx('hurt'); G.fade = .7; if (P.hp <= 0 && !PAN.save()) { P.hp = 0; P.dead = .6; } }
   else if (P.ground && !P.on && solidAt(P.x - 50, P.y + 10) && solidAt(P.x + 50, P.y + 10)) P.safe = [P.x, P.y];
 }
 function moveP(dt) {
@@ -325,9 +326,9 @@ function attack(c, dt) {
   if (P.at >= c.len) { if (P.act === 'power' || P.act === 'kick3' || P.act === 'hyakuEnd' || P.combo >= 3) { P.combo = 0; P.lock = .28; } P.act = null; }
 }
 function strike(box, dmg, launch) {
-  for (const f of G.foes) if (!f.dead && !P.hitSet?.has(f) && hitBox(box, foeBox(f))) { P.hitSet?.add(f); hitFoe(f, dmg, P.dir, launch); if (P.act === 'hyaku') { f.vx = P.dir * 30; f.vy = 0; } P.en = Math.min(100, P.en + (P.act === 'hyaku' ? 1 : 7)); if (P.act === 'dive') { P.vy = -620; P.act = null; P.jumps = 1; } }
+  for (const f of G.foes) if (!f.dead && !P.hitSet?.has(f) && hitBox(box, foeBox(f))) { P.hitSet?.add(f); hitFoe(f, dmg, P.dir, launch); if (P.act === 'kick3') PAN.pounce(f); if (P.act === 'hyaku') { f.vx = P.dir * 30; f.vy = 0; } P.en = Math.min(100, P.en + (P.act === 'hyaku' ? 1 : 7)); if (P.act === 'dive') { P.vy = -620; P.act = null; P.jumps = 1; } }
   const b = G.boss; if (b && !P.hitSet?.has(b) && bossHit(box, b)) { P.hitSet?.add(b); hitBoss(b, dmg, P.dir); P.en = Math.min(100, P.en + (P.act === 'hyaku' ? 1 : 4)); if (P.act === 'dive') { P.vy = -620; P.act = null; P.jumps = 1; } }
-  env(box, P.hitSet);
+  env(box, P.hitSet); PAN.strike(box, P.hitSet);
 }
 function env(box, set) {                                                    // 打得到的場景物件：燭台、大鐘、裂牆
   for (const i of G.items) if (!i.gone && ['candle', 'bell', 'seal', 'rift'].includes(i.k) && !set?.has(i)) { const h = i.k === 'bell' ? [i.x - 80, i.y - 330, i.x + 80, i.y - 130] : i.k === 'rift' ? [i.x - 40, i.y - 180, i.x + 40, i.y] : [i.x - 22, i.y - 120, i.x + 22, i.y]; if (hitBox(box, h)) { set?.add(i); hitItem(i); } }
@@ -385,7 +386,7 @@ function step(dt) {
   if (G.mode !== 'play') return; if (G.card) { const d = RW.cardStep(dt, press); if (d?.to) enter(d.to, d.at, d.dir); return; } if (G.tut) { tutor.step(dt); if (!G.tut) return; } G.t += dt; G.morph = Math.max(0, (G.morph || 0) - dt); if (G.down) G.down.t += dt; if (G.lie?.length) { for (const o of G.lie) { o.t += dt; const y = o.y; if (o.fl === undefined) { const q = floorAt(o.x, o.y + 260, 262); o.fl = q === null ? 600 : q; } o.y = Math.min(o.fl, y + 900 * dt); } G.lie = G.lie.filter(o => o.t < 1.1); } if (G.after && (G.after.t -= dt) <= 0) { const f = G.after.f; G.after = null; G.down = null; return f(); } R.t += dt; for (const k in press) press[k] -= dt;
   if (G.stop > 0) { G.stop -= dt; return; } if (G.slow > 0) { G.slow -= dt; dt *= .35; }
   for (const p of R.P) { p.px = p.x; p.py = p.y; if (p.T && !p.m) { const s = Math.sin(R.t * 2 * Math.PI / p.T); p.x = p.bx + p.ax * s; p.y = p.by + p.ay * s; } }
-  beasts.hazards(dt); updPlayer(dt); if (G.mode === 'play') RW.step(dt); if (P.bl && G.mode === 'play') tigerHit(); riftTick(dt); midTalk(); if (G.mode !== 'play') return; ambush.step(dt); if (G.mode !== 'play') return;
+  beasts.hazards(dt); updPlayer(dt); if (G.mode === 'play') RW.step(dt); if (G.mode === 'play') PAN.step(dt); if (P.bl && G.mode === 'play') tigerHit(); riftTick(dt); midTalk(); if (G.mode !== 'play') return; ambush.step(dt); if (G.mode !== 'play') return;
   for (const f of G.foes) if (Math.abs(f.x - P.x) < 1300) updFoe(f, dt); G.foes = G.foes.filter(f => !f.dead && f.hp > 0); if (G.boss && !G.boss.dead) updBoss(G.boss, dt);
   for (const s of G.shots) {
     if (s.wait > 0) { s.wait -= dt; continue; } s.t -= dt; s.x += s.vx * dt; s.y += s.vy * dt;
@@ -506,16 +507,17 @@ function draw(dt) {
   const near = P.lay == null || P.dead || G.rift || P.bl || /^(ult|hyaku)$/.test(P.act || '') ? () => false : o => !o.fly && o.k !== 'bat' && o.k !== 'orb' && o.y > P.lay + 40, foesAt = n => {
   for (const o of G.lie || []) if (near(o) === n) { koDraw(ctx, IMG, o.k, o.x, o.y + 2, o.dir, o.t, o.h * 1.05, 1.1); if (o.g && o.m) gearDown(ctx, o.g, o.m, o.h * 1.05, o.x, o.y, o.dir, o.t, 1.1); }
   for (const f of G.foes) if (near(f) === n && f.x > cx - 200 && f.x < cx + VW + 200) drawFoe(f); }; foesAt(false); if (G.boss && !G.boss.dead) drawBoss(G.boss); if (G.down?.b.kind) fallen(G.down);
-  RW.chaseDraw(dt);
+  RW.chaseDraw(dt); PAN.draw();
   for (const g of P.ghosts) { ctx.globalAlpha = Math.min(.62, g.t * 4); (hrig || rig).draw(ctx, g.x, g.y, HS, g.d, g.c); } ctx.globalAlpha = 1;
   const BT = P.bl && P.bl.R !== R ? 0 : bladesTime(P, dt), BL = BT && P.bl;
   const RK = (P.rk || 0) > .01 ? P.rk : 0; P.rk = RK * Math.exp(-13 * dt); const px0 = P.x; P.x -= P.dir * RK * 9;      // 後座力：踢中時人往後彈一下
   if (P.ground) { ctx.fillStyle = '#0007'; ctx.beginPath(); ctx.ellipse(P.x, P.y + 2, 46, 6, 0, 0, 7); ctx.fill(); }
+  const py0 = P.y; P.y -= PAN.lift();      // 騎在黑豹背上：人畫高一點
   if (P.act === 'ult') { ctx.fillStyle = 'rgba(8,0,12,.5)'; ctx.fillRect(cx - 40, cy - 40, VW + 80, VH + 80); }
   if (BL) (BL.tiger ? tigerDraw : bladesDraw)(ctx, IMG, BL, BT, 0); if (G.rift) riftDraw(ctx, IMG, G.rift, 0);
   if (P.dead) P.kt = P.kt >= 0 ? P.kt + dt : P.ground ? 0 : -1; else P.kt = -1; if (P.kt >= 0 && koDraw(ctx, IMG, hero === 'hong' && G.flags.relic ? 'hong_red' : hero, P.x, P.y, P.dir, P.kt, 178)) ; else if (hrig) { if (!(P.inv > 0 && !P.nb && P.act !== 'ult' && P.hurt <= 0 && P.dash <= 0 && G.t * 14 % 2 < .7)) flipDraw(ctx, P, () => hrig.draw(ctx, P.x, P.y, HS, P.dir), hero === 'feather' ? '#ffe9b0' : '#ff5040'); }
   else if (!(P.inv > 0 && !P.nb && P.hurt <= 0 && P.dash <= 0 && G.t * 14 % 2 < .7)) { const w = f => P.act === 'mill' && whirl(ctx, IMG.fx_whirl, P.x, P.y + 6, P.at, 1.15, f); w(0); if (P.act === 'mill' && META.hs) { ctx.globalAlpha = standing(P.at); if (ctx.globalAlpha > .01) rig.draw(ctx, P.x, P.y, HS, P.dir); ctx.globalAlpha = 1; handstand(ctx, IMG, META.hs, P.x, P.y, HS, P.dir, P.at, G.flags.relic); } else flipDraw(ctx, P, () => rig.draw(ctx, P.x, P.y, HS, P.dir)); w(1); }
-  P.x = px0; foesAt(true);
+  P.x = px0; P.y = py0; foesAt(true);
   if (!hrig && P.act && P.act !== 'mill' && P.at > .06) glow(P.x + P.dir * rig.foot[0] * HS, P.y - HIPY + rig.foot[1] * HS, 46, '#ff2846', .8);
   if (BL) (BL.tiger ? tigerDraw : bladesDraw)(ctx, IMG, BL, BT, 1); if (G.rift) riftDraw(ctx, IMG, G.rift, 1);
   if (hero === 'feather') { if (P.act === 'power' && !P.go && P.chg > .02) chargeDraw(ctx, IMG, P.x + P.dir * 78, P.y - 116, P.dir, P.chg, G.t); else if (P.act === 'hyaku') chargeDraw(ctx, IMG, P.x + P.dir * 78, P.y - 116, P.dir, P.at, G.t); } else if (P.act === 'power') powerFx();
@@ -525,7 +527,7 @@ function draw(dt) {
   ctx.textAlign = 'center'; for (const t of G.texts) { ctx.globalAlpha = Math.min(1, t.t * 3); drawText(ctx, t.s, t.x, t.y, { z: t.z, w: 900, col: t.c, align: 'center', line: 5 }); } ctx.globalAlpha = 1;
   ctx.restore(); scene.front(R, cx, cy, dt); if (G.rift) riftPost(ctx, IMG, G.rift, G.rift.tg[0].x - cx, G.rift.tg[0].y - G.rift.tg[0].h * .55 - cy, VW, VH, DPR);
   for (let n = 0; n < Math.min(46, 26 * R.petal); n++) { const q = petals[n]; q.x -= (q.v * 1.4 + (cx - (G.pcx ?? cx)) / Math.max(dt, .001) * .5) * dt; q.y += q.v * dt; q.a += dt; if (q.x < -40) q.x += VW + 80; if (q.x > VW + 40) q.x -= VW + 80; if (q.y > VH + 30) q.y = -30; petal(q.x, q.y, q.s * .6, q.a, q.i); } G.pcx = cx;
-  hud(); RW.hud(); RW.card(); if (G.morph > 0) { ctx.fillStyle = `rgba(255,${G.morph > 1.2 ? 235 : 40},${G.morph > 1.2 ? 225 : 60},${Math.min(.9, G.morph * .55)})`; ctx.fillRect(0, 0, VW, VH); } if (G.mode === 'talk') talk.draw(); if (G.fade > 0) { ctx.fillStyle = `rgba(5,0,3,${G.fade})`; ctx.fillRect(0, 0, VW, VH); }
+  hud(); RW.hud(); if (!G.tut) PAN.hud(); RW.card(); if (G.morph > 0) { ctx.fillStyle = `rgba(255,${G.morph > 1.2 ? 235 : 40},${G.morph > 1.2 ? 225 : 60},${Math.min(.9, G.morph * .55)})`; ctx.fillRect(0, 0, VW, VH); } if (G.mode === 'talk') talk.draw(); if (G.fade > 0) { ctx.fillStyle = `rgba(5,0,3,${G.fade})`; ctx.fillRect(0, 0, VW, VH); }
 }
 const fxHit = (x, y, s) => { G.fx.push({ k: 'impact', x, y, s, t: 0, T: .34, rot: rnd(0, 6) }); for (let i = 0; i < 10; i++) ember(x, y); };
 // 蓄力踢的光：蓄力時往腳上聚，踢出去拉出一道月弧和電光
@@ -592,6 +594,7 @@ let last = 0, acc = 0;
 function loop(t) { requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; if (G.mode === 'load') { if (LD.draw(dt) || (G.test && LD.ready)) { TT?.intro(); title(); } return; } SYS.poll(dt); Snd.tick(dt); if (G.test) return; if (G.mode === 'map') return SYS.drawMap(dt); if (G.mode === 'title') return TT.draw(dt, DPR); acc += dt; while (acc >= 1 / 120) { G.mode === 'pvp' ? pvp.step(1 / 120) : step(1 / 120); acc -= 1 / 120; } if (G.mode === 'pvp') return pvp.draw(); if (G.mode === 'end' && !video.on) { const q = IMG.cg_queen; if (q) { const z = Math.max(VW / q.width, VH / q.height); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(q, (VW - q.width * z) / 2, (VH - q.height * z) / 2, q.width * z, q.height * z); } return; } if (G.mode === 'talk' && G.gal) { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); return talk.draw(); } if (G.mode === 'siege' || (G.mode === 'talk' && G.sg)) return siege.draw(dt); if (P && ['play', 'cut', 'talk'].includes(G.mode)) draw(dt); }
 const beasts = G.beasts = createBeasts({ G, IMG, ctx, Snd, hurt, floorAt: (x, y, d) => floorAt(x, y, d), solidAt: (x, y) => solidAt(x, y), plBox, ember, text, drop, spawn, glow, sheet, banner });
 const RW = G.reward = createReward({ G, IMG, ctx, VW, VH, Snd, glow, petal, banner, hurt: (...a) => hurt(...a), floorAt: (...a) => floorAt(...a), spawn, drawFoe: f => drawFoe(f), tutor, isTouch, ember });
+const PAN = G.panther = createPanther({ G, IMG, ctx, VW, Snd, glow, ember, banner, floorAt: (...a) => floorAt(...a), solidAt: (...a) => solidAt(...a), hitFoe: (...a) => hitFoe(...a), hitBoss: (...a) => hitBoss(...a), talk: () => talk, label: (...a) => label(...a) });
 const ambush = createAmbush({ G, spawn, banner, drop: (...a) => drop(...a), Snd });
 const saves = G.saves = createSave({ G, ui, cv, store, Snd, menu, load: loadGame, info: roomInfo, HEROES });
 const talk = G.talk = createTalk({ G, IMG, ctx, VW, VH, Snd, face, hero: () => hero });
