@@ -19,4 +19,4 @@ addEventListener('keydown', e => {
   if (c === 'J') { js++; e.preventDefault(); e.stopImmediatePropagation(); } else if (js) js = 9; if (buf.length === LEN) check(buf);
 }, true);
 export function initAdmin(h) { H = h; }
-export function verMark() { const v = document.createElement('span'); v.id = 'ver'; v.textContent = 'V7.1'; v.onclick = open; H.ui.append(v); }
+export function verMark() { const v = document.createElement('span'); v.id = 'ver'; v.textContent = 'V7.2'; v.onclick = open; H.ui.append(v); }

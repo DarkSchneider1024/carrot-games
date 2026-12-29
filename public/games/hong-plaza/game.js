@@ -12,6 +12,7 @@ import { DOJO, createTutor } from './tutor.js';
 import { createRecall } from './recall.js';
 import { createBeasts, KIND } from './beasts.js';
 import { createTalk } from './talk.js';
+import { createVoice } from './voice.js';
 import { HOOK } from './story.js';
 import { createTouch } from './touch.js';
 import { loadPose, hasPose, lordDraw, lordCut, koDraw } from './pose.js';
@@ -69,8 +70,8 @@ const Snd = {
   // 取樣音效：sfx.wav 一個檔、sfx.json 切點；同名多個版本輪流播，音高略微變化，左右聲道跟著位置
   buf: null, cut: null, lastT: {}, mv: .7, sv: .8, dk: 0,
   async load() { try { const [j, w] = await Promise.all([fetch('media/sfx.json' + V).then(q => q.json()), fetch('media/sfx.wav' + V).then(q => q.arrayBuffer())]); this.buf = await this.ac.decodeAudioData(w); this.cut = j; } catch {} },
-  level(m, f) { this.mv = m; this.sv = f; if (this.out) this.out.gain.value = f * .95; this.vol(); }, vol() { const a = this.tr[this.cur]; if (a) a.volume = clamp(.8 * this.mv * (1 - .35 * this.dk), 0, 1); },
-  duck(v) { this.dk = Math.max(this.dk, v); }, tick(dt) { if (this.dk > 0) { this.dk = Math.max(0, this.dk - dt * 2.2); this.vol(); } },
+  level(m, f) { this.mv = m; this.sv = f; if (this.out) this.out.gain.value = f * .95; this.vol(); }, vol() { const a = this.tr[this.cur]; if (a) a.volume = clamp(.8 * this.mv * (1 - .35 * Math.min(1.6, this.dk)), 0, 1); },
+  duck(v) { this.dk = Math.max(this.dk, v); }, voice(d) { this.dk = Math.max(this.dk, 1.2 + d * 2.2); }, tick(dt) { if (this.dk > 0) { this.dk = Math.max(0, this.dk - dt * 2.2); this.vol(); } },
   play(n, x, v = 1, rate = 1) { const c = this.ac, k = this.cut?.[n]; if (!c || !k) return false; const t = c.currentTime; if (t - (this.lastT[n] || -1) < .035) return true; this.lastT[n] = t; const [o, d] = k[Math.random() * k.length | 0], q = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(); q.buffer = this.buf; q.playbackRate.value = rate * (.94 + Math.random() * .12); g.gain.value = v; p.pan.value = x === undefined ? 0 : clamp((x - G.cam.x - 640) / 950, -.8, .8); q.connect(g).connect(p).connect(this.out); q.start(t, o, d); return true; },
   fx(n, x, v) { const A = { swing: 'swingL', hit: 'kick', big: 'heavy', parry: 'block' }[n] || n; if (n === 'big') { this.duck(1); SYS?.rumble(.9, .6, 220); } else if (n === 'hurt') SYS?.rumble(.7, .7, 180); else if (n === 'hit') SYS?.rumble(.15, .35, 60);
     if (this.play(A, x, v)) return; ({ jump: () => this.hiss(400, 900, .1, .12), pick: () => { this.tone(880, 890, .15, .2); this.tone(1320, 1330, .25, .2, 'sine', .08); }, break: () => { this.play('stone', x, .7) || this.hiss(3000, 700, .25, .5); },
@@ -600,7 +601,8 @@ const RW = G.reward = createReward({ G, IMG, ctx, VW, VH, Snd, glow, petal, bann
 const PAN = G.panther = createPanther({ G, IMG, ctx, VW, Snd, glow, ember, banner, floorAt: (...a) => floorAt(...a), solidAt: (...a) => solidAt(...a), hitFoe: (...a) => hitFoe(...a), hitBoss: (...a) => hitBoss(...a), talk: () => talk, label: (...a) => label(...a) });
 const ambush = createAmbush({ G, spawn, banner, drop: (...a) => drop(...a), Snd });
 const saves = G.saves = createSave({ G, ui, cv, store, Snd, menu, load: loadGame, info: roomInfo, HEROES });
-const talk = G.talk = createTalk({ G, IMG, ctx, VW, VH, Snd, face, hero: () => hero });
+G.vo = createVoice({ Snd, V }); G.vo.level(SET.vo / 10);
+const talk = G.talk = createTalk({ G, IMG, ctx, VW, VH, Snd, face, hero: () => hero, VO: G.vo });
 G.keep = () => store.set(G.cp);
 const GAL = G.gallery = createGallery({ G, IMG, ui, menu, talk, video, Snd, title: () => title(), V, prog: () => prog.get() });   // 迴廊與打王回顧只列打過的章節
 const REC = G.recall = createRecall({ G, ui, menu, cards: (...a) => GAL.cards(...a), dress, start: cp => start(cp), siege: () => siege, baseMax, title: () => title(), Snd, V, prog: () => prog.get() });

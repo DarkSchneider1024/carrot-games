@@ -2,7 +2,7 @@ import { isTouch } from './device.js';
 // 系統：設定（音量、難度、畫面）、手把、選單方向鍵、地圖、看影片
 const { min, max, abs, floor, ceil, sin, PI } = Math, clamp = (v, a, b) => min(b, max(a, v));
 const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
-export const SET = { mus: 7, sfx: 8, mov: 8, diff: 1, shake: 2, num: 1, mini: 1, rum: 1, ...LS.get('hong-plaza-set', {}) };
+export const SET = { mus: 7, sfx: 8, vo: 9, mov: 8, diff: 1, shake: 2, num: 1, mini: 1, rum: 1, ...LS.get('hong-plaza-set', {}) };
 const HURT = [.6, 1, 1.35], SHAKE = [0, .45, 1];
 export const hurtK = () => HURT[SET.diff], shakeK = () => SHAKE[SET.shake];
 
@@ -51,10 +51,10 @@ export function createSystem({ G, IMG, ctx, VW, VH, DPR, ui, Snd, video, vd, men
 
   // ───── 設定 ─────
   const full = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {}); };
-  function apply() { Snd.level(SET.mus / 10, SET.sfx / 10); vd.volume = SET.mov / 10; LS.set('hong-plaza-set', SET); }
-  const ROWS = [['音樂音量', 'mus', 10], ['音效音量', 'sfx', 10], ['影片音量', 'mov', 10], ['難度', 'diff', ['輕鬆', '普通', '困難']], ['畫面震動', 'shake', ['關', '弱', '強']], ['傷害數字', 'num', ['關', '開']], ['小地圖', 'mini', ['關', '開']], ['手把震動', 'rum', ['關', '開']]];
+  function apply() { Snd.level(SET.mus / 10, SET.sfx / 10); G.vo?.level(SET.vo / 10); vd.volume = SET.mov / 10; LS.set('hong-plaza-set', SET); }
+  const ROWS = [['音樂音量', 'mus', 10], ['音效音量', 'sfx', 10], ['配音音量', 'vo', 10], ['影片音量', 'mov', 10], ['難度', 'diff', ['輕鬆', '普通', '困難']], ['畫面震動', 'shake', ['關', '弱', '強']], ['傷害數字', 'num', ['關', '開']], ['小地圖', 'mini', ['關', '開']], ['手把震動', 'rum', ['關', '開']]];
   function settings(ret) {
-    menu('<h1>設定</h1><h2>← → 調整，會自動記住。難度只影響受到的傷害。</h2>', [['全螢幕切換', full], ['操作說明', () => controls(ret)], ['恢復預設', () => { Object.assign(SET, { mus: 7, sfx: 8, mov: 8, diff: 1, shake: 2, num: 1, mini: 1, rum: 1 }); apply(); settings(ret); }], ['返回', ret]]); ui.className = 'slots sys';
+    menu('<h1>設定</h1><h2>← → 調整，會自動記住。難度只影響受到的傷害。</h2>', [['全螢幕切換', full], ['操作說明', () => controls(ret)], ['恢復預設', () => { Object.assign(SET, { mus: 7, sfx: 8, vo: 9, mov: 8, diff: 1, shake: 2, num: 1, mini: 1, rum: 1 }); apply(); settings(ret); }], ['返回', ret]]); ui.className = 'slots sys';
     const g = document.createElement('div'); g.className = 'opts'; for (const [n, k, o] of ROWS) { const b = document.createElement('button'), top = Array.isArray(o) ? o.length - 1 : o; b.className = 'opt'; const show = () => { b.innerHTML = `<span>${n}</span><i>◀</i>${Array.isArray(o) ? `<em>${o[SET[k]]}</em>` : `<em class="bar">${Array.from({ length: 10 }, (_, i) => `<u class="${i < SET[k] ? 'y' : ''}"></u>`).join('')}</em>`}<i>▶</i>`; }; b.adj = d => { SET[k] = clamp((+SET[k] || 0) + (+d || 0), 0, top); show(); apply(); Snd.fx(k === 'sfx' ? 'kick' : 'uiMove'); if (k === 'rum' && SET.rum) rumble(.7, .5, 200); };
       b.onclick = e => { Snd.init(); const r = b.getBoundingClientRect(); if (!r.width) return; const x = e.clientX ? (e.clientX - r.left) / r.width : 1; if (Array.isArray(o)) { if (x < .52) b.adj(-1); else if (SET[k] === top && !e.clientX) { SET[k] = -1; b.adj(1); } else b.adj(1); } else { const q = b.querySelector('.bar').getBoundingClientRect(); if (e.clientX && e.clientX > q.left - 4 && e.clientX < q.right + 4) b.adj(ceil((e.clientX - q.left) / q.width * 10) - SET[k]); else b.adj(e.clientX && x < .6 ? -1 : 1); } }; b.onmouseenter = () => b.focus(); show(); g.append(b); }
     ui.insertBefore(g, ui.lastChild); g.firstChild.focus();

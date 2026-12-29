@@ -4,22 +4,22 @@ import { WHO, STORY, BACK } from './story.js';
 import { drawText, SANS, gem } from './hud.js';
 const RED = new Set(['queen', 'moon', 'fake', 'liar']), TALL = { werewolf: 610, skeleton: 600, goblin: 560, troll: 690, knight: 620, dire: 520, king2: 660, colossus: 680, queen: 600, demon: 660, drake: 560, white: 620, pan: 600, pannet: 420 };
 const ease = u => u * u * (3 - 2 * u);
-export function createTalk({ G, IMG, ctx, VW, VH, Snd, hero }) {
+export function createTalk({ G, IMG, ctx, VW, VH, Snd, hero, VO }) {
   let L = null, key = '', i = 0, n = 0, hold = 0, done = null, lines = [], tick = 0, a = 0, last = 0, ch = { l: null, r: null };
   T_auto(); function T_auto() { try { G.talkAuto = localStorage.getItem('hong-plaza-auto') !== '0'; } catch { G.talkAuto = true; } }
   const wrap = s => { ctx.font = `500 26px ${SANS}`; const o = []; let q = ''; for (const c of s) { if (ctx.measureText(q + c).width > 900 && !'，。！？、…」—'.includes(c)) { o.push(q); q = ''; } q += c; } o.push(q); return o; };
   const pic = w => w === 'hong' ? 'st_' + hero() + '_' + (L[i][2] || 0) : w === 'drg' ? 'dg_port' : w === 'mask' ? 'dm_f2' : w === 'demon' ? (key === 'demon3' || key === 'd4_end' ? 'dm_f3' : key === 'demon2' ? 'dm_f2' : 'dm_f1') : IMG['sb_' + w] ? 'sb_' + w : 'st_' + (RED.has(w) ? 'queen' : w);
-  const set = () => { if (L[i][3] && L[i][3] !== (L[i - 1] || [])[3]) { a = Math.min(a, .15); tick = 0; } lines = wrap(L[i][1]); n = 0; hold = 0; const w = L[i][0]; if (w === 'none') return; const s = w === 'hong' ? 'l' : 'r', p = pic(w), o = ch[s]; if (o && o.w === w) { if (o.p !== p) { o.old = o.p; o.p = p; o.x = 0; } } else ch[s] = { w, p, in: 0, x: 1, lit: 0 }; };
-  const end = () => { const f = done; L = null; done = null; G.mode = 'play'; f && f(); };
+  const set = () => { if (L[i][3] && L[i][3] !== (L[i - 1] || [])[3]) { a = Math.min(a, .15); tick = 0; } lines = wrap(L[i][1]); n = 0; hold = 0; if (!G.talkSkip && !G.replay) VO?.say(key, i); const w = L[i][0]; if (w === 'none') return; const s = w === 'hong' ? 'l' : 'r', p = pic(w), o = ch[s]; if (o && o.w === w) { if (o.p !== p) { o.old = o.p; o.p = p; o.x = 0; } } else ch[s] = { w, p, in: 0, x: 1, lit: 0 }; };
+  const end = () => { VO?.stop(); const f = done; L = null; done = null; G.mode = 'play'; f && f(); };
   const T = {
     has: k => !!STORY[k], start(k, f) { if (!STORY[k]) return f && f(); L = STORY[k]; key = k; i = 0; a = 0; tick = 0; ch = { l: null, r: null }; done = f; set(); G.mode = 'talk'; (G.talkSkip || G.replay) && end(); },
     next() { if (!L) return; const all = L[i][1].length; if (n < all) { n = all; return; } if (++i >= L.length) return end(); set(); Snd.fx('uiMove'); }, skip() { if (L) end(); }, get on() { return !!L; },
     auto() { G.talkAuto = !G.talkAuto; hold = 0; try { localStorage.setItem('hong-plaza-auto', G.talkAuto ? '1' : '0'); } catch {} },
     step(dt) {
       if (!L) return; a = Math.min(1, a + dt * 2.6); tick += dt; const [w, s] = L[i], o = n | 0; n = Math.min(s.length, n + dt * 26);
-      if ((n | 0) > o && (n | 0) % 3 === 0 && w !== 'none') Snd.tone(/^(demon|troll|drg|mask|liar)$/.test(w) ? 150 : RED.has(w) ? 980 : w === 'hong' ? 620 : 300, 320, .035, .05, 'triangle');
+      if ((n | 0) > o && (n | 0) % 3 === 0 && w !== 'none' && !VO?.has(key, i)) Snd.tone(/^(demon|troll|drg|mask|liar)$/.test(w) ? 150 : RED.has(w) ? 980 : w === 'hong' ? 620 : 300, 320, .035, .05, 'triangle');
       for (const c of [ch.l, ch.r]) if (c) { c.in = Math.min(1, c.in + dt * 3.2); c.x = Math.min(1, c.x + dt * 5); const on = c.w === w ? 1 : 0; c.lit += (on - c.lit) * Math.min(1, dt * 9); }
-      if (n >= s.length) { hold += dt; if (G.talkAuto && hold > 1.3 + s.length * .075) T.next(); }
+      if (n >= s.length) { hold = VO?.busy ? 0 : hold + dt; if (G.talkAuto && (VO?.has(key, i) ? hold > .55 : hold > 1.3 + s.length * .075)) T.next(); }
     },
     draw() {
       if (!L) return; const [w, s] = L[i], none = w === 'none', e = ease(a); ctx.save(); ctx.globalAlpha = e;
