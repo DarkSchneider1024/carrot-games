@@ -1,7 +1,7 @@
 // 二周目　正面對決：站在城牆上，正前方就是整隻血月魔龍。牠像下雨一樣噴火 → 用血月護罩擋 → 等胸口的魔力核心亮開再射
 // 走圍城同一套瞄準、拉弓、手把、觸控（siege.js 的 S），這裡只管魔龍、火雨、護罩、核心
-import { isTouch } from './device.js?v=77';
-import { shakeK, hurtK } from './system.js?v=77';
+import { isTouch } from './device.js?v=78';
+import { shakeK, hurtK } from './system.js?v=78';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), rnd = (a, b) => a + Math.random() * (b - a), mix = (a, b, u) => a + (b - a) * u, TAU = Math.PI * 2, ease = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
 const HP = 12500, PX = 300, DX = 730, PERFECT = .22, GUARD = ['ShiftLeft', 'ShiftRight', 'KeyK', 'KeyL'];
 const PLAN = [['rain', 'volley', 'beam'], ['rain', 'beam', 'volley'], ['storm', 'beam', 'volley']];   // 三個階段輪流出的招
