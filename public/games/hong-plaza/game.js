@@ -59,11 +59,13 @@ async function loadAll() {
 // ---------- 聲音：MV 配樂＋合成音效 ----------
 const Snd = {
   ac: null, cur: null, tr: {},
+  // 標題音樂：瀏覽器擋自動播放時，第一次點擊或按鍵再播一次；切到別的視窗先停
+  wake() { const a = this.tr.title; if (this.cur === 'title' && a?.paused && !document.hidden) a.play().catch(() => {}); },
   init() { if (this.ac) { if (this.ac.state === 'suspended') this.ac.resume(); return; } try { this.ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
     const b = this.noise = this.ac.createBuffer(1, this.ac.sampleRate, this.ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     this.out = this.ac.createGain(); this.out.gain.value = this.sv * .95; const cp = this.ac.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 5; cp.attack.value = .003; cp.release.value = .16; this.out.connect(cp).connect(this.ac.destination); this.load(); },
   music(n) { if (this.cur === n) return; if (this.tr[this.cur]) this.tr[this.cur].pause(); this.cur = n; if (!n) return;
-    const a = this.tr[n] ||= Object.assign(new Audio(`media/${n}.mp3${V}`), { loop: !['ending', 'finisher'].includes(n), volume: .55 }); this.vol(); a.currentTime = 0; a.play().catch(() => {}); },
+    const a = this.tr[n] ||= Object.assign(new Audio(`media/${n === 'title' ? 'stage' : n}.mp3${V}`), { loop: !['ending', 'finisher'].includes(n), volume: .55 }); this.vol(); a.currentTime = 0; a.play().catch(() => {}); },
   pause(p) { const a = this.tr[this.cur]; if (a) p ? a.pause() : a.play().catch(() => {}); },
   tone(f0, f1, t, v = .3, type = 'sine', at = 0) { const c = this.ac; if (!c) return; const o = c.createOscillator(), g = c.createGain(), n = c.currentTime + at; o.type = type; o.frequency.setValueAtTime(f0, n); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), n + t); g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.001, n + t); o.connect(g).connect(this.out); o.start(n); o.stop(n + t); },
   hiss(f0, f1, t, v = .3) { const c = this.ac; if (!c) return; const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), n = c.currentTime; s.buffer = this.noise; f.type = 'bandpass'; f.Q.value = 1.1; f.frequency.setValueAtTime(f0, n); f.frequency.exponentialRampToValueAtTime(f1, n + t); g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.001, n + t); s.connect(f).connect(g).connect(this.out); s.start(n, Math.random() * .3, t); },
@@ -589,8 +591,10 @@ const learning = () => { try { return !!localStorage.getItem('hong-plaza-learn')
 const tutor = createTutor({ G, $, ctx, VW, Snd, spawn });
 // 操作教學：第一關就會邊玩邊教，這裡是給想單獨練招的人，從標題選單進來
 function lesson(f) { G.t = 0; start({ room: 'dojo', x: 200, y: 600, flags: {}, max: 100 }); tutor.begin(f); }
-function title() { tutor.stop(); if (G.replay) { G.replay = 0; G.cp = null; G.flags = {}; G.heard = {}; G.boss = G.down = G.after = G.sg = null; } G.mode = 'title'; G.gal = 0; Snd.music(null); P = null; TT ||= G.TT = createTitle({ G, IMG, ctx, VW, VH, Snd, glow, petal, hero: () => hero }); TT.reset(); G.labels(hero);
-  const cp = store.get(), go = c => { if (c) return loadGame(c); G.mode = 'cut'; G.bossSeen = 0; ui.className = 'hide'; SYS.forget(); video.play('opening', () => { G.t = 0; try { localStorage.setItem('hong-plaza-learn', 1); } catch {} chapter(0, 0, true); }, true); };
+for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => Snd.wake(), true);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (Snd.cur === 'title') Snd.tr.title?.pause(); } else Snd.wake(); });
+function title() { tutor.stop(); if (G.replay) { G.replay = 0; G.cp = null; G.flags = {}; G.heard = {}; G.boss = G.down = G.after = G.sg = null; } G.mode = 'title'; G.gal = 0; Snd.music('title'); P = null; TT ||= G.TT = createTitle({ G, IMG, ctx, VW, VH, Snd, glow, petal, hero: () => hero }); TT.reset(); G.labels(hero);
+  const cp = store.get(), go = c => { if (c) return loadGame(c); Snd.music(null); G.mode = 'cut'; G.bossSeen = 0; ui.className = 'hide'; SYS.forget(); video.play('opening', () => { G.t = 0; try { localStorage.setItem('hong-plaza-learn', 1); } catch {} chapter(0, 0, true); }, true); };
   const load = ['讀取紀錄', () => saves.loadMenu(title)], rest = [...(prog.get() > 6 ? [['二周目', () => dress(() => { G.t = 0; chapter(NG); }, title)]] : []), ['操作教學', () => { ui.className = 'hide'; lesson(title); }], ['選擇章節', chMenu], ...(prog.get() ? [['打王回顧', () => REC.open()]] : []), ['PK 對戰', pkMenu], ...(prog.get() ? [['劇情迴廊', () => GAL.open()]] : []), ['看影片', SYS.movies], ['設定', () => SYS.settings(title)]];
   menu('<h1>紅<br>惡魔來襲的廣場</h1><h2>紅月升起的那一夜，鐘聲停了。</h2>', cp ? [['繼續', () => go(cp), 1], load, ['重新開始', () => dress(() => go(null), title)], ...rest] : [['開始', () => dress(() => go(null), title)], load, ...rest]); ui.classList.add('long'); verMark(); }
 

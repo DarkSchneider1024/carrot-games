@@ -37,7 +37,7 @@ export function createGallery({ G, IMG, ui, menu, talk, video, Snd, title, V, pr
   function play(i, from, to) {
     Snd.init(); const a = ACTS[i]; let j = from; ui.className = 'hide';
     const next = () => {
-      if (j >= to) { Snd.music(null); G.mode = 'title'; return setTimeout(() => act(i, from), 30); /* 等這次按鍵處理完，才不會多退一層 */ } const k = a.l[j++];
+      if (j >= to) { Snd.music('title'); G.mode = 'title'; return setTimeout(() => act(i, from), 30); /* 等這次按鍵處理完，才不會多退一層 */ } const k = a.l[j++];
       if (isV(k)) { G.gal = 0; G.mode = 'cut'; const v = k.slice(2); Snd.music(v === 'opening' ? null : v); return video.play(v, next, true); }
       Snd.music(a.mu); G.gal = bgOf(k); talk.start(k, next);
     }; next();
