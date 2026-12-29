@@ -1,5 +1,5 @@
 // 載入畫面：血月就是進度條，從新月慢慢變滿月，小蝙蝠繞著飛；載完後月亮滑到標題畫面的位置直接接上
-import { drawBat } from './title.js';
+import { drawBat } from './title.js?v=77';
 const { sin, cos, PI, min, max } = Math, ss = u => (u = min(1, max(0, u)), u * u * (3 - 2 * u));
 const R0 = 193.5, CY = .4; // tt_sky 裡月亮的半徑（畫面寬 1280 時）與中心高度（圖高的比例）
 const TIPS = ['閃避按 L 或 Shift', '過關時受傷越少，回復的體力越多', '格擋按 E 或 F', '暫停選單的「換裝」可以隨時換成功夫紅或羽毛禮服紅', '標題的「打王回顧」可以直接挑一隻王來打', 'PK 對戰可以兩個人用同一台電腦玩'];
