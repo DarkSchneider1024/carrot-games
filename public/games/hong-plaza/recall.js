@@ -4,7 +4,7 @@ export const BOSSES = [
   { id: 'throne', n: '深淵惡魔騎士', ch: 0, room: 'throne' },
   { id: 'w4', n: '獵人首領', ch: 1, room: 'w4' }, { id: 'dire', n: '血月巨狼', ch: 1, room: 'w4', f: { dire: 1 } },
   { id: 's4', n: '骷髏王', ch: 2, room: 's4' }, { id: 'king2', n: '骨刺骷髏王', ch: 2, room: 's4', f: { king2: 1 } },
-  { id: 'g4', n: '長老哥布林', ch: 3, room: 'g4' },
+  { id: 'g4', n: '長老哥布林', ch: 3, room: 'g4' }, { id: 'golem', n: '黃金寶庫巨像', ch: 3, room: 'g4', f: { golem: 1 } },
   { id: 't4', n: '守橋巨魔王', ch: 4, room: 't4' }, { id: 'colossus', n: '熔岩石橋巨魔', ch: 4, room: 't4', f: { colossus: 1 } },
   { id: 'q', n: '血月攻城獸', ch: 5, q: 1 },
   { id: 'd4', n: '血月伯爵', ch: 6, room: 'd4' }, { id: 'demon2', n: '血翼魔', ch: 6, room: 'd4', f: { form: 2 } }, { id: 'demon3', n: '赤月真身', ch: 6, room: 'd4', f: { form: 3 } },

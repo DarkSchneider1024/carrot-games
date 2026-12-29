@@ -60,21 +60,30 @@ async function loadAll() {
 const Snd = {
   ac: null, cur: null, tr: {},
   // 標題音樂：瀏覽器擋自動播放時，第一次點擊或按鍵再播一次；切到別的視窗先停
-  wake() { const a = this.tr.title; if (this.cur === 'title' && a?.paused && !document.hidden) a.play().catch(() => {}); },
-  init() { if (this.ac) { if (this.ac.state === 'suspended') this.ac.resume(); return; } try { this.ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
+  wake() { const a = this.tr.title; if (this.ac?.state === 'suspended') this.ac.resume(); if (this.cur === 'title' && a?.paused && !document.hidden) { this.up(a); a.play().catch(() => {}); } },
+  init() { if (this.ac) { if (this.ac.state === 'suspended') this.ac.resume(); return; } try { this.ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: .04 }); } catch { return; } this.ac.onstatechange = () => this.route(); this.route();
     const b = this.noise = this.ac.createBuffer(1, this.ac.sampleRate, this.ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     this.out = this.ac.createGain(); this.out.gain.value = this.sv * .95; const cp = this.ac.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 5; cp.attack.value = .003; cp.release.value = .16; this.out.connect(cp).connect(this.ac.destination); this.load(); },
-  music(n) { if (this.cur === n) return; if (this.tr[this.cur]) this.tr[this.cur].pause(); this.cur = n; if (!n) return;
-    const a = this.tr[n] ||= Object.assign(new Audio(`media/${n === 'title' ? 'stage' : n}.mp3${V}`), { loop: !['ending', 'finisher'].includes(n), volume: .55 }); this.vol(); a.currentTime = 0; a.play().catch(() => {}); },
-  pause(p) { const a = this.tr[this.cur]; if (a) p ? a.pause() : a.play().catch(() => {}); },
-  tone(f0, f1, t, v = .3, type = 'sine', at = 0) { const c = this.ac; if (!c) return; const o = c.createOscillator(), g = c.createGain(), n = c.currentTime + at; o.type = type; o.frequency.setValueAtTime(f0, n); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), n + t); g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.001, n + t); o.connect(g).connect(this.out); o.start(n); o.stop(n + t); },
-  hiss(f0, f1, t, v = .3) { const c = this.ac; if (!c) return; const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), n = c.currentTime; s.buffer = this.noise; f.type = 'bandpass'; f.Q.value = 1.1; f.frequency.setValueAtTime(f0, n); f.frequency.exponentialRampToValueAtTime(f1, n + t); g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.001, n + t); s.connect(f).connect(g).connect(this.out); s.start(n, Math.random() * .3, t); },
+  // 音樂經過音量節點：換曲、暫停、重擊壓低都用漸變，不會一格一格跳出雜音
+  want() { return clamp(.8 * this.mv * (1 - .35 * Math.min(1.6, this.dk)), 0, 1); },
+  route() { if (this.ac?.state !== 'running') return; for (const k in this.tr) { const a = this.tr[k]; if (a.g) continue; try { const g = this.ac.createGain(); g.gain.value = a.off ? 0 : this.want(); this.ac.createMediaElementSource(a).connect(g).connect(this.ac.destination); a.g = g.gain; a.volume = 1; } catch {} } },
+  up(a) { clearTimeout(a.off); a.off = 0; this.route(); if (a.g) { if (a.paused) a.g.setValueAtTime(0, this.ac.currentTime); a.w = this.want(); a.g.setTargetAtTime(a.w, this.ac.currentTime + .01, .03); } else a.volume = this.want(); },
+  down(a) { if (a.off) return; if (!a.g) return a.pause(); a.g.setTargetAtTime(0, this.ac.currentTime, .025); a.off = setTimeout(() => { a.off = 0; a.pause(); }, 160); },
+  music(n) { if (this.cur === n) return; if (this.tr[this.cur]) this.down(this.tr[this.cur]); this.cur = n; if (!n) return;
+    const a = this.tr[n] ||= Object.assign(new Audio(`media/${n === 'title' ? 'stage' : n}.mp3${V}`), { loop: !['ending', 'finisher'].includes(n) }); this.up(a); a.currentTime = 0; a.play().catch(() => {}); },
+  pause(p) { const a = this.tr[this.cur]; if (a) p ? this.down(a) : (this.up(a), a.play().catch(() => {})); },
+  // 一個聲音的音量曲線：頭尾淡入淡出，避免硬切的「啪、滋」聲
+  env(g, v, n, t, a = .003, z = .014) { g.setValueAtTime(0, n); g.linearRampToValueAtTime(v, n + a); g.setValueAtTime(v, Math.max(n + a, n + t - z)); g.linearRampToValueAtTime(0, n + t - .001); },
+  tone(f0, f1, t, v = .3, type = 'sine', at = 0) { const c = this.ac; if (!c) return; const o = c.createOscillator(), g = c.createGain(), n = c.currentTime + .004 + at; o.type = type; o.frequency.setValueAtTime(f0, n); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), n + t); g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .006); g.gain.exponentialRampToValueAtTime(.001, n + t); g.gain.linearRampToValueAtTime(0, n + t + .02);
+    if (type === 'sawtooth') { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = Math.min(900, Math.max(f0, f1) * 2.2); f.Q.value = .4; o.connect(f).connect(g); } else o.connect(g); g.connect(this.out); o.start(n); o.stop(n + t + .03); },
+  hiss(f0, f1, t, v = .3) { const c = this.ac; if (!c) return; const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), n = c.currentTime + .004; s.buffer = this.noise; f.type = 'bandpass'; f.Q.value = 1.1; f.frequency.setValueAtTime(f0, n); f.frequency.exponentialRampToValueAtTime(f1, n + t); g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .006); g.gain.exponentialRampToValueAtTime(.001, n + t * .94); g.gain.linearRampToValueAtTime(0, n + t); s.connect(f).connect(g).connect(this.out); s.start(n, Math.random() * .3, t); },
   // 取樣音效：sfx.wav 一個檔、sfx.json 切點；同名多個版本輪流播，音高略微變化，左右聲道跟著位置
+  LP: { slash: 7000, uiMove: 4000 },   // 雜訊類音效收掉刺耳的高頻
   buf: null, cut: null, lastT: {}, mv: .7, sv: .8, dk: 0,
   async load() { try { const [j, w] = await Promise.all([fetch('media/sfx.json' + V).then(q => q.json()), fetch('media/sfx.wav' + V).then(q => q.arrayBuffer())]); this.buf = await this.ac.decodeAudioData(w); this.cut = j; } catch {} },
-  level(m, f) { this.mv = m; this.sv = f; if (this.out) this.out.gain.value = f * .95; this.vol(); }, vol() { const a = this.tr[this.cur]; if (a) a.volume = clamp(.8 * this.mv * (1 - .35 * Math.min(1.6, this.dk)), 0, 1); },
+  level(m, f) { this.mv = m; this.sv = f; if (this.out) this.out.gain.value = f * .95; this.vol(); }, vol() { const a = this.tr[this.cur]; if (!a || a.off) return; const w = this.want(); if (!a.g) { a.volume = w; return; } if (Math.abs(w - (a.w ?? -1)) < .02 && this.dk > 0) return; a.w = w; a.g.setTargetAtTime(w, this.ac.currentTime + .02, .07); },
   duck(v) { this.dk = Math.max(this.dk, v); }, voice(d) { this.dk = Math.max(this.dk, 1.2 + d * 2.2); }, tick(dt) { if (this.dk > 0) { this.dk = Math.max(0, this.dk - dt * 2.2); this.vol(); } },
-  play(n, x, v = 1, rate = 1) { const c = this.ac, k = this.cut?.[n]; if (!c || !k) return false; const t = c.currentTime; if (t - (this.lastT[n] || -1) < .035) return true; this.lastT[n] = t; const [o, d] = k[Math.random() * k.length | 0], q = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(); q.buffer = this.buf; q.playbackRate.value = rate * (.94 + Math.random() * .12); g.gain.value = v; p.pan.value = x === undefined ? 0 : clamp((x - G.cam.x - 640) / 950, -.8, .8); q.connect(g).connect(p).connect(this.out); q.start(t, o, d); return true; },
+  play(n, x, v = 1, rate = 1) { const c = this.ac, k = this.cut?.[n]; if (!c || !k) return false; const t = c.currentTime + .004; if (t - (this.lastT[n] || -1) < .035) return true; this.lastT[n] = t; const [o, d] = k[Math.random() * k.length | 0], q = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(); q.buffer = this.buf; const rt = q.playbackRate.value = rate * (.94 + Math.random() * .12); this.env(g.gain, v, t, d / rt); p.pan.value = x === undefined ? 0 : clamp((x - G.cam.x - 640) / 950, -.8, .8); const lp = this.LP[n]; if (lp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; f.Q.value = .5; q.connect(f).connect(g); } else q.connect(g); g.connect(p).connect(this.out); q.start(t, o, d); return true; },
   fx(n, x, v) { const A = { swing: 'swingL', hit: 'kick', big: 'heavy', parry: 'block' }[n] || n; if (n === 'big') { this.duck(1); SYS?.rumble(.9, .6, 220); } else if (n === 'hurt') SYS?.rumble(.7, .7, 180); else if (n === 'hit') SYS?.rumble(.15, .35, 60);
     if (this.play(A, x, v)) return; ({ jump: () => this.hiss(400, 900, .1, .12), pick: () => { this.tone(880, 890, .15, .2); this.tone(1320, 1330, .25, .2, 'sine', .08); }, break: () => { this.play('stone', x, .7) || this.hiss(3000, 700, .25, .5); },
       bell: () => [1, 2.02, 2.76, 5.4].forEach((m, i) => this.tone(196 * m, 195 * m, 3.4 / (1 + i * .5), .42 / (1 + i))), gate: () => { this.tone(96, 150, .75, .16, 'sawtooth'); this.hiss(420, 1500, .7, .2); setTimeout(() => this.fx('stone'), 720); } }[n] || (() => {}))(); },
@@ -171,8 +180,8 @@ function updFoe(f, dt) {
   if (f.st !== 'stun' && f.st !== 'thrust' && hitBox(foeBox(f), plBox())) hurt(f.dmg * .7, Math.sign(dx) || 1);
 }
 // 打到什麼東西就發什麼聲音；倒下時再叫一聲
-const MAT = f => /^(bone|arch|axe|bsw|bird|horse|king2?)$/.test(f.kind || f.k) ? 'bone' : /^(soldier|boss|wtk|tank)$/.test(f.kind || f.k) ? 'metal' : (f.kind || f.k) === 'colossus' ? 'stone' : '';
-const CRY = f => { const k = f.kind || f.k; return MAT(f) === 'bone' ? 'rattle' : /^(wolf|w..|asn|werewolf|dire)$/.test(k) ? 'growl' : /^(gob|gobb|gred|gmage|gxb|grider|elder)$/.test(k) ? 'goblin' : /^(brute|giant|tank|troll|colossus)$/.test(k) ? 'troll' : k === 'bat' ? 'flap' : ''; };
+const MAT = f => /^(bone|arch|axe|bsw|bird|horse|king2?)$/.test(f.kind || f.k) ? 'bone' : /^(soldier|boss|wtk|tank|golem)$/.test(f.kind || f.k) ? 'metal' : (f.kind || f.k) === 'colossus' ? 'stone' : '';
+const CRY = f => { const k = f.kind || f.k; return MAT(f) === 'bone' ? 'rattle' : /^(wolf|w..|asn|werewolf|dire)$/.test(k) ? 'growl' : /^(gob|gobb|gred|gmage|gxb|grider|elder)$/.test(k) ? 'goblin' : /^(brute|giant|tank|troll|colossus|golem)$/.test(k) ? 'troll' : k === 'bat' ? 'flap' : ''; };
 G.cry = f => { const c = CRY(f); if (c) Snd.fx(c, f.x, f.mini || f.kind ? .9 : .6); };
 function hitFoe(f, dmg, dir, launch) {
   const mat = MAT(f); if (mat) Snd.fx(mat, f.x, dmg > 15 ? .9 : .6);
@@ -185,6 +194,10 @@ function hitFoe(f, dmg, dir, launch) {
 const makeBoss = () => ({ k: 'boss', x: 1500, y: 600, vx: 0, vy: 0, dir: -1, hp: 1200, mx: 1200, w: 120, h: 280, st: 'idle', t: 1, a: 0, arm: 0, tilt: 0, flash: 0, poise: 0, phase: 1, wait: 99, last: '' });
 const bossHit = (h, b) => { const z = b.kind && beasts.zones(b); return z ? z.some(q => hitBox(h, q)) : hitBox(h, bossBox(b)); };   // 龍有好幾個打得到的部位
 const bossBox = b => b.kind ? beasts.bossBox(b) : [b.x - b.w / 2, b.y - b.h, b.x + b.w / 2, b.y];
+// 碰到 boss 的身體就會受傷（閃避中、剛被打到的無敵時間不算；「破綻」時不算，讓玩家可以貼上去打）
+function touchBoss(b) { if (!b || b.dead || b.wait > 0 || b.st === 'stagger' || b.sunk || b.vis === 0) return;
+  const z = b.kind && beasts.zones(b), B = bossBox(b), L = z ? b.form === 4 ? z.slice(0, 2) : z : b.form === 3 ? [[B[0], B[1], B[2], B[3] - 60], ...(b.hit || [])] : [B], me = plBox();
+  for (const q of L) { const W = q[2] - q[0], w = Math.max(W * (z ? .3 : .13), W / 2 - 72), h = (q[3] - q[1]) * (z ? .22 : .1); if (hitBox([q[0] + w, q[1] + h, q[2] - w, q[3]], me)) { hurt(10, Math.sign(P.x - (q[0] + q[2]) / 2) || 1); return; } } }
 function updBoss(b, dt) {
   if (b.kind) return beasts.upd(b, dt);
   b.a += dt; b.flash = Math.max(0, b.flash - dt); if (b.wait > 0) { b.wait -= dt; return; } b.t -= dt;
@@ -207,13 +220,12 @@ function updBoss(b, dt) {
   else if (b.st === 'stagger') { arm(-20, 6); tilt = 16; b.vx = 0; if (b.t <= 0) { b.poise = 0; go('idle', .3); } }
   else if (b.st === 'rest') { arm(-10, 6); b.vx *= .9; if (b.t <= 0) go('idle', rnd(.25, .8) * fast); }
   b.vy += GRAV * dt; b.y += b.vy * dt; if (b.y > 600) { b.y = 600; b.vy = 0; } b.x = clamp(b.x + b.vx * dt, 110, 1790); b.tilt = lerp(b.tilt, tilt, 1 - Math.exp(-8 * dt));
-  if (b.st !== 'stagger' && hitBox([b.x - 40, b.y - 240, b.x + 40, b.y], plBox())) hurt(10, Math.sign(dx) || 1);
 }
 function hitBoss(b, dmg, dir) { if (b.dead || b.wait > 0 || beasts.rushed(b)) return; if (b.form === 4 && (b.st === 'rest' || b.st === 'wind')) dmg *= 1.25; hitFoe(b, b.st === 'stagger' ? dmg * 1.4 : dmg, dir); if (b.st !== 'stagger') { b.poise += dmg; if (b.poise > (b.lim || 170) && !b.st.startsWith('leap') && !(b.kind && b.st === 'act')) { b.st = 'stagger'; b.t = 2.2; CHN.word(b.x - G.cam.x, b.y - 320 - G.cam.y, '破綻！'); Snd.fx('break'); G.slow = .5; drop(b.x - b.dir * 160, 420, 'heart'); } }
   if (b.hp <= 0 && b.kind) return bossDown(b);
   if (b.hp <= 0 && G.replay) { b.dead = 1; b.hp = 0; G.foes = []; G.shots = []; G.slow = 1.2; G.shake = 26; P.inv = 9; G.down = { b, t: 0 }; Snd.music(null); Snd.fx('big'); for (let i = 0; i < 60; i++) ember(b.x + rnd(-90, 90), b.y - rnd(0, 300)); G.after = { t: 1.7, f: () => REC.win() }; return; }
   if (b.hp <= 0) { b.dead = 1; b.hp = 0; G.foes = []; G.mode = 'cut'; G.flags.clear = 1; Snd.music(null); Snd.fx('big'); Snd.music('finisher'); seq(['finisher'], () => { Snd.music(null); G.mode = 'play'; talk.start('throne_end', () => chapterClear(G.ch)); }); } }
-const NEXT = { king: 'king2', werewolf: 'dire', troll: 'colossus' };      // 關主的第二型態
+const NEXT = { king: 'king2', werewolf: 'dire', troll: 'colossus', elder: 'golem' };      // 關主的第二型態
 function bossDown(b) {
   b.hp = 0; G.shots = []; G.foes = []; G.slow = 1.2; G.stop = .25; G.shake = 26; Snd.fx('big'); P.inv = 3; P.act = null; for (let i = 0; i < 60; i++) ember(b.x + rnd(-90, 90), b.y - rnd(0, b.h));
   if (G.replay && ['drake', 'dtail'].includes(b.kind)) { b.dead = 1; G.down = { b, t: 0 }; Snd.music(null); P.inv = 9; G.after = { t: 1.9, f: () => REC.win() }; return; }
@@ -392,7 +404,7 @@ function step(dt) {
   if (G.stop > 0) { G.stop -= dt; return; } if (G.slow > 0) { G.slow -= dt; dt *= .35; }
   for (const p of R.P) { p.px = p.x; p.py = p.y; if (p.T && !p.m) { const s = Math.sin(R.t * 2 * Math.PI / p.T); p.x = p.bx + p.ax * s; p.y = p.by + p.ay * s; } }
   beasts.hazards(dt); updPlayer(dt); if (G.mode === 'play') RW.step(dt); if (G.mode === 'play') PAN.step(dt); if (P.bl && G.mode === 'play') tigerHit(); riftTick(dt); midTalk(); if (G.mode !== 'play') return; ambush.step(dt); if (G.mode !== 'play') return;
-  for (const f of G.foes) if (Math.abs(f.x - P.x) < 1300) updFoe(f, dt); G.foes = G.foes.filter(f => !f.dead && f.hp > 0); if (G.boss && !G.boss.dead) updBoss(G.boss, dt);
+  for (const f of G.foes) if (Math.abs(f.x - P.x) < 1300) updFoe(f, dt); G.foes = G.foes.filter(f => !f.dead && f.hp > 0); if (G.boss && !G.boss.dead) { updBoss(G.boss, dt); touchBoss(G.boss); }
   for (const s of G.shots) {
     if (s.wait > 0) { s.wait -= dt; continue; } s.t -= dt; s.x += s.vx * dt; s.y += s.vy * dt;
     if (s.foe) { if (beasts.shotStep(s, dt)) continue; const h = s.k === 'quake' ? [s.x - 26, s.y - 95, s.x + 26, s.y] : [s.x - s.r, s.y - s.r, s.x + s.r, s.y + s.r]; if (hitBox(h, plBox()) && hurt(s.dmg, Math.sign(s.vx) || 1) && s.k !== 'quake') s.t = 0; if (s.k === 'fire' && s.y > 590) { s.t = 0; G.fx.push({ k: 'impact', x: s.x, y: 580, s: 220, t: 0, T: .35 }); G.shake = Math.max(G.shake, 5); } }
@@ -474,8 +486,8 @@ function drawFoe(f) {
   ctx.translate(x, y); ctx.scale(-f.dir * sx, sy); ctx.rotate(r); if (f.k === 'soldier' && lancer(f, h)) ; else if (f.k === 'soldier' && META.walk) soldier(f, h); else if (f.k === 'bat' && drawBat(ctx, IMG, h, f.a, f.st === 'dive')) ; else if (!spr(f.k, 0, 0, h, 1, f.k === 'soldier' ? 1 : 0)) { ctx.fillStyle = '#220a10'; ctx.fillRect(-20, f.k === 'soldier' ? -h : -h / 2, 40, h); ctx.fillStyle = '#ff3048'; ctx.fillRect(-18, f.k === 'soldier' ? -h + 20 : -10, 20, 5); } ctx.restore();
   if (f.hp < f.mx) { const b = foeBox(f); ctx.fillStyle = '#0009'; ctx.fillRect(f.x - 26, b[1] - 14, 52, 5); ctx.fillStyle = '#ff3b57'; ctx.fillRect(f.x - 26, b[1] - 14, 52 * f.hp / f.mx, 5); }
 }
-const KOK = b => b.form === 2 ? ['demon2', 250] : b.form === 1 ? ['demon1', 262] : { werewolf: ['hunter', 300], dire: ['dire', 450], king: ['king', 300], king2: ['king2', 440], elder: ['elder', 260], troll: ['trollking', 340], colossus: ['colossus', 525], drake: ['drake', 330] }[b.kind];
-function fallen({ b, t }) { const q = KOK(b); if (q && koDraw(ctx, IMG, q[0], b.x, 602, b.dir, t, q[1], 1.5)) return; ctx.save(); ctx.globalAlpha = Math.max(0, 1 - Math.max(0, t - .7) / .8); if (b.form || /^(king2|elder|dire|colossus|dtail|drake)$/.test(b.kind)) { b.flash = .1; b.st = 'stagger'; b.vis = 1; if (!b.form && !/dtail|drake/.test(b.kind)) b.y = 600 + t * 34; beasts.draw(b); } else { const r = beasts.rig(b.kind); r.pose('ko', t * 1.2); r.render(); r.draw(ctx, b.x, 600, b.dir, b.k2 || b.k0); } ctx.restore(); }
+const KOK = b => b.form === 2 ? ['demon2', 250] : b.form === 1 ? ['demon1', 262] : { werewolf: ['hunter', 300], dire: ['dire', 450], king: ['king', 300], king2: ['king2', 440], elder: ['elder', 260], golem: ['golem', 470], troll: ['trollking', 340], colossus: ['colossus', 525], drake: ['drake', 330] }[b.kind];
+function fallen({ b, t }) { const q = KOK(b); if (q && koDraw(ctx, IMG, q[0], b.x, 602, b.dir, t, q[1], 1.5)) return; ctx.save(); ctx.globalAlpha = Math.max(0, 1 - Math.max(0, t - .7) / .8); if (b.form || /^(king2|elder|golem|dire|colossus|dtail|drake)$/.test(b.kind)) { b.flash = .1; b.st = 'stagger'; b.vis = 1; if (!b.form && !/dtail|drake/.test(b.kind)) b.y = 600 + t * 34; beasts.draw(b); } else { const r = beasts.rig(b.kind); r.pose('ko', t * 1.2); r.render(); r.draw(ctx, b.x, 600, b.dir, b.k2 || b.k0); } ctx.restore(); }
 function drawBoss(b) {
   if (b.kind) return beasts.draw(b);
   if (hasPose('knight_wind') && b.st) { const s = b.st, key = s === 'slash1' && b.cn ? 'cut' + b.cn : /^(slash1|wave1|charge1|leap1)$/.test(s) ? 'wind' : s === 'slash2' ? 'cut' + ((b.cn || 0) + 1) : s === 'charge2' ? 'cut1' : s === 'wave2' ? 'cut3' : s === 'leap2' || s === 'rain1' ? 'cut2' : s === 'rest' && b.cut && b.a - b.cut.a < .5 ? 'cut' + (b.cut.n + 1) : ''; ctx.save(); if (b.flash > 0) ctx.filter = 'brightness(2)'; if (/1$/.test(s) && b.t < .3) { ctx.shadowColor = '#ff2040'; ctx.shadowBlur = 40; } const ok = lordDraw(ctx, IMG, 'knight', b, key, 330); ctx.shadowBlur = 0; if (ok) lordCut(ctx, b, 330); ctx.restore(); if (ok) return; }
@@ -528,7 +540,7 @@ function draw(dt) {
   if (hero === 'feather') { if (P.act === 'power' && !P.go && P.chg > .02) chargeDraw(ctx, IMG, P.x + P.dir * 78, P.y - 116, P.dir, P.chg, G.t); else if (P.act === 'hyaku') chargeDraw(ctx, IMG, P.x + P.dir * 78, P.y - 116, P.dir, P.at, G.t); } else if (P.act === 'power') powerFx();
   doors25(1);
   for (const s of G.shots) { if (s.foe && beasts.shotDraw(s)) continue; if (s.wait > 0) { if (s.mark) beasts.warn(s.x, 90); continue; } if (s.act) { glow(s.x, s.y, s.z ? s.z * 1.9 : s.big ? 90 : 60, s.k === 'fire' ? '#ff5a20' : '#ffc860', .5); drawShot(ctx, IMG, s); } else if (s.k === 'cres') sheet('slash', { x: s.x, y: s.y, s: 330, t: .46, T: 1, dir: -Math.sign(s.vx), rot: -.65 }); else if (s.k === 'quake') { glow(s.x, s.y - 40, 90, '#ff2a3c', .8); beasts.atk('quake', s.x, s.y + 8, 112, { flip: s.vx < 0, sy: 1 + .1 * Math.sin(G.t * 38), a: Math.min(1, s.t * 5) }); if (Math.random() < .5) ember(s.x, s.y - 5); } else { glow(s.x, s.y, s.r * 3, '#ff2a4c', .6); beasts.atk('orb', s.x, s.y, s.r * 5.2, { r: G.t * 7, py: .5 }); } }
-  for (const f of G.fx) sheet(f.k, f); ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const p of G.parts) { ctx.globalAlpha = Math.min(1, p.t * 2); ctx.fillStyle = p.t > .5 ? '#ffb0a0' : '#ff2846'; ctx.fillRect(p.x, p.y, p.r, p.r); } ctx.restore();
+  for (const f of G.fx) if (f.k === 'suck') { const i = IMG[f.im], u = f.t / f.T, e = u * u, h = (f.im === 'it_coin' ? 40 : 56) * (1 - .45 * e); if (i) { ctx.save(); ctx.globalAlpha = Math.min(1, u * 5); ctx.translate(f.x + (f.tx - f.x) * e, f.y + (f.ty - f.y) * e); ctx.rotate(u * 7 + f.x); ctx.drawImage(i, -h * i.width / i.height / 2, -h / 2, h * i.width / i.height, h); ctx.restore(); } } else sheet(f.k, f); ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const p of G.parts) { ctx.globalAlpha = Math.min(1, p.t * 2); ctx.fillStyle = p.t > .5 ? '#ffb0a0' : '#ff2846'; ctx.fillRect(p.x, p.y, p.r, p.r); } ctx.restore();
   ctx.textAlign = 'center'; for (const t of G.texts) { ctx.globalAlpha = Math.min(1, t.t * 3); drawText(ctx, t.s, t.x, t.y, { z: t.z, w: 900, col: t.c, align: 'center', line: 5 }); } ctx.globalAlpha = 1;
   ctx.restore(); scene.front(R, cx, cy, dt); if (G.rift) riftPost(ctx, IMG, G.rift, G.rift.tg[0].x - cx, G.rift.tg[0].y - G.rift.tg[0].h * .55 - cy, VW, VH, DPR);
   for (let n = 0; n < Math.min(46, 26 * R.petal); n++) { const q = petals[n]; q.x -= (q.v * 1.4 + (cx - (G.pcx ?? cx)) / Math.max(dt, .001) * .5) * dt; q.y += q.v * dt; q.a += dt; if (q.x < -40) q.x += VW + 80; if (q.x > VW + 40) q.x -= VW + 80; if (q.y > VH + 30) q.y = -30; petal(q.x, q.y, q.s * .6, q.a, q.i); } G.pcx = cx;

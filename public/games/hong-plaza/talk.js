@@ -2,7 +2,7 @@
 // J／空白／Enter 下一句，T 自動播放，Esc 跳過整段
 import { WHO, STORY, BACK } from './story.js';
 import { drawText, SANS, gem } from './hud.js';
-const RED = new Set(['queen', 'moon', 'fake', 'liar']), TALL = { werewolf: 610, skeleton: 600, goblin: 560, troll: 690, knight: 620, dire: 520, king2: 660, colossus: 680, queen: 600, demon: 660, drake: 560, white: 620, pan: 600, pannet: 420 };
+const RED = new Set(['queen', 'moon', 'fake', 'liar']), TALL = { werewolf: 610, skeleton: 600, goblin: 560, troll: 690, knight: 620, dire: 520, king2: 660, colossus: 680, golem: 680, queen: 600, demon: 660, drake: 560, white: 620, pan: 600, pannet: 420 };
 const ease = u => u * u * (3 - 2 * u);
 export function createTalk({ G, IMG, ctx, VW, VH, Snd, hero, VO }) {
   let L = null, key = '', i = 0, n = 0, hold = 0, done = null, lines = [], tick = 0, a = 0, last = 0, ch = { l: null, r: null };

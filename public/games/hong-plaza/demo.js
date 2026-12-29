@@ -1,7 +1,7 @@
 // 示範模式：index.html?demo=角色/動作 → 不進標題，直接在真的關卡裡重複放那一招（場景、特效、音效都是遊戲本身的）
 // 外層網頁可以用 postMessage({ hong: '角色/動作' }) 換動作，pl=0 不畫紅、hud=0 不畫血條、mute=1 靜音
 Storage.prototype.setItem = () => {};   // 示範不寫存檔，不動到玩家的進度
-let G; const D = 1 / 120, q = new URLSearchParams(location.search), ROOM = { knight: 'throne', werewolf: 'w4', dire: 'w4', king: 's4', king2: 's4', elder: 'g4', troll: 't4', colossus: 't4', demon1: 'd4', demon2: 'd4', demon3: 'd4', drake: 'n1', dtail: 'd7', demon4: 'n3' };
+let G; const D = 1 / 120, q = new URLSearchParams(location.search), ROOM = { knight: 'throne', werewolf: 'w4', dire: 'w4', king: 's4', king2: 's4', elder: 'g4', golem: 'g4', troll: 't4', colossus: 't4', demon1: 'd4', demon2: 'd4', demon3: 'd4', drake: 'n1', dtail: 'd7', demon4: 'n3' };
 const FR = k => /^(wolf|w..|asn|h_.*)$/.test(k) ? 'w4' : /^(bone|arch|axe|bsw|bird|horse)$/.test(k) ? 's4' : /^(gob|gobb|gred|gmage|gxb|grider|giant)$/.test(k) ? 'g4' : /^(brute|tank)$/.test(k) ? 't4' : 'throne';
 const WT = { knight: { slash: .62, wave: .75, charge: .7, leap: .6, rain: .8 }, dtail: { slam: .95, stab: .8, sweep: .8, thorns: .7, burrow: .9, rain: .8 }, drake: { claw: .55, bite: .48, tail: .7, breath: .85, soar: .6, moonfall: .8, wave: .6 }, demon4: { claw: .8, bite: .62, breath: .95, tstab: .85, gust: .8, meteor: .85, pillars: .8, lava: .9 }, _: { gclaw: .85, axes: .6, bite: .45, magma: .75, cut: .52, charge: .72, fist: .8, rake: .7, impale: .65, staff: .5, warp: .42, fballs: .6, firerain: .75, ring: .75, claw: .5, pounce: .55, howl: .9, rush: .62, swipe: .6, leap: .62, smash: .78, blade: .5, blink: .42, slam: .75, sweep: .85, beam: .9 } };
 let id = '', an = '', X = 0, t = 0, busy = 0, room = '', bad = '';
