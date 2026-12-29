@@ -28,6 +28,7 @@ import { extend, rest, createAmbush, backup } from './more.js';
 import { SK, setupRewards, createReward } from './reward.js';
 import { createGallery } from './gallery.js';
 import { createPanther } from './panther.js';
+import { createChain } from './chain.js';
 import { bladesMake, bladesStep, bladesDraw, bladesTime, chargeDraw, chLv, CH } from './blades.js';
 import { tigerMake, tigerStep, tigerDraw, tigerFront, RUSH, FIRE, REACH } from './tiger.js';
 import { riftMake, riftStep, riftDraw, riftPost, LEN as RLEN } from './rift.js';
@@ -108,7 +109,7 @@ const fresh = () => ({ x: 160, y: 600, vx: 0, vy: 0, dir: 1, hp: 100, max: 100, 
 function enter(id, at, dir = 1) {
   const D = ROOMS[id]; R = { id, ...D, doors: D.doors.map(d => ({ ...d, x: d.gate ? Math.min(d.x, D.w - 132) : d.x, o: 0 })), bars: D.S.filter(s => s[4]?.startsWith('bar:')).map(s => ({ s, o: G.flags[s[4].slice(4)] ? 1 : 0, snd: G.flags[s[4].slice(4)] })), H: beasts.setup(D), S: D.S.filter(s => !(s[4] === 'wall' && G.flags[wallKey(id, s)]) && !(s[4]?.startsWith('bar:') && G.flags[s[4].slice(4)])), P: D.P.map(p => ({ m: p[6], px: p[0], py: p[1], x: p[0], y: p[1], w: p[2], bx: p[0], by: p[1], ax: p[3] || 0, ay: p[4] || 0, T: p[5] || 0 })), t: 0 };
   G.room = R; P.x = at[0]; P.y = at[1]; P.dir = dir; P.vx = P.vy = 0; P.act = null; P.dash = 0; P.on = null; P.safe = null; P.carry = 0;
-  G.fx = []; G.shots = []; G.drops = []; G.texts = []; G.boss = null;
+  G.fx = []; G.shots = []; G.drops = []; G.texts = []; G.boss = null; CHN.reset();
   G.foes = D.foes.filter(f => !(f[3] && G.flags[id + f[3]])).map(f => spawn(...f));
   G.items = D.items.filter(i => !G.flags[id + i[0] + i[1]] && !(i[0] === 'skill' && RW.has(i[3])) && !(i[0] === 'rift' && (G.flags['rift_' + id] || G.replay)) && !(i[0] === 'relic' && G.flags.relic)).map(i => ({ k: i[0], x: i[1], y: i[2], v: i[3], t: rnd(0, 6) }));
   G.fade = 1; G.title = 3.2; RW.enter(id); PAN.enter(R); cam(1, true); Snd.music(D.boss && !G.bossSeen ? null : D.music);
@@ -172,7 +173,7 @@ const CRY = f => { const k = f.kind || f.k; return MAT(f) === 'bone' ? 'rattle' 
 G.cry = f => { const c = CRY(f); if (c) Snd.fx(c, f.x, f.mini || f.kind ? .9 : .6); };
 function hitFoe(f, dmg, dir, launch) {
   const mat = MAT(f); if (mat) Snd.fx(mat, f.x, dmg > 15 ? .9 : .6);
-  dmg *= (G.ch > 4 && G.mode === 'play' ? 1.15 : 1) * (1 + .03 * (G.pw || 0)); RW.hit(); if (f.guard && dir === -f.dir && !/act|rest|stun/.test(f.st) && dmg < 60) { dmg *= .4; text(f.x + f.dir * 40, f.y - f.h * .6, '擋', '#bfe4ff', 26); Snd.fx('parry'); } f.hp -= dmg; f.flash = .12; const b = foeBox(f); burst(f.x, (b[1] + b[3]) / 2, dmg); text(f.x, b[1] - 8, Math.round(dmg), '#ffd9a8');
+  dmg *= (G.ch > 4 && G.mode === 'play' ? 1.15 : 1) * (1 + .03 * (G.pw || 0)); RW.hit(); if (f.guard && dir === -f.dir && !/act|rest|stun/.test(f.st) && dmg < 60) { dmg *= .4; text(f.x + f.dir * 40, f.y - f.h * .6, '擋', '#bfe4ff', 26); Snd.fx('parry'); } f.hp -= dmg; f.flash = .12; const b = foeBox(f); burst(f.x, (b[1] + b[3]) / 2, dmg); CHN.hit(f.x - G.cam.x, b[1] - 8 - G.cam.y, dmg, G.rift ? 2 : /ult/.test(P.act || '') ? 1 : 0, SET.num);
   if (f !== G.boss && !(f.hv && (f.st === 'wind' || f.st === 'act' || dmg < 12))) { f.st = 'stun'; f.t = .34; f.vx = dir * (f.hv ? 60 : f.k === 'soldier' || f.gd ? 190 : 260); if (launch) f.vy = f.hv ? -120 : -430; else if (f.k === 'bat') f.vy = -60; }
   if (f.hp <= 0 && f !== G.boss) { f.dead = 1; const ko = hasPose('ko_' + f.k) ? f.k : f.fly ? '' : /goblin|wolf|werewolf|skeleton|troll/.exec([f.r, f.body, f.m, f.k].join())?.[0]; if (ko) (G.lie ||= []).push({ k: ko === 'wolf' ? 'werewolf' : ko, x: f.x, y: f.y, dir: f.dir, h: f.gd ? f.h : f.dh || f.h, t: 0, g: hasPose('ko_' + f.k) ? 0 : f.gear, m: f.m }); beasts.killed(f); RW.kill(); G.cry(f); if (!CRY(f)) Snd.fx('break', f.x); G.fx.push({ k: 'impact', x: f.x, y: (b[1] + b[3]) / 2, s: 300, t: 0, T: .5 }); for (let i = 0; i < 22; i++) ember(f.x + rnd(-30, 30), rnd(b[1], b[3])); if (Math.random() < .36) drop(f.x, b[1] + 30, Math.random() < .3 ? 'heart' : 'energy'); }
 }
@@ -205,7 +206,7 @@ function updBoss(b, dt) {
   b.vy += GRAV * dt; b.y += b.vy * dt; if (b.y > 600) { b.y = 600; b.vy = 0; } b.x = clamp(b.x + b.vx * dt, 110, 1790); b.tilt = lerp(b.tilt, tilt, 1 - Math.exp(-8 * dt));
   if (b.st !== 'stagger' && hitBox([b.x - 40, b.y - 240, b.x + 40, b.y], plBox())) hurt(10, Math.sign(dx) || 1);
 }
-function hitBoss(b, dmg, dir) { if (b.dead || b.wait > 0 || beasts.rushed(b)) return; if (b.form === 4 && (b.st === 'rest' || b.st === 'wind')) dmg *= 1.25; hitFoe(b, b.st === 'stagger' ? dmg * 1.4 : dmg, dir); if (b.st !== 'stagger') { b.poise += dmg; if (b.poise > (b.lim || 170) && !b.st.startsWith('leap') && !(b.kind && b.st === 'act')) { b.st = 'stagger'; b.t = 2.2; text(b.x, b.y - 320, '破綻！', '#fff', 34); Snd.fx('break'); G.slow = .5; drop(b.x - b.dir * 160, 420, 'heart'); } }
+function hitBoss(b, dmg, dir) { if (b.dead || b.wait > 0 || beasts.rushed(b)) return; if (b.form === 4 && (b.st === 'rest' || b.st === 'wind')) dmg *= 1.25; hitFoe(b, b.st === 'stagger' ? dmg * 1.4 : dmg, dir); if (b.st !== 'stagger') { b.poise += dmg; if (b.poise > (b.lim || 170) && !b.st.startsWith('leap') && !(b.kind && b.st === 'act')) { b.st = 'stagger'; b.t = 2.2; CHN.word(b.x - G.cam.x, b.y - 320 - G.cam.y, '破綻！'); Snd.fx('break'); G.slow = .5; drop(b.x - b.dir * 160, 420, 'heart'); } }
   if (b.hp <= 0 && b.kind) return bossDown(b);
   if (b.hp <= 0 && G.replay) { b.dead = 1; b.hp = 0; G.foes = []; G.shots = []; G.slow = 1.2; G.shake = 26; P.inv = 9; G.down = { b, t: 0 }; Snd.music(null); Snd.fx('big'); for (let i = 0; i < 60; i++) ember(b.x + rnd(-90, 90), b.y - rnd(0, 300)); G.after = { t: 1.7, f: () => REC.win() }; return; }
   if (b.hp <= 0) { b.dead = 1; b.hp = 0; G.foes = []; G.mode = 'cut'; G.flags.clear = 1; Snd.music(null); Snd.fx('big'); Snd.music('finisher'); seq(['finisher'], () => { Snd.music(null); G.mode = 'play'; talk.start('throne_end', () => chapterClear(G.ch)); }); } }
@@ -242,6 +243,7 @@ function chapter(i, had = 0, L) { const q = had ? G.cp || {} : {}, kp = { pan: q
 function ending(ng) { G.boss = null; if (ng) { prog.set(8); Snd.music('ending'); G.mode = 'end'; store.set(null); return menu(`<h1>金色的月亮</h1><h2>金月龍回到月亮背面，繼續睡了。<br>遊玩時間 ${Math.floor(G.t / 60)} 分 ${Math.floor(G.t % 60)} 秒</h2>`, [['回標題', title], ['劇情迴廊', () => GAL.open(8)]]); }  Snd.music('ending'); G.mode = 'end'; video.play('ending', () => { Snd.music(null); store.set(null); prog.set(7); menu(`<h1>月之女王</h1><h2>天亮了。鐘聲重新響起，鴿子回到廣場。<br>遊玩時間 ${Math.floor(G.t / 60)} 分 ${Math.floor(G.t % 60)} 秒</h2>`, [['進入二周目', () => dress(() => chapter(NG), title)], ['回標題', () => title()], ['劇情迴廊', () => GAL.open(7)]]); }); }
 
 // ---------- 效果 ----------
+const CHN = createChain();
 const text = (x, y, s, c = '#fff', z = 22) => (SET.num || !/^-?\d+$/.test(s)) && G.texts.push({ x, y, s, c, z, t: .8 });
 const ember = (x, y) => G.parts.length < 260 && G.parts.push({ k: 'e', x, y, vx: rnd(-150, 150), vy: rnd(-240, 40), t: rnd(.4, 1), r: rnd(1.5, 4) });
 function burst(x, y, d) { G.fx.push({ k: 'impact', x, y, s: 150 + d * 7, t: 0, T: .34, rot: rnd(0, 6) }); for (let i = 0; i < 10; i++) ember(x, y); G.stop = Math.max(G.stop, d > 15 ? .09 : d < 7 ? .012 : .05); G.shake = Math.max(G.shake, d > 15 ? 9 : 4); Snd.fx(d > 15 ? 'big' : 'hit', x, d < 7 ? .55 : 1); if (P && d) { const k = d > 15 ? 1 : d < 7 ? .3 : .6; P.rk = Math.max(P.rk || 0, k); if (!hrig) rig.jolt(k); } }
@@ -527,6 +529,7 @@ function draw(dt) {
   ctx.textAlign = 'center'; for (const t of G.texts) { ctx.globalAlpha = Math.min(1, t.t * 3); drawText(ctx, t.s, t.x, t.y, { z: t.z, w: 900, col: t.c, align: 'center', line: 5 }); } ctx.globalAlpha = 1;
   ctx.restore(); scene.front(R, cx, cy, dt); if (G.rift) riftPost(ctx, IMG, G.rift, G.rift.tg[0].x - cx, G.rift.tg[0].y - G.rift.tg[0].h * .55 - cy, VW, VH, DPR);
   for (let n = 0; n < Math.min(46, 26 * R.petal); n++) { const q = petals[n]; q.x -= (q.v * 1.4 + (cx - (G.pcx ?? cx)) / Math.max(dt, .001) * .5) * dt; q.y += q.v * dt; q.a += dt; if (q.x < -40) q.x += VW + 80; if (q.x > VW + 40) q.x -= VW + 80; if (q.y > VH + 30) q.y = -30; petal(q.x, q.y, q.s * .6, q.a, q.i); } G.pcx = cx;
+  if (G.boss?.dead && !G.boss.chk) { G.boss.chk = 1; CHN.ko(); } CHN.step(dt); if (G.run) G.run.mc = Math.max(G.run.mc || 0, CHN.n); if (G.mode === 'talk' || G.card) CHN.reset(); else CHN.draw(ctx);
   hud(); RW.hud(); if (!G.tut) PAN.hud(); RW.card(); if (G.morph > 0) { ctx.fillStyle = `rgba(255,${G.morph > 1.2 ? 235 : 40},${G.morph > 1.2 ? 225 : 60},${Math.min(.9, G.morph * .55)})`; ctx.fillRect(0, 0, VW, VH); } if (G.mode === 'talk') talk.draw(); if (G.fade > 0) { ctx.fillStyle = `rgba(5,0,3,${G.fade})`; ctx.fillRect(0, 0, VW, VH); }
 }
 const fxHit = (x, y, s) => { G.fx.push({ k: 'impact', x, y, s, t: 0, T: .34, rot: rnd(0, 6) }); for (let i = 0; i < 10; i++) ember(x, y); };
