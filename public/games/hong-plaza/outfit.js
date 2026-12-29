@@ -1,5 +1,5 @@
 // 紅的兩套服裝：功夫紅（拳腳系）、羽毛禮服紅（法師系）。招式沿用同一組按鍵，各有自己的招式表
-import { flipOn } from './moves.js?v=79';
+import { flipOn } from './moves.js?v=80';
 export const DATA = {}, OUT = ['kungfu', 'feather'], KEYOF = { kungfu: 'kf', feather: 'fd' };
 export const HEROES = { hong: '原版紅', kungfu: '功夫紅', feather: '羽毛禮服紅' };
 export async function loadOutfits(load, V) { await Promise.all(OUT.flatMap(n => { const k = KEYOF[n]; return [fetch(`art/outfit/${k}.json${V}`).then(r => r.json()).then(d => { DATA[n] = d; }), ...['', '_head', '_shot'].map(s => load(`o_${n}${s}`, `art/outfit/${k}${s}.webp${V}`))]; }).concat([['sword', 'sword'], ['plume', 'feather']].map(([a, b]) => load('o_feather_' + a, `art/outfit/fd_${b}.webp${V}`)), load('o_kungfu_tiger', `art/outfit/kf_tiger.webp${V}`))); }

@@ -1,40 +1,40 @@
 // 紅・惡魔來襲的廣場 —— 哥德風橫向探索動作關卡（劇情與演出取自同名 MV）
-import { isTouch } from './device.js?v=79';
-import { admin, initAdmin, verMark } from './admin.js?v=79';
-import { Rig, mix } from './rig.js?v=79';
-import { CLIPS as CL0, clipPose, LOCO, stepRate, TUCK, flipOn, flipTick, flipDraw } from './moves.js?v=79';
-import { whirl } from './whirl.js?v=79';
-import { handstand, standing } from './handstand.js?v=79';
-import { stride, solve, drawLeg, loadLegs, sideLegs } from './walk.js?v=79';
-import { ROOMS } from './level.js?v=79';
-import { STAGES, CHAPTERS, chapterOf } from './stages.js?v=79';
-import { DOJO, createTutor } from './tutor.js?v=79';
-import { createRecall } from './recall.js?v=79';
-import { createBeasts, KIND } from './beasts.js?v=79';
-import { createTalk } from './talk.js?v=79';
-import { createVoice } from './voice.js?v=79';
-import { HOOK } from './story.js?v=79';
-import { createTouch } from './touch.js?v=79';
-import { loadPose, hasPose, lordDraw, lordCut, koDraw } from './pose.js?v=79';
-import { createSiege } from './siege.js?v=79';
-import { createScene } from './scene.js?v=79';
-import { createPvp, CHARS, HELP } from './pvp.js?v=79';
-import { loadFoes, drawBat } from './foes.js?v=79';
-import { cloth, limb, loadKin, gearDown } from './kin.js?v=79';
-import { createTitle } from './title.js?v=79'; import { loadLive } from './live.js?v=79'; import { createLoading } from './loading.js?v=79';
-import { createSave } from './save.js?v=79';
-import { createSystem, SET, hurtK, shakeK, cap, padTip } from './system.js?v=79';
-import { drawGate, drawDoor, stepGates } from './gate.js?v=79';
-import { extend, rest, createAmbush, backup } from './more.js?v=79';
-import { SK, setupRewards, createReward } from './reward.js?v=79';
-import { createGallery } from './gallery.js?v=79';
-import { createPanther } from './panther.js?v=79';
-import { createChain } from './chain.js?v=79';
-import { bladesMake, bladesStep, bladesDraw, bladesTime, chargeDraw, chLv, CH } from './blades.js?v=79';
-import { tigerMake, tigerStep, tigerDraw, tigerFront, RUSH, FIRE, REACH } from './tiger.js?v=79';
-import { riftMake, riftStep, riftDraw, riftPost, LEN as RLEN } from './rift.js?v=79';
-import { OUT, HEROES, MOVES, NAMES, SHORT, tip, loadOutfits, outfitRig, drawShot } from './outfit.js?v=79';
-import { vitals, bossBar, keycap, gem, hint, drawText, title as bigTitle } from './hud.js?v=79';
+import { isTouch } from './device.js?v=80';
+import { admin, initAdmin, verMark } from './admin.js?v=80';
+import { Rig, mix } from './rig.js?v=80';
+import { CLIPS as CL0, clipPose, LOCO, stepRate, TUCK, flipOn, flipTick, flipDraw } from './moves.js?v=80';
+import { whirl } from './whirl.js?v=80';
+import { handstand, standing } from './handstand.js?v=80';
+import { stride, solve, drawLeg, loadLegs, sideLegs } from './walk.js?v=80';
+import { ROOMS } from './level.js?v=80';
+import { STAGES, CHAPTERS, chapterOf } from './stages.js?v=80';
+import { DOJO, createTutor } from './tutor.js?v=80';
+import { createRecall } from './recall.js?v=80';
+import { createBeasts, KIND } from './beasts.js?v=80';
+import { createTalk } from './talk.js?v=80';
+import { createVoice } from './voice.js?v=80';
+import { HOOK } from './story.js?v=80';
+import { createTouch } from './touch.js?v=80';
+import { loadPose, hasPose, lordDraw, lordCut, koDraw } from './pose.js?v=80';
+import { createSiege } from './siege.js?v=80';
+import { createScene } from './scene.js?v=80';
+import { createPvp, CHARS, HELP, UNLOCK, pkCast, pkNew } from './pvp.js?v=80';
+import { loadFoes, drawBat } from './foes.js?v=80';
+import { cloth, limb, loadKin, gearDown } from './kin.js?v=80';
+import { createTitle } from './title.js?v=80'; import { loadLive } from './live.js?v=80'; import { createLoading } from './loading.js?v=80';
+import { createSave } from './save.js?v=80';
+import { createSystem, SET, hurtK, shakeK, cap, padTip } from './system.js?v=80';
+import { drawGate, drawDoor, stepGates } from './gate.js?v=80';
+import { extend, rest, createAmbush, backup } from './more.js?v=80';
+import { SK, setupRewards, createReward } from './reward.js?v=80';
+import { createGallery } from './gallery.js?v=80';
+import { createPanther } from './panther.js?v=80';
+import { createChain } from './chain.js?v=80';
+import { bladesMake, bladesStep, bladesDraw, bladesTime, chargeDraw, chLv, CH } from './blades.js?v=80';
+import { tigerMake, tigerStep, tigerDraw, tigerFront, RUSH, FIRE, REACH } from './tiger.js?v=80';
+import { riftMake, riftStep, riftDraw, riftPost, LEN as RLEN } from './rift.js?v=80';
+import { OUT, HEROES, MOVES, NAMES, SHORT, tip, loadOutfits, outfitRig, drawShot } from './outfit.js?v=80';
+import { vitals, bossBar, keycap, gem, hint, drawText, title as bigTitle } from './hud.js?v=80';
 
 ROOMS.dojo = DOJO; Object.assign(ROOMS, STAGES); extend(ROOMS, CHAPTERS); rest(ROOMS); setupRewards(ROOMS, CHAPTERS);
 const VW = 1280, VH = 720, HS = .088, HIPY = 1222 * HS, GRAV = 2100;
@@ -247,7 +247,7 @@ function dragonRoom(id, b, key) {
 }
 function chapterClear(i) {
   const c = CHAPTERS[i], n = CHAPTERS[i + 1]; if (!n || n.ng) return ending(!n); if (i + 1 < NG) prog.set(i + 1); const had = c.siege ? G.cp?.max || 0 : P?.max || 0; G.mode = 'clear'; Snd.music(null); Snd.fx('bell');
-  menu(`<h1>得到「${c.pow[0]}」</h1><h2>${c.pow[1]}<br>打倒了${c.boss}${c.rooms ? `<br>隱藏門　${RW.found(i).join('／')}` : ''}${HOOK[i] ? `<br><br><b style="color:#ff9aab;font-weight:500">${HOOK[i]}</b>` : ''}</h2>`, [['前往' + n.n, () => chapter(i + 1, had)], ['換裝再前往', () => dress(() => chapter(i + 1, had), () => chapterClear(i))], ['回標題', title]]);
+  menu(`<h1>得到「${c.pow[0]}」</h1><h2>${c.pow[1]}<br>打倒了${c.boss}${pkTip(i)}${c.rooms ? `<br>隱藏門　${RW.found(i).join('／')}` : ''}${HOOK[i] ? `<br><br><b style="color:#ff9aab;font-weight:500">${HOOK[i]}</b>` : ''}</h2>`, [['前往' + n.n, () => chapter(i + 1, had)], ['換裝再前往', () => dress(() => chapter(i + 1, had), () => chapterClear(i))], ['回標題', title]]);
 }
 const NG = CHAPTERS.findIndex(c => c.ng);   // prog 7＝打完一周目，標題會多出二周目
 const prog = { get() { if (admin.on()) return 9; try { return +localStorage.getItem('hong-plaza-prog') || 0; } catch { return 0; } }, set(v) { try { if (v > (+localStorage.getItem('hong-plaza-prog') || 0)) localStorage.setItem('hong-plaza-prog', v); } catch {} } };
@@ -255,7 +255,7 @@ const prog = { get() { if (admin.on()) return 9; try { return +localStorage.getI
 // 接著玩下一章時，前一章撿到的體力上限要一起帶過去
 const baseMax = i => 100 + (i > 0 ? 10 : 0) + (i > 1 ? 5 : 0) + (i > 2 ? 10 : 0) + (i > 4 ? 15 : 0) + (i > 5 ? 20 : 0);
 function chapter(i, had = 0, L) { const q = had ? G.cp || {} : {}, kp = { pan: q.pan ?? (i > 1 ? 1 : 0), learn: L ?? !!q.learn, pw: q.pw || 0, sec: q.sec || [] }, c = CHAPTERS[i], max = Math.max(baseMax(i), had ? had + baseMax(i) - baseMax(i - 1) : 0); G.ch = i; if (c.siege) { G.pw = kp.pw; G.cp = { siege: 1, max, ...kp, flags: {}, t: G.t, hero, at: Date.now() }; store.set(G.cp); ui.className = 'hide'; siege.begin(max); return; } const cp = { room: c.start[0], x: c.start[1], y: c.start[2], flags: {}, max, ...kp, t: G.t, hero, at: Date.now() }; store.set(cp); G.run = null; start(cp); }
-function ending(ng) { G.boss = null; if (ng) { prog.set(8); Snd.music('ending'); G.mode = 'end'; store.set(null); return menu(`<h1>金色的月亮</h1><h2>金月龍回到月亮背面，繼續睡了。<br>遊玩時間 ${Math.floor(G.t / 60)} 分 ${Math.floor(G.t % 60)} 秒</h2>`, [['回標題', title], ['劇情迴廊', () => GAL.open(8)]]); }  Snd.music('ending'); G.mode = 'end'; video.play('ending', () => { Snd.music(null); store.set(null); prog.set(7); menu(`<h1>月之女王</h1><h2>天亮了。鐘聲重新響起，鴿子回到廣場。<br>遊玩時間 ${Math.floor(G.t / 60)} 分 ${Math.floor(G.t % 60)} 秒</h2>`, [['進入二周目', () => dress(() => chapter(NG), title)], ['回標題', () => title()], ['劇情迴廊', () => GAL.open(7)]]); }); }
+function ending(ng) { G.boss = null; if (ng) { prog.set(8); Snd.music('ending'); G.mode = 'end'; store.set(null); return menu(`<h1>金色的月亮</h1><h2>金月龍回到月亮背面，繼續睡了。<br>遊玩時間 ${Math.floor(G.t / 60)} 分 ${Math.floor(G.t % 60)} 秒</h2>`, [['回標題', title], ['劇情迴廊', () => GAL.open(8)]]); }  Snd.music('ending'); G.mode = 'end'; video.play('ending', () => { Snd.music(null); store.set(null); prog.set(7); menu(`<h1>月之女王</h1><h2>天亮了。鐘聲重新響起，鴿子回到廣場。<br>遊玩時間 ${Math.floor(G.t / 60)} 分 ${Math.floor(G.t % 60)} 秒${pkTip(6)}</h2>`, [['進入二周目', () => dress(() => chapter(NG), title)], ['回標題', () => title()], ['劇情迴廊', () => GAL.open(7)]]); }); }
 
 // ---------- 效果 ----------
 const CHN = createChain();
@@ -582,9 +582,10 @@ let TT = null;
 // 選角：整個畫面是斜切的角色欄，按鈕透明地疊在欄位上
 function picker(name, ks, f, cur, back) { const bs = menu('', [...ks.map(k => [TT.WHO[k].n, () => f(k)]), ['返回', back]]); ui.className = 'ttl pick'; ks.forEach((k, i) => { bs[i].dataset.i = i; bs[i].className = 'm slotc'; }); TT.pick(ks, Math.max(0, ks.indexOf(cur)), name, bs); bs[Math.max(0, ks.indexOf(cur))].focus(); }
 const again = () => { ui.className = 'hide'; };
-function pkMenu() { if (G.mode !== 'title') title(); menu('<h1>PK 對戰</h1><h2>三戰兩勝。1P 和電腦打，2P 兩個人用同一台電腦對打。</h2>', [['1P　對電腦', () => pkLevel()], ['2P　雙人對打', () => pkChar(0, 0, [])], ['返回', title]]); }
+const pkTip = i => pkNew(i) ? `<br>「${CHARS[pkNew(i)].n}」加入 PK 對戰` : '';
+function pkMenu() { if (G.mode !== 'title') title(); menu(`<h1>PK 對戰</h1><h2>三戰兩勝。1P 和電腦打，2P 兩個人用同一台電腦對打。${pkCast(prog.get()).length < Object.keys(CHARS).length ? '<br>在劇情裡往前打，會有更多角色加入。' : ''}</h2>`, [['1P　對電腦', () => pkLevel()], ['2P　雙人對打', () => pkChar(0, 0, [])], ['返回', title]]); }
 function pkLevel() { menu('<h1>選擇難度</h1><h2>電腦對手的強度</h2>', [...['輕鬆', '普通', '困難'].map((n, l) => [n, () => pkChar(1, l, [])]), ['返回', pkMenu]]); }
-function pkChar(cpu, lv, got) { const i = got.length; picker(i ? (cpu ? '選擇對手' : '2P 選角色') : '1P 選角色', Object.keys(CHARS), c => { const g = [...got, c]; if (g.length < 2) return pkChar(cpu, lv, g); again(); pvp.M.bg = ['bg_plaza', 'bg_hall', 'bg_tower'][Math.random() * 3 | 0]; pvp.begin(cpu, g, lv); }, i ? 'knight' : hero, pkMenu); }
+function pkChar(cpu, lv, got) { const i = got.length; picker(i ? (cpu ? '選擇對手' : '2P 選角色') : '1P 選角色', pkCast(prog.get()), c => { const g = [...got, c]; if (g.length < 2) return pkChar(cpu, lv, g); again(); pvp.M.bg = ['bg_plaza', 'bg_hall', 'bg_tower'][Math.random() * 3 | 0]; pvp.begin(cpu, g, lv); }, i ? pkCast(prog.get()).filter(c => c in UNLOCK).sort((a, b) => UNLOCK[a] - UNLOCK[b]).pop() || (got[0] === 'kungfu' ? 'hong' : 'kungfu') : hero, pkMenu); }
 const moves5 = h => { const n = NAMES[h] || NAMES.hong; if (!n.check) return `${n.atk} J　跳 空白鍵　閃避 L　${n.storm} U　${n.mill} I　${n.hyaku} H　大招「${n.ult}」O`; return `${n.atk} J　${n.sweep} ↓＋J　跳 空白鍵　${n.check} E　閃避 L　${n.storm} U　${n.mill} I　${n.hyaku} H　大招 O`; };
 // 開新關卡前先選服裝；選完才開始
 function dress(go, back) { G.mode = 'title'; picker('選擇服裝', Object.keys(HEROES), h => { setHero(h, 1); go(); }, hero, back); }

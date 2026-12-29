@@ -1,24 +1,27 @@
-import { shakeK } from './system.js?v=79';
+import { shakeK } from './system.js?v=80';
 // PK 對戰：1P 對電腦，或同一台電腦 2P 對打。三戰兩勝，往後走＝防禦
-import { Rig, mix } from './rig.js?v=79';
-import { CLIPS, clipPose, LOCO, stepRate, TUCK, flipOn, flipTick, flipDraw } from './moves.js?v=79';
-import { whirl } from './whirl.js?v=79';
-import { handstand, standing } from './handstand.js?v=79';
+import { Rig, mix } from './rig.js?v=80';
+import { CLIPS, clipPose, LOCO, stepRate, TUCK, flipOn, flipTick, flipDraw } from './moves.js?v=80';
+import { whirl } from './whirl.js?v=80';
+import { handstand, standing } from './handstand.js?v=80';
 const FLOOR = 600, W = 1500, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), rnd = (a, b) => a + Math.random() * (b - a);
 const hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
-import { vitals, gem, drawText, title, SERIF } from './hud.js?v=79';
-import { FoeRig } from './foes.js?v=79';
-import { ink, slam } from './ink.js?v=79';
-import { hasPose, lordDraw, lordCut, koDraw } from './pose.js?v=79';
-import { bladesMake, bladesStep, bladesDraw, bladesTime, chargeDraw, chLv, CH } from './blades.js?v=79';
-import { riftMake, riftStep, riftDraw, riftPost } from './rift.js?v=79';
-import { tigerMake, tigerStep, tigerDraw } from './tiger.js?v=79';
-import { SHOT, HITS, LAST, LEN, shotDraw, fxDraw, skyDraw, ultDraw } from './mob.js?v=79';
-import { isTouch } from './device.js?v=79';
-import { OUT, MOVES, NAMES, outfitRig, weakText, drawShot } from './outfit.js?v=79';
+import { vitals, gem, drawText, title, SERIF } from './hud.js?v=80';
+import { FoeRig } from './foes.js?v=80';
+import { ink, slam } from './ink.js?v=80';
+import { hasPose, lordDraw, lordCut, koDraw } from './pose.js?v=80';
+import { bladesMake, bladesStep, bladesDraw, bladesTime, chargeDraw, chLv, CH } from './blades.js?v=80';
+import { riftMake, riftStep, riftDraw, riftPost } from './rift.js?v=80';
+import { tigerMake, tigerStep, tigerDraw } from './tiger.js?v=80';
+import { SHOT, HITS, LAST, LEN, shotDraw, fxDraw, skyDraw, ultDraw } from './mob.js?v=80';
+import { isTouch } from './device.js?v=80';
+import { OUT, MOVES, NAMES, outfitRig, weakText, drawShot } from './outfit.js?v=80';
 const cx = c => c.cx || c.hit[1];                                             // 連段可以接下一招的時間
 export const CHARS = { hong: { n: '紅', w: 40, h: 160, sp: 330, hp: 100, red: 1 }, kungfu: { n: '功夫紅', w: 40, h: 160, sp: 330, hp: 100, red: 1 }, feather: { n: '羽毛禮服紅', w: 40, h: 160, sp: 300, hp: 82, red: 1 }, knight: { n: '深淵惡魔騎士', w: 92, h: 250, sp: 215, hp: 108, big: 1, top: 345 },
   werewolf: { n: '狼人', w: 62, h: 190, sp: 265, hp: 92, art: 208 }, skeleton: { n: '骷髏', w: 48, h: 182, sp: 300, hp: 82, art: 190 }, troll: { n: '巨魔', w: 130, h: 300, sp: 130, hp: 135, art: 356, big: 1 }, goblin: { n: '哥布林', w: 46, h: 118, sp: 345, hp: 80, art: 128 }, demon: { n: '血月惡魔', w: 84, h: 245, sp: 255, hp: 104, big: 1, top: 330 } };
+// 大王要在劇情裡打贏那一章才加入 PK：值＝第幾章（從 0 起算）
+export const UNLOCK = { knight: 0, werewolf: 1, skeleton: 2, goblin: 3, troll: 4, demon: 6 };
+export const pkCast = prog => Object.keys(CHARS).filter(c => !(c in UNLOCK) || prog > UNLOCK[c]), pkNew = ch => Object.keys(UNLOCK).find(c => UNLOCK[c] === ch);
 // 紅學姐大戰5男：出場順序、五連戰血量、弱點（那一招傷害 1.7 倍）、出手後的空檔
 export const FIVE = [['knight', 84, null, '連段三下以上', .55], ['werewolf', 72, ['kick2'], '迴旋踢　連踢第二下', .55], ['goblin', 66, ['sweep'], '掃腿　蹲下＋踢', .35], ['troll', 130, ['air', 'dive'], '空中飛踢', .6], ['demon', 125, ['kick3', 'hyakuEnd'], '上踢　連踢第三下', .4]];
 const LORD = c => c === 'knight' || c === 'demon';                          // 不用怪物骨架、整張畫的兩個大魔王
