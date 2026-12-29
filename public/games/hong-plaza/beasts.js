@@ -1,9 +1,9 @@
 // 故事關卡用的敵人、機關、四位關主與血月惡魔（三階段）
-import { hasPose, lordDraw, lordCut, poseDraw } from './pose.js?v=78';
-import { foeRig } from './foes.js?v=78';
-import { createDragon } from './dragon.js?v=78';
-import { createDrake } from './drake.js?v=78';
-import { KIN, drawKin, equip, gearImg, guardArm, armsOf } from './kin.js?v=78';
+import { hasPose, lordDraw, lordCut, poseDraw } from './pose.js?v=79';
+import { foeRig } from './foes.js?v=79';
+import { createDragon } from './dragon.js?v=79';
+import { createDrake } from './drake.js?v=79';
+import { KIN, drawKin, equip, gearImg, guardArm, armsOf } from './kin.js?v=79';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), rnd = (a, b) => a + Math.random() * (b - a), hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 const ART = { werewolf: 208, skeleton: 190, troll: 356, goblin: 128 };
 // 小怪：m 用哪副骨架、k 縮放、spd 走速、wind 出手前停多久、rch 打得到的距離、sp 出手時往前衝

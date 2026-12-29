@@ -1,5 +1,5 @@
 // 紅的招式：關鍵姿勢＋補間（只用腳攻擊；一輪連段最多三腳）
-import { pose, mix, facing } from './rig.js?v=78';
+import { pose, mix, facing } from './rig.js?v=79';
 const K = (t, o) => [t, pose(o)];
 const GUARD = { fist: 1, lean: 6, aFu: 28, aFl: 105, aBu: 42, aBl: 118 };           // 手只做平衡，不出招
 export const CLIPS = {

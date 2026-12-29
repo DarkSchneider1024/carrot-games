@@ -1,6 +1,6 @@
 // 連段演出：右側大連段數字、評語、總傷害，和打中敵人跳出來的傷害數字。座標用 1280×720 的畫面座標
-import { SERIF, SANS } from './hud.js?v=78';
-import { isTouch } from './device.js?v=78';
+import { SERIF, SANS } from './hud.js?v=79';
+import { isTouch } from './device.js?v=79';
 const { min, max, exp, sin, cos, PI, random, floor, round } = Math, rnd = (a, b) => a + random() * (b - a), clamp = (v, a = 0, b = 1) => min(b, max(a, v));
 const RANK = [[60, '無雙', ['#fff', '#ffd0ff', '#ff3d8b', '#7a0f5a']], [35, '狂暴', ['#fff6d8', '#ffb347', '#ff3b2e', '#8c0a1c']], [18, '猛烈', ['#fffdf0', '#ffe08a', '#ff9a2e', '#a8420c']], [8, '漂亮', ['#ffffff', '#ffe9c0', '#f2b65a', '#8a5a1e']], [0, '', ['#ffffff', '#fff3e6', '#e8c9b0', '#6d4a3c']]];
 export function createChain(o = {}) {

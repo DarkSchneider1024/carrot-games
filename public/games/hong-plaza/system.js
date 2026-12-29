@@ -1,4 +1,4 @@
-import { isTouch } from './device.js?v=78';
+import { isTouch } from './device.js?v=79';
 // 系統：設定（音量、難度、畫面）、手把、選單方向鍵、地圖、看影片
 const { min, max, abs, floor, ceil, sin, PI } = Math, clamp = (v, a, b) => min(b, max(a, v));
 const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };

@@ -1,5 +1,5 @@
 // 紅的兩套服裝：功夫紅（拳腳系）、羽毛禮服紅（法師系）。招式沿用同一組按鍵，各有自己的招式表
-import { flipOn } from './moves.js?v=78';
+import { flipOn } from './moves.js?v=79';
 export const DATA = {}, OUT = ['kungfu', 'feather'], KEYOF = { kungfu: 'kf', feather: 'fd' };
 export const HEROES = { hong: '原版紅', kungfu: '功夫紅', feather: '羽毛禮服紅' };
 export async function loadOutfits(load, V) { await Promise.all(OUT.flatMap(n => { const k = KEYOF[n]; return [fetch(`art/outfit/${k}.json${V}`).then(r => r.json()).then(d => { DATA[n] = d; }), ...['', '_head', '_shot'].map(s => load(`o_${n}${s}`, `art/outfit/${k}${s}.webp${V}`))]; }).concat([['sword', 'sword'], ['plume', 'feather']].map(([a, b]) => load('o_feather_' + a, `art/outfit/fd_${b}.webp${V}`)), load('o_kungfu_tiger', `art/outfit/kf_tiger.webp${V}`))); }
@@ -41,6 +41,9 @@ export const MOVES = {
   },
 };
 export const NAMES = {
+  knight: { atk: '三連斬', storm: '深淵震波', mill: '躍空重斬', hyaku: '突進斬', ult: '深淵解放' }, demon: { atk: '三連斬', storm: '血潮震波', mill: '躍空血斬', hyaku: '血影突進', ult: '血月天罰' },
+  werewolf: { atk: '爪擊', storm: '裂空爪', mill: '飛撲', hyaku: '狂奔撕裂', ult: '血月狂獵' }, skeleton: { atk: '揮斬', storm: '飛骨', mill: '跳躍劈砍', hyaku: '突刺', ult: '白骨墓場' },
+  troll: { atk: '重拳', storm: '震地', mill: '巨人跳壓', hyaku: '蠻牛衝撞', ult: '天崩落石' }, goblin: { atk: '揮刀', storm: '丟炸彈', mill: '跳砍', hyaku: '亂衝', ult: '黃金炸彈雨' },
   hong: { atk: '踢', sweep: '掃腿', dive: '天殘腳', check: '提膝格擋', storm: '嵐腳', mill: '風車', hyaku: '百裂腿', power: '赤月穿雲', ult: '赤月斷界' },
   kungfu: { atk: '拳', sweep: '掃腿', dive: '俯衝踢', check: '提膝格擋', storm: '火焰掌', mill: '翻身踢', hyaku: '連環拳', power: '赤月穿雲', ult: '百烈虎拳波', weak: [0, '肘擊　連打第二下', '掃腿　蹲下＋打', '空中飛踢', '上勾拳　連打第三下'] },
   feather: { atk: '羽彈', sweep: '低空羽彈', dive: '羽落', check: '羽盾格擋', storm: '三連羽彈', mill: '羽毛風暴', hyaku: '聚氣', power: '羽光集氣砲', ult: '羽化萬劍', weak: [0, '羽彈　連發第二下', '低空羽彈　蹲下＋打', '空中羽彈', '大羽彈　連發第三下'] },
