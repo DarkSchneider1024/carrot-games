@@ -1,6 +1,6 @@
 // 存檔與讀取：自動紀錄（音樂盒）＋六格手動存檔
-import { cols } from './device.js?v=82';
-import { PART } from './part.js?v=82';
+import { cols } from './device.js?v=83';
+import { PART } from './part.js?v=83';
 const KEY = PART.key + '-slots', N = 6;
 const read = () => { try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.from({ length: N }, (_, i) => a[i] || null); } catch { return Array(N).fill(null); } };
 const write = a => { try { localStorage.setItem(KEY, JSON.stringify(a)); return true; } catch { return false; } };

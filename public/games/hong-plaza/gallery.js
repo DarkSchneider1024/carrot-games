@@ -1,8 +1,8 @@
 // 劇情迴廊：按章節重看所有劇情對話與動畫，不用重打（打過的章節才出現）
-import { isTouch, cols } from './device.js?v=82';
-import { PART } from './part.js?v=82';
+import { isTouch, cols } from './device.js?v=83';
+import { PART } from './part.js?v=83';
 const MOVIE = { opening: '開場動畫　紅月之夜', finisher: '終結動畫　十字斬', ending: '結局動畫　天亮了' };
-import { MORE, ACTS, BG, CG } from './acts.js?v=82';
+import { MORE, ACTS, BG, CG } from './acts.js?v=83';
 export function createGallery({ G, IMG, ui, menu, talk, video, Snd, title, V, prog }) {
   const isV = k => k.startsWith('v:'), bgOf = k => BG[k] || G.ROOMS[k.split('_')[0]]?.bg || 'bg_q';
   const name = k => isV(k) ? MOVIE[k.slice(2)] : MORE[k] || (G.ROOMS[k]?.name || k).replace(/^(第.章|終章)　/, '');

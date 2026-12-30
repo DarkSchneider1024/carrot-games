@@ -1,49 +1,50 @@
 // 紅 三部曲共用引擎（各部內容在 part1～3） —— 哥德風橫向探索動作關卡（劇情與演出取自同名 MV）
-import { PART } from './part.js?v=82';
-import { isTouch } from './device.js?v=82';
-import { admin, initAdmin, verMark } from './admin.js?v=82';
-import { Rig, mix } from './rig.js?v=82';
-import { CLIPS as CL0, clipPose, LOCO, stepRate, TUCK, flipOn, flipTick, flipDraw } from './moves.js?v=82';
-import { whirl } from './whirl.js?v=82';
-import { handstand, standing } from './handstand.js?v=82';
-import { stride, solve, drawLeg, loadLegs, sideLegs } from './walk.js?v=82';
-import { ROOMS } from './level.js?v=82';
-import { STAGES, CHAPTERS, chapterOf } from './stages.js?v=82';
-import { DOJO, createTutor } from './tutor.js?v=82';
-import { createRecall } from './recall.js?v=82';
-import { createBeasts, KIND } from './beasts.js?v=82';
-import { createTalk } from './talk.js?v=82';
-import { createVoice } from './voice.js?v=82';
-import { HOOK } from './story.js?v=82';
-import { createTouch } from './touch.js?v=82';
-import { loadPose, hasPose, lordDraw, lordCut, koDraw } from './pose.js?v=82';
-import { createSiege } from './siege.js?v=82';
-import { createRaid, loadRaid } from './raid.js?v=82';
-import { createSky, loadSky } from './sky.js?v=82';
-import { createScene } from './scene.js?v=82';
-import { createPvp, CHARS, HELP, UNLOCK, pkCast, pkNew } from './pvp.js?v=82';
-import { loadFoes, drawBat } from './foes.js?v=82';
-import { cloth, limb, loadKin, gearDown } from './kin.js?v=82';
-import { createTitle } from './title.js?v=82'; import { loadLive } from './live.js?v=82'; import { createLoading } from './loading.js?v=82';
-import { createSave } from './save.js?v=82';
-import { createSystem, SET, hurtK, shakeK, cap, padTip } from './system.js?v=82';
-import { drawGate, drawDoor, stepGates } from './gate.js?v=82';
-import { extend, rest, createAmbush, backup } from './more.js?v=82';
-import { SK, setupRewards, createReward } from './reward.js?v=82';
-import { createGallery } from './gallery.js?v=82';
-import { createOrca } from './orca.js?v=82';
-import { createField } from './field.js?v=82';
-import { createStatus } from './status.js?v=82';
-import { loadLevi } from './levi.js?v=82';
-import { loadCrew, NEXT2, crewTall } from './crew.js?v=82';
-import { createPanther } from './panther.js?v=82';
-import { createChain } from './chain.js?v=82';
-import { bladesMake, bladesStep, bladesDraw, bladesTime, chargeDraw, chLv, CH } from './blades.js?v=82';
-import { tigerMake, tigerStep, tigerDraw, tigerFront, RUSH, FIRE, REACH } from './tiger.js?v=82';
-import { riftMake, riftStep, riftDraw, riftPost, LEN as RLEN } from './rift.js?v=82';
-import { createBeat } from './beat.js?v=82';
-import { DATA, OUT, HEROES, MOVES, NAMES, SHORT, tip, loadOutfits, outfitRig, drawShot } from './outfit.js?v=82';
-import { vitals, bossBar, keycap, gem, hint, drawText, title as bigTitle } from './hud.js?v=82';
+import { PART } from './part.js?v=83';
+import { isTouch } from './device.js?v=83';
+import { admin, initAdmin, verMark } from './admin.js?v=83';
+import { Rig, mix } from './rig.js?v=83';
+import { CLIPS as CL0, clipPose, LOCO, stepRate, TUCK, flipOn, flipTick, flipDraw } from './moves.js?v=83';
+import { whirl } from './whirl.js?v=83';
+import { handstand, standing } from './handstand.js?v=83';
+import { stride, solve, drawLeg, loadLegs, sideLegs } from './walk.js?v=83';
+import { ROOMS } from './level.js?v=83';
+import { STAGES, CHAPTERS, chapterOf } from './stages.js?v=83';
+import { DOJO, createTutor } from './tutor.js?v=83';
+import { createRecall } from './recall.js?v=83';
+import { createBeasts, KIND } from './beasts.js?v=83';
+import { createTalk } from './talk.js?v=83';
+import { createVoice } from './voice.js?v=83';
+import { HOOK } from './story.js?v=83';
+import { createTouch } from './touch.js?v=83';
+import { loadPose, hasPose, lordDraw, lordCut, koDraw } from './pose.js?v=83';
+import { createSiege } from './siege.js?v=83';
+import { createRaid, loadRaid } from './raid.js?v=83';
+import { createSky, loadSky } from './sky.js?v=83';
+import { createScene } from './scene.js?v=83';
+import { createPvp, CHARS, HELP, UNLOCK, pkCast, pkNew } from './pvp.js?v=83';
+import { loadFoes, drawBat } from './foes.js?v=83';
+import { cloth, limb, loadKin, gearDown } from './kin.js?v=83';
+import { createTitle } from './title.js?v=83'; import { loadLive } from './live.js?v=83'; import { createLoading } from './loading.js?v=83';
+import { createSave } from './save.js?v=83';
+import { createSystem, SET, hurtK, shakeK, cap, padTip } from './system.js?v=83';
+import { drawGate, drawDoor, stepGates } from './gate.js?v=83';
+import { extend, rest, createAmbush, backup } from './more.js?v=83';
+import { SK, setupRewards, createReward } from './reward.js?v=83';
+import { createGallery } from './gallery.js?v=83';
+import { createOrca } from './orca.js?v=83';
+import { createField } from './field.js?v=83';
+import { createStatus } from './status.js?v=83';
+import { loadLevi } from './levi.js?v=83';
+import { loadCrew, NEXT2, crewTall } from './crew.js?v=83';
+import { createPanther } from './panther.js?v=83';
+import { createChain } from './chain.js?v=83';
+import { bladesMake, bladesStep, bladesDraw, bladesTime, chargeDraw, chLv, CH } from './blades.js?v=83';
+import { tigerMake, tigerStep, tigerDraw, tigerFront, RUSH, FIRE, REACH } from './tiger.js?v=83';
+import { riftMake, riftStep, riftDraw, riftPost, LEN as RLEN } from './rift.js?v=83';
+import { createBeat } from './beat.js?v=83';
+import { createBossUlt } from './bossult.js?v=83';
+import { DATA, OUT, HEROES, MOVES, NAMES, SHORT, tip, loadOutfits, outfitRig, drawShot } from './outfit.js?v=83';
+import { vitals, bossBar, keycap, gem, hint, drawText, title as bigTitle } from './hud.js?v=83';
 
 ROOMS.dojo = DOJO; Object.assign(ROOMS, STAGES); extend(ROOMS, CHAPTERS); rest(ROOMS); setupRewards(ROOMS, CHAPTERS);
 const VW = 1280, VH = 720, HS = .088, HIPY = 1222 * HS, GRAV = 2100, UP_GRAV = 2300, DN_GRAV = 3000, JUMP_V = -855, JUMP2_V = -912;
@@ -216,13 +217,14 @@ function touchBoss(b) { if (!b || b.dead || b.wait > 0 || b.st === 'stagger' || 
   const z = b.kind && beasts.zones(b), B = bossBox(b), L = z ? b.form === 4 ? z.slice(0, 2) : z : b.form === 3 ? [[B[0], B[1], B[2], B[3] - 60], ...(b.hit || [])] : [B], me = plBox();
   for (const q of L) { const W = q[2] - q[0], w = Math.max(W * (z ? .3 : .13), W / 2 - 72), h = (q[3] - q[1]) * (z ? .22 : .1); if (hitBox([q[0] + w, q[1] + h, q[2] - w, q[3]], me)) { hurt(10, Math.sign(P.x - (q[0] + q[2]) / 2) || 1); return; } } }
 function updBoss(b, dt) {
+  if (BULT.step(b, dt)) return;
   if (b.kind) return beasts.upd(b, dt);
   b.a += dt; b.flash = Math.max(0, b.flash - dt); if (b.wait > 0) { b.wait -= dt; return; } b.t -= dt;
   const dx = P.x - b.x, d = Math.abs(dx), fast = b.phase > 2 ? .68 : b.phase > 1 ? .76 : 1, arm = (to, k = 9) => b.arm = lerp(b.arm, to, 1 - Math.exp(-k * dt)); let tilt = 0;
   const strike = (x0, x1, y0, y1, dmg) => { if (!b.did && hitBox([b.x + (b.dir > 0 ? x0 : -x1), b.y - y1, b.x + (b.dir > 0 ? x1 : -x0), b.y - y0], plBox())) b.did = hurt(dmg, b.dir); };
   const go = (st, t) => { b.st = st; b.t = t; b.did = 0; };
-  if (b.phase === 1 && b.hp < b.mx * .67) { b.phase = 2; b.poise = 0; G.shots = []; go('idle', 1.4); b.vx = 0; G.mode = 'cut'; seq(['phase2'], () => { G.mode = 'play'; G.shake = 20; Snd.fx('big'); P.inv = 1.2; for (const x of [-60, 60]) drop(P.x + x, 420, 'heart'); }); return; }
-  if (b.phase === 2 && b.hp < b.mx * .33 && b.y >= 600) { b.phase = 3; b.poise = 0; G.shots = []; go('rain1', 1); b.vx = 0; G.shake = 26; Snd.fx('big'); banner('深淵解放', '最後的衛兵也醒了'); for (const [k, x, y] of [['soldier', 160, 600], ['soldier', 1740, 600], ['bat', 500, 250], ['bat', 1400, 250]]) { G.foes.push(spawn(k, x, y)); } drop(P.x, 420, 'heart'); return; }
+  if (b.phase === 1 && b.hp < b.mx * .67) { b.phase = 2; b.poise = 0; b.ultQueued = 1; G.shots = []; go('idle', 1.4); b.vx = 0; G.mode = 'cut'; seq(['phase2'], () => { G.mode = 'play'; G.shake = 20; Snd.fx('big'); P.inv = 1.2; drop(P.x, 420, 'heart'); }); return; }
+  if (b.phase === 2 && b.hp < b.mx * .33 && b.y >= 600) { b.phase = 3; b.poise = 0; b.ultQueued = 1; G.shots = []; go('rain1', 1); b.vx = 0; G.shake = 26; Snd.fx('big'); banner('深淵解放', '最後的衛兵也醒了'); for (const [k, x, y] of [['soldier', 160, 600], ['soldier', 1740, 600], ['bat', 500, 250], ['bat', 1400, 250]]) { G.foes.push(spawn(k, x, y)); } drop(P.x, 420, 'heart'); return; }
   if (b.st === 'idle') { b.dir = Math.sign(dx) || b.dir; arm(0, 5); b.vx = d > 230 ? b.dir * (b.phase > 1 ? 170 : 115) : 0; tilt = b.vx ? 4 : 0;
     if (b.t <= 0) { let o = d < 300 ? ['slash', 'slash', 'wave', 'leap'] : ['wave', 'charge', 'leap', 'charge']; if (b.phase > 1) o.push('rain'); o = o.filter(q => q !== b.last); const c = b.last = o[Math.random() * o.length | 0]; b.vx = 0; b.cn = 0; go(c + '1', { slash: .62, wave: .75, charge: .7, leap: .6, rain: .8 }[c] * fast); Snd.fx('warn'); } }
   else if (b.st === 'slash1') { arm(120); tilt = -8; if (b.t <= 0) { go('slash2', .24); b.vx = b.dir * [420, 360, 560][b.cn || 0]; Snd.fx('slash', b.x, 1.2); Snd.fx('swingH', b.x); if (b.cn === 2) G.shake = 14; if (hasPose('knight_wind')) b.cut = { n: b.cn || 0, a: b.a }; else G.fx.push({ k: 'slash', x: b.x + b.dir * 150, y: b.y - 130, s: 520, t: 0, T: .42, dir: b.dir, rot: 0 }); } }
@@ -238,7 +240,7 @@ function updBoss(b, dt) {
   else if (b.st === 'rest') { arm(-10, 6); b.vx *= .9; if (b.t <= 0) go('idle', rnd(.25, .8) * fast); }
   b.vy += GRAV * dt; b.y += b.vy * dt; if (b.y > 600) { b.y = 600; b.vy = 0; } b.x = clamp(b.x + b.vx * dt, 110, 1790); b.tilt = lerp(b.tilt, tilt, 1 - Math.exp(-8 * dt));
 }
-function hitBoss(b, dmg, dir) { if (b.dead || b.wait > 0 || beasts.rushed(b)) return; if (b.kind === 'levi' && beasts.levi.low(b)) dmg *= 1.6; if (b.form === 4 && (b.st === 'rest' || b.st === 'wind')) dmg *= 1.25; hitFoe(b, b.st === 'stagger' ? dmg * 1.4 : dmg, dir); if (b.st !== 'stagger') { b.poise += dmg; if (b.poise > (b.lim || 170) && !b.st.startsWith('leap') && !(b.kind && b.st === 'act')) { b.st = 'stagger'; b.t = 2.2; CHN.word(b.x - G.cam.x, b.y - 320 - G.cam.y, '破綻！'); Snd.fx('break'); G.slow = .5; drop(b.x - b.dir * 160, 420, 'heart'); } }
+function hitBoss(b, dmg, dir) { if (b.dead || b.wait > 0 || beasts.rushed(b)) return; if (b.kind === 'levi' && beasts.levi.low(b)) dmg *= 1.6; if (b.form === 4 && (b.st === 'rest' || b.st === 'wind')) dmg *= 1.25; if (b.expose > 0) dmg *= 1.5; hitFoe(b, b.st === 'stagger' ? dmg * 1.4 : dmg, dir); BULT.onHit(b, dmg); if (b.st !== 'stagger' && !b.ult) { b.poise += dmg; if (b.poise > (b.lim || 170) && !b.st.startsWith('leap') && b.st !== 'wind' && !(b.kind && b.st === 'act')) { b.st = 'stagger'; b.t = 2.0; b.lim = Math.min(340, Math.round((b.lim || 170) * 1.25)); CHN.word(b.x - G.cam.x, b.y - 320 - G.cam.y, '破綻！'); Snd.fx('break'); G.slow = .45; if (!b.stDrop) { b.stDrop = 1; drop(b.x - b.dir * 160, 420, 'heart'); } } }
   if (b.hp <= 0 && b.kind) return bossDown(b);
   if (b.hp <= 0 && G.replay) { b.dead = 1; b.hp = 0; G.foes = []; G.shots = []; G.slow = 1.2; G.shake = 26; P.inv = 9; G.down = { b, t: 0 }; Snd.music(null); Snd.fx('big'); for (let i = 0; i < 60; i++) ember(b.x + rnd(-90, 90), b.y - rnd(0, 300)); G.after = { t: 1.7, f: () => REC.win() }; return; }
   if (b.hp <= 0) { b.dead = 1; b.hp = 0; G.foes = []; G.mode = 'cut'; G.flags.clear = 1; Snd.music(null); Snd.fx('big'); Snd.music('finisher'); seq(['finisher'], () => { Snd.music(null); G.mode = 'play'; talk.start('throne_end', () => chapterClear(G.ch)); }); } }
@@ -296,10 +298,20 @@ const solidAt = (x, y) => R.S.some(s => x > s[0] && x < s[0] + s[2] && y > s[1] 
 function floorAt(x, y, d = 6) { let m = null; for (const s of R.S) if (x > s[0] && x < s[0] + s[2] && s[1] >= y - d - 1 && s[1] <= y + 5 && (m === null || s[1] < m)) m = s[1]; for (const p of R.P) if (x > p.x && x < p.x + p.w && p.y >= y - d - 1 && p.y <= y + 5 && (m === null || p.y < m)) m = p.y; return m; }
 
 // ---------- 紅 ----------
-function hurt(d, dir) { if (P.inv > 0 || P.dash > 0 || P.dead || G.mode !== 'play') return 0;
-  if (P.act === 'check' && P.at > .03 && P.at < .40 && dir === -P.dir) {                                      // 提膝格擋：不扣血，近身的敵人被震退，魔王累積破綻
-    const x = P.x + P.dir * 58, y = P.y - 92; P.inv = .45; P.parry = 1; P.vx = dir * 90; P.en = Math.min(100, P.en + 8); P.nb = 1; fxHit(x, y, 230); G.stop = .11; G.shake = 9; Snd.fx('hit'); Snd.fx('parry'); text(P.x, P.y - 200, NAMES[hero].check, '#ffd66b', 28);
-    for (const f of G.foes) if (!f.dead && Math.abs(f.x - P.x) < 170 && Math.abs(f.y - P.y) < 200 && Math.sign(f.x - P.x) === P.dir) { f.st = 'stun'; f.t = .8; f.vx = P.dir * 240; } const b = G.boss; if (b && Math.abs(b.x - P.x) < 330 && b.st !== 'stagger') b.poise += 40; return 1; } if (G.boss) d *= .6; d *= hurtK(); P.hp -= d; RW.hurt(); P.inv = G.boss ? 1.4 : 1.1; P.nb = 0; P.hurt = .3; P.act = null; P.vx = dir * 300; P.vy = -230; P.flash = .15; G.shake = 10; G.stop = .06; Snd.fx('hurt'); text(P.x, P.y - 190, '-' + Math.round(d), '#ff8a9a'); STAT.struck(); if (P.hp <= 0 && !PAN.save()) { P.hp = 0; P.dead = 1.7; G.slow = .8; } return 1; }
+function hurt(d, dir, opt = {}) { if (P.inv > 0 || P.dash > 0 || P.dead || G.mode !== 'play') return 0;
+  if (P.act === 'check' && P.at > .03 && P.at < .42 && dir === -P.dir) {                                      // 提膝格擋：紅紫大招破防、金光大招直接看穿反制！
+    if (opt.unparry) { text(P.x, P.y - 210, '破防！', '#ff4872', 30); Snd.fx('break'); }
+    else {
+      const x = P.x + P.dir * 58, y = P.y - 92; P.inv = opt.gold ? .8 : .45; P.parry = 1; P.vx = dir * 90; P.en = Math.min(100, P.en + (opt.gold ? 25 : 8)); P.nb = 1; fxHit(x, y, opt.gold ? 360 : 230); G.stop = opt.gold ? .16 : .11; G.shake = opt.gold ? 18 : 9; Snd.fx('hit'); Snd.fx('parry');
+      const b = G.boss;
+      if (opt.gold && b && b.ult) { b.ult = null; b.st = 'stagger'; b.t = 2.8; b.expose = 3.2; b.poise = 0; b.vx = 0; G.slow = .45; Snd.fx('break'); text(P.x, P.y - 210, '看穿大招！', '#ffe678', 36); drop(b.x - b.dir * 110, 420, 'heart'); return 1; }
+      text(P.x, P.y - 200, NAMES[hero].check, '#ffd66b', 28);
+      for (const f of G.foes) if (!f.dead && Math.abs(f.x - P.x) < 170 && Math.abs(f.y - P.y) < 200 && Math.sign(f.x - P.x) === P.dir) { f.st = 'stun'; f.t = .8; f.vx = P.dir * 240; } if (b && Math.abs(b.x - P.x) < 330 && b.st !== 'stagger' && !b.ult) b.poise += 45; return 1;
+    }
+  }
+  if (opt.ult) { const pct = [.30, .48, .80][SET.diff] ?? .48; d = Math.round(P.max * pct * (opt.mul || 1)); }
+  else { if (G.boss) d *= .85; d *= hurtK(); }
+  P.hp -= d; RW.hurt(); P.inv = opt.ult ? 1.1 : G.boss ? .85 : 1.05; P.nb = 0; P.hurt = opt.ult ? .4 : .3; P.act = null; P.vx = dir * (opt.ult ? 420 : 300); P.vy = opt.ult ? -310 : -230; P.flash = opt.ult ? .26 : .15; G.shake = opt.ult ? 20 : 10; G.stop = opt.ult ? .11 : .06; Snd.fx(opt.ult ? 'big' : 'hurt'); if (opt.ult) Snd.fx('hurt'); text(P.x, P.y - 190, '-' + Math.round(d), opt.ult ? '#ff3860' : '#ff8a9a', opt.ult ? 34 : 22); STAT.struck(); if (P.hp <= 0 && !PAN.save()) { P.hp = 0; P.dead = 1.7; G.slow = .8; } return 1; }
 function act(n) { P.sent = 0; P.slam = 0; P.act = n; P.at = 0; P.go = 0; P.hitSet = new Set(); P.tick = 0; P.fired = 0; P.arc = 0; Snd.fx(/kick3|power|dive|mill|hyakuEnd/.test(n) ? 'swingH' : 'swingL', P.x); if (n === 'power') Snd.fx('charge', P.x, .7); }
 function updPlayer(dt) {
   if (P.ground) P.gy = P.y;
@@ -657,7 +669,7 @@ function draw(dt) {
   if (P.ground) P.lay = P.on ? P.y : null; else if (P.lay != null && (P.act || P.y > P.lay + 14)) P.lay = null;
   const near = P.lay == null || P.dead || G.rift || P.bl || /^(ult|hyaku)$/.test(P.act || '') ? () => false : o => !o.fly && o.k !== 'bat' && o.k !== 'orb' && o.y > P.lay + 40, foesAt = n => {
   for (const o of G.lie || []) if (near(o) === n) { koDraw(ctx, IMG, o.k, o.x, o.y + 2, o.dir, o.t, o.h * 1.05, 1.1); if (o.g && o.m) gearDown(ctx, o.g, o.m, o.h * 1.05, o.x, o.y, o.dir, o.t, 1.1); }
-  for (const f of G.foes) if (near(f) === n && f.x > cx - 200 && f.x < cx + VW + 200) drawFoe(f); }; foesAt(false); if (G.boss && !G.boss.dead) drawBoss(G.boss); if (G.down?.b.kind) fallen(G.down);
+  for (const f of G.foes) if (near(f) === n && f.x > cx - 200 && f.x < cx + VW + 200) drawFoe(f); }; foesAt(false); if (G.boss && !G.boss.dead) { drawBoss(G.boss); BULT.drawWorld(G.boss); } if (G.down?.b.kind) fallen(G.down);
   RW.chaseDraw(dt); PAN.draw(); ORCA.draw(); TIDE.drawMid(); beasts.crew.yo.draw();
   for (const g of P.ghosts) { ctx.globalAlpha = Math.min(.62, g.t * 4); (hrig || rig).draw(ctx, g.x, g.y, HS, g.d, g.c); } ctx.globalAlpha = 1;
   const BT = P.bl && P.bl.R !== R ? 0 : bladesTime(P, dt), BL = BT && P.bl;
@@ -682,7 +694,7 @@ function draw(dt) {
   TIDE.drawFront(); ctx.restore(); scene.front(R, cx, cy, dt); if (G.rift) riftPost(ctx, IMG, G.rift, G.rift.tg[0].x - cx, G.rift.tg[0].y - G.rift.tg[0].h * .55 - cy, VW, VH, DPR);
   drawPetals(1, cx, dt); G.pcx = cx;
   if (G.boss?.dead && !G.boss.chk) { G.boss.chk = 1; CHN.ko(); } CHN.step(dt); if (G.run) G.run.mc = Math.max(G.run.mc || 0, CHN.n); if (G.mode === 'talk' || G.card) CHN.reset(); else CHN.draw(ctx);
-  BEAT.over(VW, VH); TIDE.hud(); STAT.hud(P.x - cx, P.y - cy); hud(); RW.hud(); if (!G.tut) PAN.hud(); RW.card(); if (G.morph > 0) { ctx.fillStyle = `rgba(255,${G.morph > 1.2 ? 235 : 40},${G.morph > 1.2 ? 225 : 60},${Math.min(.9, G.morph * .55)})`; ctx.fillRect(0, 0, VW, VH); } if (G.mode === 'talk') talk.draw(); if (G.fade > 0) { ctx.fillStyle = `rgba(5,0,3,${G.fade})`; ctx.fillRect(0, 0, VW, VH); }
+  BEAT.over(VW, VH); BULT.drawHud(G.boss, VW, VH); TIDE.hud(); STAT.hud(P.x - cx, P.y - cy); hud(); RW.hud(); if (!G.tut) PAN.hud(); RW.card(); if (G.morph > 0) { ctx.fillStyle = `rgba(255,${G.morph > 1.2 ? 235 : 40},${G.morph > 1.2 ? 225 : 60},${Math.min(.9, G.morph * .55)})`; ctx.fillRect(0, 0, VW, VH); } if (G.mode === 'talk') talk.draw(); if (G.fade > 0) { ctx.fillStyle = `rgba(5,0,3,${G.fade})`; ctx.fillRect(0, 0, VW, VH); }
 }
 const fxHit = (x, y, s) => { G.fx.push({ k: 'impact', x, y, s, t: 0, T: .34, rot: rnd(0, 6) }); for (let i = 0; i < 10; i++) ember(x, y); };
 // 蓄力踢的光：蓄力時往腳上聚，踢出去拉出一道月弧和電光
@@ -768,6 +780,7 @@ function loop(t) { requestAnimationFrame(loop); const dt = Math.min(.05, (t - la
 // 被天花板壓到：扣血，回到前一個安全的空格
 const crush = s => { P.hp -= PART.crush || 16; RW.hurt(); P.inv = 1.2; P.x = s[0]; P.y = s[1]; P.vx = P.vy = 0; P.act = null; P.dash = 0; Snd.fx('hurt'); G.shake = 14; G.fade = .7; if (P.hp <= 0 && !PAN.save()) { P.hp = 0; P.dead = .6; } };
 const BEAT = G.beat = createBeat({ G, IMG, ctx, Snd, banner, hurt, glow, ember, hitFoe: (...a) => hitFoe(...a), foeBox, plBox, hit: hitBox, crush });
+const BULT = G.bult = createBossUlt({ G, ctx, Snd, hurt, plBox, ember, text, drop, glow, banner });
 const beasts = G.beasts = createBeasts({ G, IMG, ctx, Snd, hurt, floorAt: (x, y, d) => floorAt(x, y, d), solidAt: (x, y) => solidAt(x, y), plBox, ember, text, drop, spawn, glow, sheet, banner });
 G.floorAt = (...a) => floorAt(...a);
 G.solidAt = (...a) => solidAt(...a);

@@ -1,11 +1,11 @@
 // 故事關卡用的敵人、機關、四位關主與血月惡魔（三階段）
-import { hasPose, lordDraw, lordCut, poseDraw } from './pose.js?v=82';
-import { foeRig } from './foes.js?v=82';
-import { createDragon } from './dragon.js?v=82';
-import { createDrake } from './drake.js?v=82';
-import { createLevi } from './levi.js?v=82';
-import { KIND2, BOSS2, NAME2, STAGE2, HELP2, WIND2, hasSpr, createCrew } from './crew.js?v=82';
-import { KIN, drawKin, equip, gearImg, guardArm, armsOf } from './kin.js?v=82';
+import { hasPose, lordDraw, lordCut, poseDraw } from './pose.js?v=83';
+import { foeRig } from './foes.js?v=83';
+import { createDragon } from './dragon.js?v=83';
+import { createDrake } from './drake.js?v=83';
+import { createLevi } from './levi.js?v=83';
+import { KIND2, BOSS2, NAME2, STAGE2, HELP2, WIND2, hasSpr, createCrew } from './crew.js?v=83';
+import { KIN, drawKin, equip, gearImg, guardArm, armsOf } from './kin.js?v=83';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), rnd = (a, b) => a + Math.random() * (b - a), hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 const ART = { werewolf: 208, skeleton: 190, troll: 356, goblin: 128 };
 // 小怪：m 用哪副骨架、k 縮放、spd 走速、wind 出手前停多久、rch 打得到的距離、sp 出手時往前衝
@@ -204,7 +204,7 @@ export function createBeasts({ G, IMG, ctx, Snd, hurt, floorAt, solidAt, plBox, 
   function upd(b, dt) {
     if (b.kind === 'dtail') return DG.tailUpd(b, dt); if (b.form === 4) return DG.upd(b, dt); if (b.kind === 'drake') return DK.upd(b, dt);
     b.a += dt; b.flash = Math.max(0, b.flash - dt); if (b.wait > 0) { b.wait -= dt; return; } b.t -= dt; const p = P(), dx = p.x - b.x, d = Math.abs(dx), fast = (b.phase > 1 || b.form > 1 ? .8 : 1) * (b.quick || 1), D3 = b.form === 3, air = b.form === 2 || b.air;
-    const ph = b.form ? 1 : b.hp < b.mx * .33 ? 3 : b.hp < b.mx * .67 ? 2 : 1; if (ph > b.phase && !b.sunk && b.vis) { b.phase = ph; b.poise = 0; b.y = Math.min(b.y, 600); G.shots = []; banner(...STAGE[b.kind][ph - 2]); go(b, 'rage', 1.2); b.vx = 0; G.shake = 18; Snd.fx('big'); fx('impact', b.x, b.y - b.h / 2, 700, .6);  for (const x of [-60, 60]) drop(p.x + x, 420, 'heart'); return; }
+    const ph = b.form ? 1 : b.hp < b.mx * .33 ? 3 : b.hp < b.mx * .67 ? 2 : 1; if (ph > b.phase && !b.sunk && b.vis) { b.phase = ph; b.poise = 0; b.ultQueued = 1; b.y = Math.min(b.y, 600); G.shots = []; banner(...STAGE[b.kind][ph - 2]); go(b, 'rage', 1.2); b.vx = 0; G.shake = 18; Snd.fx('big'); fx('impact', b.x, b.y - b.h / 2, 700, .6); drop(p.x, 420, 'heart'); return; }
     if (b.st === 'idle') { if (!D3) b.dir = Math.sign(dx) || b.dir; b.vx = D3 || d < 200 ? 0 : b.dir * (b.spd || (air ? 170 : 130)) * (b.phase > 1 ? 1.2 : 1);
       if (b.t <= 0) { let o = (d < 300 ? b.near : b.far).concat(b.phase > 1 && b.p2 || [], b.phase > 2 && b.p3 || []).filter(q => q !== b.last); if (b.fresh !== b.phase && b.phase > 1) { b.fresh = b.phase; o = [(b.phase > 2 ? b.p3 : b.p2)[0]]; } if (b.form && b.hp < b.mx * .55) o.push(...[0, ['pillars', 'pack'], ['wave', 'pack', 'pillars'], ['lava', 'pillars', 'pack']][b.form]); b.mv = b.last = o[Math.random() * o.length | 0]; b.cn = 0; b.vx = 0; b.tx = p.x; b.side = p.x < b.x ? 0 : 1; go(b, 'wind', WIND[b.mv] * fast); Snd.fx('warn'); } }
     else if (b.st === 'wind') { b.vx *= Math.pow(.001, dt); if (D3) b.tx += (p.x - b.tx) * Math.min(1, dt * 5); if (b.t <= 0) START[b.mv](b); }

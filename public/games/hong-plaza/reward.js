@@ -1,6 +1,6 @@
 // 獎勵與成長：招式分章學會、邊玩邊教、過節評價與回血、隱藏門與寶箱、追逐與限時
-import { drawText, title as bigTitle } from './hud.js?v=82';
-import { NAMES } from './outfit.js?v=82';
+import { drawText, title as bigTitle } from './hud.js?v=83';
+import { NAMES } from './outfit.js?v=83';
 // 在哪一章學會；之後的章節一開始就會
 export const SK = { ult: 0, check: 1, storm: 1, mill: 2, hyaku: 3 };
 const GIFT = { hp: ['月之淚', '體力上限增加了'], pw: ['月之碎片', '所有招式傷害提高 3%'] };
