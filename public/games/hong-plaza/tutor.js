@@ -1,11 +1,12 @@
 // 操作教學：一次教一招，真的做出來才換下一招。手機會亮起該按的按鈕，鍵盤與手把顯示對應按鍵
-import { isTouch } from './device.js?v=80';
-import { NAMES } from './outfit.js?v=80';
-import { drawText } from './hud.js?v=80';
-import { cap } from './system.js?v=80';
+import { PART } from './part.js?v=81';
+import { isTouch } from './device.js?v=81';
+import { NAMES } from './outfit.js?v=81';
+import { drawText } from './hud.js?v=81';
+import { cap } from './system.js?v=81';
 export const DOJO = { name: '操作教學', sub: '照著做一次就會了', w: 1280, h: 720, bg: 'bg_plaza', tone: '#1a0d1c', music: 'stage', petal: .6,
   S: [[0, 600, 1280, 200]], P: [[470, 465, 280]], deco: [['lamp', 120], ['lamp', 1170]], items: [], foes: [], doors: [], say: [] };
-const KEY = 'hong-plaza-tut', PADK = { J: 'X', 空白鍵: 'A', L: 'B', E: 'LT' };
+const KEY = PART.key + '-tut', PADK = { J: 'X', 空白鍵: 'A', L: 'B', E: 'LT' };
 export function createTutor({ G, $, ctx, VW, Snd, spawn }) {
   const root = $('touch'), skip = $('tskip'), n = () => NAMES[G.hero] || NAMES.hong, atk = () => root.querySelector('[data-k=atk]').textContent;
   const k = s => G.pad ? (PADK[s] || cap(G, s)) + ' 鍵' : s, dirs = () => G.pad ? '左搖桿' : '方向鍵';

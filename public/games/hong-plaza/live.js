@@ -65,7 +65,7 @@ function deform(Q, S, n, x, y, t) {
   // 重心：腳底不動，越往上擺越多，肩膀略微反向
   const h = cl((foot - y) / (foot - face[1]), 0, 1.1); X += S.sway * Math.pow(h, 1.35); if (!hd) Y += (x - neck[0]) * S.sway * .0011 * up; return [X, Y];
 }
-export const hasLive = w => !!(META && RIG[w] && LA[w + 'head'] && !bad);
+export const hasLive = w => !!(META && RIG[w] && META.who[w]?.L.every(([n]) => LA[w + n]) && !bad);
 // 畫：x 是人物中軸、y 是腳底、h 是人物高（頭頂到腳底）
 export function live(c, w, x, y, h, t, look, on) {
   if (!hasLive(w)) return false; if (!gl) { init(); if (bad) return false; } const Q = RIG[w], O = META.who[w], S = step(w, t, look, on); gl.clear(gl.COLOR_BUFFER_BIT); const ek = S.eye > .06 ? 'e' + cl(Math.ceil(S.eye * 7 - .3), 1, 7) : '', bl = O.L.find(l => l[0] === ek);

@@ -1,5 +1,6 @@
 // 站長通關碼：標題畫面直接打字，或點右下角版本號輸入。這裡只放雜湊，不放原碼；同一組再輸入一次就關掉
-const KEY = 'hong-plaza-admin', HASH = '1b35aff89c99fc582991251375ea54d37840996147727bee22f81c91268f4007', LEN = 9;
+import { PART } from './part.js?v=81';
+const KEY = PART.key + '-admin', HASH = '1b35aff89c99fc582991251375ea54d37840996147727bee22f81c91268f4007', LEN = 9;
 export const admin = { on() { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } } };
 let H = null, box = null, buf = '', js = 0, tm = 0;
 const main = () => H && !box && H.G.mode === 'title' && H.ui.classList.contains('ttl') && H.ui.classList.contains('long');
@@ -18,5 +19,5 @@ addEventListener('keydown', e => {
   if (!c) { buf = ''; js = 0; return; } buf = (buf + c).slice(-LEN); tm = setTimeout(() => { if (js === 1 && main()) document.activeElement?.click?.(); buf = ''; js = 0; }, c === 'J' && !js ? 280 : 1500);   // J 也是「確定」：等一下，沒有接著打才算按下
   if (c === 'J') { js++; e.preventDefault(); e.stopImmediatePropagation(); } else if (js) js = 9; if (buf.length === LEN) check(buf);
 }, true);
-export function initAdmin(h) { H = h; }
-export function verMark() { const v = document.createElement('span'); v.id = 'ver'; v.textContent = 'V7.6'; v.onclick = open; H.ui.append(v); }
+export function initAdmin(h) { if (!PART.demo) H = h; }
+export function verMark() { const v = document.createElement('span'); v.id = 'ver'; v.textContent = PART.ver; v.onclick = open; document.getElementById('ui').append(v); }

@@ -1,27 +1,27 @@
-import { shakeK } from './system.js?v=80';
+import { shakeK } from './system.js?v=81';
 // PK 對戰：1P 對電腦，或同一台電腦 2P 對打。三戰兩勝，往後走＝防禦
-import { Rig, mix } from './rig.js?v=80';
-import { CLIPS, clipPose, LOCO, stepRate, TUCK, flipOn, flipTick, flipDraw } from './moves.js?v=80';
-import { whirl } from './whirl.js?v=80';
-import { handstand, standing } from './handstand.js?v=80';
+import { Rig, mix } from './rig.js?v=81';
+import { CLIPS, clipPose, LOCO, stepRate, TUCK, flipOn, flipTick, flipDraw } from './moves.js?v=81';
+import { whirl } from './whirl.js?v=81';
+import { handstand, standing } from './handstand.js?v=81';
 const FLOOR = 600, W = 1500, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), rnd = (a, b) => a + Math.random() * (b - a);
 const hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
-import { vitals, gem, drawText, title, SERIF } from './hud.js?v=80';
-import { FoeRig } from './foes.js?v=80';
-import { ink, slam } from './ink.js?v=80';
-import { hasPose, lordDraw, lordCut, koDraw } from './pose.js?v=80';
-import { bladesMake, bladesStep, bladesDraw, bladesTime, chargeDraw, chLv, CH } from './blades.js?v=80';
-import { riftMake, riftStep, riftDraw, riftPost } from './rift.js?v=80';
-import { tigerMake, tigerStep, tigerDraw } from './tiger.js?v=80';
-import { SHOT, HITS, LAST, LEN, shotDraw, fxDraw, skyDraw, ultDraw } from './mob.js?v=80';
-import { isTouch } from './device.js?v=80';
-import { OUT, MOVES, NAMES, outfitRig, weakText, drawShot } from './outfit.js?v=80';
+import { vitals, gem, drawText, title, SERIF } from './hud.js?v=81';
+import { FoeRig } from './foes.js?v=81';
+import { ink, slam } from './ink.js?v=81';
+import { hasPose, lordDraw, lordCut, koDraw } from './pose.js?v=81';
+import { bladesMake, bladesStep, bladesDraw, bladesTime, chargeDraw, chLv, CH } from './blades.js?v=81';
+import { riftMake, riftStep, riftDraw, riftPost } from './rift.js?v=81';
+import { tigerMake, tigerStep, tigerDraw } from './tiger.js?v=81';
+import { SHOT, HITS, LAST, LEN, shotDraw, fxDraw, skyDraw, ultDraw } from './mob.js?v=81';
+import { isTouch } from './device.js?v=81';
+import { OUT, MOVES, NAMES, outfitRig, weakText, drawShot } from './outfit.js?v=81';
 const cx = c => c.cx || c.hit[1];                                             // 連段可以接下一招的時間
-export const CHARS = { hong: { n: '紅', w: 40, h: 160, sp: 330, hp: 100, red: 1 }, kungfu: { n: '功夫紅', w: 40, h: 160, sp: 330, hp: 100, red: 1 }, feather: { n: '羽毛禮服紅', w: 40, h: 160, sp: 300, hp: 82, red: 1 }, knight: { n: '深淵惡魔騎士', w: 92, h: 250, sp: 215, hp: 108, big: 1, top: 345 },
+export const CHARS = { hong: { n: '紅', w: 40, h: 160, sp: 330, hp: 100, red: 1 }, kungfu: { n: '功夫紅', w: 40, h: 160, sp: 330, hp: 100, red: 1 }, feather: { n: '羽毛禮服紅', w: 40, h: 160, sp: 300, hp: 82, red: 1 }, bloodmoon: { n: '血月裝', w: 40, h: 160, sp: 325, hp: 92, red: 1 }, dragon: { n: '龍裝', w: 40, h: 160, sp: 335, hp: 105, red: 1 }, bone: { n: '骨骸裝', w: 40, h: 160, sp: 305, hp: 88, red: 1 }, knight: { n: '深淵惡魔騎士', w: 92, h: 250, sp: 215, hp: 108, big: 1, top: 345 },
   werewolf: { n: '狼人', w: 62, h: 190, sp: 265, hp: 92, art: 208 }, skeleton: { n: '骷髏', w: 48, h: 182, sp: 300, hp: 82, art: 190 }, troll: { n: '巨魔', w: 130, h: 300, sp: 130, hp: 135, art: 356, big: 1 }, goblin: { n: '哥布林', w: 46, h: 118, sp: 345, hp: 80, art: 128 }, demon: { n: '血月惡魔', w: 84, h: 245, sp: 255, hp: 104, big: 1, top: 330 } };
 // 大王要在劇情裡打贏那一章才加入 PK：值＝第幾章（從 0 起算）
 export const UNLOCK = { knight: 0, werewolf: 1, skeleton: 2, goblin: 3, troll: 4, demon: 6 };
-export const pkCast = prog => Object.keys(CHARS).filter(c => !(c in UNLOCK) || prog > UNLOCK[c]), pkNew = ch => Object.keys(UNLOCK).find(c => UNLOCK[c] === ch);
+export const pkCast = (prog, avail) => Object.keys(CHARS).filter(c => (!(c in UNLOCK) || prog > UNLOCK[c]) && (!avail || !CHARS[c].red || avail.includes(c))), pkNew = ch => Object.keys(UNLOCK).find(c => UNLOCK[c] === ch);
 // 紅學姐大戰5男：出場順序、五連戰血量、弱點（那一招傷害 1.7 倍）、出手後的空檔
 export const FIVE = [['knight', 84, null, '連段三下以上', .55], ['werewolf', 72, ['kick2'], '迴旋踢　連踢第二下', .55], ['goblin', 66, ['sweep'], '掃腿　蹲下＋踢', .35], ['troll', 130, ['air', 'dive'], '空中飛踢', .6], ['demon', 125, ['kick3', 'hyakuEnd'], '上踢　連踢第三下', .4]];
 const LORD = c => c === 'knight' || c === 'demon';                          // 不用怪物骨架、整張畫的兩個大魔王
@@ -131,7 +131,7 @@ export function createPvp({ G, ctx, IMG, META, DPR, VW, VH, HS, Snd, face, trail
       if (f.at < c.boom && M.phase === 'fight') { o.stun = Math.max(o.stun, .2); o.act = null; o.vx = 0; if (f.c === 'kungfu') f.x += (clamp(o.x - f.dir * (o.w / 2 + 78), 50, W - 50) - f.x) * (1 - Math.exp(-16 * dt)); }
       c.hits.forEach(([t, d], i) => { if (f.at >= t && !(f.sent & 1 << i)) { f.sent |= 1 << i; if (c.tiger) o.taken = o.inv = 0; damage(o, f, c.tiger ? d * .75 : d, ''); if (c.tiger) f.en = 0; o.vx = 0; } });
       if (f.at >= c.boom && !f.fired) { f.fired = 1; G.shake = 22; G.stop = .1; Snd.fx('big'); if (c.tiger) o.taken = o.inv = 0; damage(o, f, c.last, 'ult'); if (c.tiger) f.en = 7; } if (f.at >= c.len) { f.act = null; f.inv = .3; } return; }
-    c.shots?.forEach((s, i) => { if (f.at >= s.t && !(f.sent & 1 << i)) { f.sent |= 1 << i; Snd.fx(s.big ? 'dash' : 'swing'); if (f.c === 'feather' && n === 'hyakuEnd') { const l = chLv(f.chg), q = CH[l]; f.vx = -f.dir * 90 * l; return G.shots.push({ o: f, act: n, k: 'bolt', x: f.x + f.dir * (72 + q.z * .5), y: f.y - q.y, vx: f.dir * s.v, vy: 0, t: s.life, d: [6, 8, 12][l], s: q.s, big: 1, z: q.z }); } G.shots.push({ o: f, act: n, k: s.k || 'bolt', x: f.x + f.dir * 72, y: f.y - s.y, vx: f.dir * s.v, vy: s.vy || 0, t: s.life, d: s.d * (f.c === 'feather' ? .6 : 1), s: s.s, big: s.big }); } });
+    c.shots?.forEach((s, i) => { if (f.at >= s.t && !(f.sent & 1 << i)) { f.sent |= 1 << i; Snd.fx(s.big ? 'dash' : 'swing'); if (f.c === 'feather' && n === 'hyakuEnd') { const l = chLv(f.chg), q = CH[l]; f.vx = -f.dir * 90 * l; return G.shots.push({ o: f, act: n, k: 'bolt', x: f.x + f.dir * (72 + q.z * .5), y: f.y - q.y, vx: f.dir * s.v, vy: 0, t: s.life, d: [6, 8, 12][l], s: q.s, big: 1, z: q.z }); } G.shots.push({ o: f, act: n, k: s.k || 'bolt', x: f.x + f.dir * 72, y: f.y - s.y, vx: f.dir * s.v, vy: s.vy || 0, t: s.life, d: s.d * (f.c === 'feather' ? .6 : /^(bloodmoon|bone)$/.test(f.c) ? .68 : 1), s: s.s, big: s.big }); } });
     if (n === 'mill' || n === 'hyaku') { const mill = n === 'mill'; f.tick -= dt; if (!mill) f.vx = c.still ? 0 : f.dir * 40; if (f.at > a && f.at < b && f.tick <= 0) { f.tick = mill ? c.multi : .085; f.done = 0; Snd.fx('swing'); if (!c.still && ++f.arc % 2) ghost(f, .22, f.c === 'kungfu' ? '#ff7a3a48' : '#ffe9b040'); }
       if (!mill && (f.at > .7 && !f.keys.hyaku || f.at > 1.3)) { f.chg = f.at; return start(f, 'hyakuEnd'); } }
     if (f.at >= a && f.at <= b && !f.done) try1(f, o, c.both ? [f.x - c.reach, f.y - c.h[1], f.x + c.reach, f.y - c.h[0]] : n === 'dive' ? [f.x - 45, f.y - 80, f.x + 45, f.y + 34] : span(f, c.reach, c.h), n === 'hyaku' ? c.dmg * .37 : n === 'mill' ? 3.6 : c.dmg * .62, ['kick3', 'hyakuEnd', 'dive'].includes(n) ? 'heavy' : '') && n === 'dive' && (f.vy = -520, f.act = null, f.jumps = 2);
@@ -151,7 +151,7 @@ export function createPvp({ G, ctx, IMG, META, DPR, VW, VH, HS, Snd, face, trail
   function ghost(f, t, col) { const c = f.ghosts.length < 5 ? document.createElement('canvas') : f.ghosts.shift().c, s = f.rig.canvas; c.width = s.width; c.height = s.height; const g = c.getContext('2d'); g.drawImage(s, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); f.ghosts.push({ c, x: f.x, y: f.y, d: f.dir, t }); }
   function anim(f, dt) {
     for (const g of f.ghosts) g.t -= dt; f.ghosts = f.ghosts.filter(g => g.t > 0); if (f.hp > 0) f.kt = -1; else if (f.kt >= 0) f.kt += dt; else if (f.ground && f.stun < 8.9) f.kt = 0;
-    if (OUT.includes(f.c)) { const o = M.f[1 - f.i]; f.rig.live(f, dt, { back: f.dd !== f.dir, win: M.phase === 'ko' && f.hp > 0 && o.hp <= 0, hurt: f.stun > 0, block: f.block > 0 }); if (f.dash > 0) { f.gt = (f.gt || 0) - dt; if (f.gt <= 0) { f.gt = .06; ghost(f, .26, f.i ? '#3a7dffa0' : f.c === 'feather' ? '#ffe2a0a0' : '#ff1f44a0'); } } return; }
+    if (OUT.includes(f.c)) { const o = M.f[1 - f.i]; f.rig.live(f, dt, { back: f.dd !== f.dir, win: M.phase === 'ko' && f.hp > 0 && o.hp <= 0, hurt: f.stun > 0, block: f.block > 0 }); if (f.dash > 0) { f.gt = (f.gt || 0) - dt; if (f.gt <= 0) { f.gt = .06; ghost(f, .26, f.i ? '#3a7dffa0' : ({ feather: '#ffe2a0a0', bloodmoon: '#e01848a0', dragon: '#ff8020a0', bone: '#70e8ffa0' }[f.c] || '#ff1f44a0')); } } return; }
     if (!f.red && !LORD(f.c)) {
       const r = f.rig, k = f.act && KNS[f.c][f.act]; if (f.hp <= 0) !f.ground || f.stun > 8.8 ? r.play('launch', dt, false) : r.play('ko', dt, false);
       else if (f.act === 'ult') { const h = HITS.find(q => q > f.at) || LAST; f.at < .45 ? r.play('taunt', dt) : r.pose('attack', f.at >= LAST ? Math.min(.64, .36 + (f.at - LAST)) : clamp(.37 - (h - f.at) * 1.2, .16, .37)); } else if (k) { const e = k.s + k.a; r.pose('attack', f.at < k.s ? .27 * Math.min(1, f.at / k.s) : f.at < e ? (k.leap ? .30 : .27 + .12 * (f.at - k.s) / k.a) : Math.min(.64, .39 + .25 * (f.at - e) / k.r)); }

@@ -1,6 +1,6 @@
 // 獎勵與成長：招式分章學會、邊玩邊教、過節評價與回血、隱藏門與寶箱、追逐與限時
-import { drawText, title as bigTitle } from './hud.js?v=80';
-import { NAMES } from './outfit.js?v=80';
+import { drawText, title as bigTitle } from './hud.js?v=81';
+import { NAMES } from './outfit.js?v=81';
 // 在哪一章學會；之後的章節一開始就會
 export const SK = { ult: 0, check: 1, storm: 1, mill: 2, hyaku: 3 };
 const GIFT = { hp: ['月之淚', '體力上限增加了'], pw: ['月之碎片', '所有招式傷害提高 3%'] };
@@ -16,15 +16,28 @@ function boxes(D, boss) {
 function spot(id, D) {
   if (HID[id]) return HID[id]; const v = horiz(D);
   const ok = D.P.filter(p => !p[5] && !p[6] && p[2] >= 170 && p[1] >= (v ? 300 : 420) && (id !== 'c5' || p[1] >= 440)).map(p => [p[0] + p[2] / 2, p[1]]).filter(([x, y]) => (!v || x > 900 && x < D.w - 500) && !D.S.some(s => s[4] !== undefined ? false : x > s[0] - 70 && x < s[0] + s[2] + 70 && s[1] < y - 4 && s[1] + s[3] > y - 210) && !D.P.some(q => Math.abs(q[0] + q[2] / 2 - x) < q[2] / 2 + 60 && q[1] < y - 4 && q[1] > y - 200)
-    && !(D.haz || []).some(h => h[0] === 'fire' && Math.abs(h[1] - x) < 150 && h[2] > y - 20 && h[2] < y + 260) && !D.doors.some(d => Math.abs(d.x - x) < 260 && Math.abs(d.y - y) < 260) && !D.items.some(i => !['candle'].includes(i[0]) && Math.abs(i[1] - x) < 110 && Math.abs(i[2] - y) < 40) && !(D.amb || []).some(a => x > a.x - 60 && x < a.x + a.w + 60));
-  if (!ok.length) { const g = D.S.filter(s => !s[4] && s[2] > 500 && s[1] >= 400).map(s => [s[0] + s[2] * .62, s[1]]); return g[g.length >> 1]; }
+    && !(D.haz || []).some(h => /^(press|eye)$/.test(h[0]) ? x > h[1] - 60 && x < h[1] + h[3] + 60 : h[0] === 'swing' && Math.abs(h[1] - x) < 330) && !(D.haz || []).some(h => h[0] === 'fire' && Math.abs(h[1] - x) < 150 && h[2] > y - 20 && h[2] < y + 260) && !(D.haz || []).some(h => h[0] === 'fall' && Math.abs(h[1] - x) < 140 && h[2] < y && h[2] > y - 460) && !(D.haz || []).some(h => h[0] === 'spike' && x > h[1] - 60 && x < h[1] + h[3] + 60 && Math.abs(h[2] - y) < 60) && !D.doors.some(d => Math.abs(d.x - x) < 260 && Math.abs(d.y - y) < 260) && !D.items.some(i => !['candle'].includes(i[0]) && Math.abs(i[1] - x) < 110 && Math.abs(i[2] - y) < 40) && !(D.amb || []).some(a => x > a.x - 60 && x < a.x + a.w + 60) && !D.foes.some(f => f[3] && Math.abs(f[1] - x) < 450 && Math.abs(f[2] - y) < 220));
+  if (!ok.length) { const badSp = (x, y) => (D.haz || []).some(h => h[0] === 'spike' && x > h[1] - 70 && x < h[1] + h[3] + 70 && Math.abs(h[2] - y) < 60 || h[0] === 'fire' && Math.abs(h[1] - x) < 150 && h[2] > y - 20 && h[2] < y + 260 || h[0] === 'fall' && Math.abs(h[1] - x) < 140 && h[2] < y && h[2] > y - 460) || (D.amb || []).some(a => x > a.x - 60 && x < a.x + a.w + 60) || D.doors.some(d => Math.abs(d.x - x) < 260 && Math.abs(d.y - y) < 260) || D.foes.some(f => f[3] && Math.abs(f[1] - x) < 450 && Math.abs(f[2] - y) < 170); const safe = [], any = []; for (const s of D.S) { if (s[4] || s[2] <= 500 || s[1] < 400) continue; any.push([s[0] + s[2] * .62, s[1]]); for (const r of [.62, .35, .78, .22, .86]) { const x = s[0] + s[2] * r; if (!badSp(x, s[1])) { safe.push([x, s[1]]); break; } } } const g = safe.length ? safe : any; return g[g.length >> 1]; }
   let n = 0; for (const c of id) n = n * 31 + c.charCodeAt(0) >>> 0; const L = ok.sort((a, b) => a[1] - b[1]).slice(0, Math.max(1, Math.ceil(ok.length * .6))); return L[n % L.length];
 }
 export function setupRewards(ROOMS, CHAPTERS) {
+  const clearDoors = D => {
+    const fly = k => /^(bat|wraith|bird)$/.test(k), nearD = (f, d) => Math.abs(f[1] - d.x) < (fly(f[0]) ? 460 : 425) && Math.abs(f[2] - d.y) < (fly(f[0]) ? 320 : 170), bad = (k, x, y) => D.doors.some(d => nearD([k, x, y], d)) || (D.haz || []).some(h => h[0] === 'spike' && x > h[1] - 40 && x < h[1] + h[3] + 40);
+    const out = [];
+    for (const f of D.foes) {
+      if (f[3] || !D.doors.some(d => nearD(f, d))) { out.push(f); continue; }
+      const d = D.doors.find(q => nearD(f, q)), fl = fly(f[0]), s = !fl && (D.S.find(q => !q[4] && q[1] === f[2] && f[1] >= q[0] && f[1] <= q[0] + q[2]) || D.P.find(q => q[1] === f[2] && f[1] >= q[0] && f[1] <= q[0] + q[2]));
+      const lo = s ? s[0] + 60 : 120, hi = s ? s[0] + s[2] - 60 : D.w - 120, r = fl ? 480 : 440;
+      const cand = [d.x - r, d.x + r, d.x - 360, d.x + 360].filter(nx => nx >= lo && nx <= hi && !bad(f[0], nx, f[2]) && !out.some(o => Math.abs(o[1] - nx) < 110 && Math.abs(o[2] - f[2]) < 60));
+      if (cand.length) out.push([f[0], Math.round(cand[0]), f[2]]);
+    }
+    D.foes = out;
+  };
   for (const c of CHAPTERS) { let n = 0; for (const id of c.rooms || []) { const D = ROOMS[id]; if (D.boss) continue; boxes(D, D.doors.find(d => ROOMS[d.to]?.boss));
-    const s = spot(id, D); if (!s) continue; const [x, y] = s, gift = n++ % 2 ? 'pw' : 'hp', X = id + '~'; D.hid = 1; D.items = D.items.filter(i => !(i[0] === 'candle' && Math.abs(i[1] - x) < 90 && Math.abs(i[2] - y) < 20)); D.items.push(['rift', x, y]);
-    D.doors.push({ x, y, to: X, at: [230, 600], dir: 1, up: 1, need: 'rift_' + id, hid: 1, label: '月光密室　按 ↑ 進入' });
-    ROOMS[X] = { name: '月光密室', sub: '有人把東西藏在這裡', w: 1280, h: 720, bg: 'bg_x', tone: '#0c1020', led: D.led, music: D.music, petal: .3, open: 1, secret: id, S: [[0, 600, 1280, 200]], P: [], haz: [], deco: [], foes: [], say: [], items: [['candle', 480, 600, 'heart'], ['chest', 820, 600, gift], ['candle', 1090, 600, 'energy']], doors: [{ x: 120, y: 600, to: id, at: [x, y], dir: 1, up: 1, label: '回去　按 ↑ 離開' }] }; } }
+    const s = spot(id, D); if (s) { const [x, y] = s, gift = n++ % 2 ? 'pw' : 'hp', X = id + '~'; D.hid = 1; D.items = D.items.filter(i => !(i[0] === 'candle' && Math.abs(i[1] - x) < 90 && Math.abs(i[2] - y) < 20)); D.items.push(['rift', x, y]);
+      D.doors.push({ x, y, to: X, at: [230, 600], dir: 1, up: 1, need: 'rift_' + id, hid: 1, label: '月光密室　按 ↑ 進入' });
+      ROOMS[X] = { name: '月光密室', sub: '有人把東西藏在這裡', w: 1280, h: 720, bg: 'bg_x', tone: '#0c1020', led: D.led, music: D.music, petal: .3, open: 1, secret: id, S: [[0, 600, 1280, 200]], P: [], haz: [], deco: [], foes: [], say: [], items: [['candle', 480, 600, 'heart'], ['chest', 820, 600, gift], ['candle', 1090, 600, 'energy']], doors: [{ x: 120, y: 600, to: id, at: [x, y], dir: 1, up: 1, label: '回去　按 ↑ 離開' }] }; }
+    clearDoors(D); } }
 }
 export function createReward({ G, IMG, ctx, VW, VH, Snd, glow, petal, banner, hurt, floorAt, spawn, drawFoe, tutor, isTouch, ember }) {
   const has = k => !G.learn || !!G.tut || G.ch > SK[k] || !!G.flags['sk_' + k] || !(k in SK), names = () => NAMES[G.hero] || NAMES.hong;
@@ -57,7 +70,7 @@ export function createReward({ G, IMG, ctx, VW, VH, Snd, glow, petal, banner, hu
   function chase(dt) {
     const R = G.room, P = G.P, q = R.chase; if (!q || G.replay) return; let c = G.chase; if (!c) { if (P.x < q.from || P.x > q.to) return; c = G.chase = { x: P.x - 560, w: [0, 1, 2, 3].map(i => Object.assign(spawn(q.k || 'wolf', 0, 600), { shadow: q.k === 'asn',  off: i * 105 + (i % 2) * 22, y: 600, dir: 1, st: 'idle' })) }; Snd.fx('big'); G.shake = 14; banner(q.say?.[0] || '狼群追上來了', q.say?.[1] || '往前跑，別停下來'); }
     if (c.end) { c.end += dt; c.x -= 200 * dt; return; } if (P.x > q.to) { c.end = .01; Snd.fx('bell'); banner(q.say?.[2] || '甩掉狼群了', q.say?.[3] || '牠們停在橋的另一頭'); return; }
-    c.x = Math.max(c.x + q.v * (P.ride ? 1.5 : 1) * dt, P.x - 470); if (P.dead) return; if (c.x > P.x - 46) { if (hurt(12, 1)) P.vx = 420; c.x = P.x - 440; }
+    c.x = Math.max(c.x + q.v * (P.ride ? 1.5 : 1) * dt, P.x - (R.t < 2.2 ? 560 : 470)); if (P.dead) return; if (c.x > P.x - 46) { if (hurt(12, 1)) P.vx = 420; c.x = P.x - 440; }
     for (const f of G.foes) if (f.x < c.x - 60 && !f.dead) f.x = -9999; G.foes = G.foes.filter(f => f.x > -9000);
   }
   function chaseDraw(dt) {
@@ -79,7 +92,7 @@ export function createReward({ G, IMG, ctx, VW, VH, Snd, glow, petal, banner, hu
   }
   // 牆上的月光裂縫：靠近才看得出來，踢一下就會打開
   function rift(i) { const d = Math.abs(G.P.x - i.x) + Math.abs(G.P.y - i.y) * .6, a = Math.max(.16, 1 - d / 420), q = .75 + .25 * Math.sin(i.t * 3); glow(i.x, i.y - 92, 110, '#9cc4ff', a * .5 * q); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a * q; ctx.lineCap = 'round'; for (const [w, c] of [[9, '#4f7fd055'], [2.6, '#e8f2ff']]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); for (const L of [[[4, -178], [-10, -146], [8, -112], [-6, -74], [10, -38], [0, -10]], [[8, -112], [30, -128], [40, -150]], [[-6, -74], [-30, -86], [-38, -70]], [[-10, -146], [-28, -156]], [[10, -38], [30, -48]]]) L.forEach((p, j) => ctx[j ? 'lineTo' : 'moveTo'](i.x + p[0], i.y + p[1])); ctx.stroke(); } ctx.restore(); if (d < 300 && Math.random() < .06) ember(i.x, i.y - 90); }
-  function chest(i) { const im = IMG.p_chest, f = i.open ? 0 : .25 + .1 * Math.sin(i.t * 3); glow(i.x, i.y - 60, 150, '#ffd98a', .3 + f); if (im) { const h = 118, w = im.width * h / im.height; ctx.drawImage(im, i.x - w / 2, i.y - h + 5, w, h); } else { ctx.fillStyle = '#8a5a2a'; ctx.fillRect(i.x - 50, i.y - 70, 100, 70); } }
+  function chest(i) { const im = IMG.p_chest, f = i.open ? 0 : .25 + .1 * Math.sin(i.t * 3); ctx.fillStyle = 'rgba(0,0,0,.58)'; ctx.beginPath(); ctx.ellipse(i.x, i.y + 1, 56, 7, 0, 0, 7); ctx.fill(); glow(i.x, i.y - 60, 150, '#ffd98a', .3 + f); if (im) { const h = 118, w = im.width * h / im.height; ctx.drawImage(im, i.x - w / 2, i.y - h + 8, w, h); } else { ctx.fillStyle = '#8a5a2a'; ctx.fillRect(i.x - 50, i.y - 70, 100, 70); } }
   function skill(i) { const f = Math.sin(i.t * 2) * 7, y = i.y - 96 + f; glow(i.x, y, 170, '#ffc860', .55); glow(i.x, y, 60, '#ffb040', .25); for (let n = 0; n < 5; n++) petal(i.x + Math.cos(i.t * 1.6 + n * 1.257) * 46, y + Math.sin(i.t * 1.6 + n * 1.257) * 20, 20, i.t * 2 + n, n * 3); ctx.save(); ctx.translate(i.x, y); ctx.rotate(-.5); ctx.fillStyle = '#fff3d0'; ctx.beginPath(); ctx.arc(0, 0, 32, .75, 5.53); ctx.arc(15, 0, 23.5, 5.2, 1.08, true); ctx.fill(); ctx.restore(); }
   function take(i) {   // 碰到了
     const P = G.P, R = G.room; if (i.k === 'skill') { i.gone = 1; learn(i.v); return; }

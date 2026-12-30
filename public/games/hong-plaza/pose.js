@@ -1,6 +1,7 @@
 // 整張換圖：惡魔與騎士的揮劍關鍵圖、各角色倒地圖（圖一律面向左；頭在右、腳在左）。art/pose/pose.json：w h＝圖的大小、fx＝腳底中心、k＝站姿身高佔圖高的比例
 const P = {}, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-export async function loadPose(load, V) { Object.assign(P, await (await fetch('art/pose/pose.json' + V)).json()); await Promise.all(Object.keys(P).map(k => load('ps_' + k, `art/pose/${k}.webp${V}`))); }
+export async function loadPose(load, V) { const own = await (await fetch('art/pose/pose.json' + V)).json(); Object.assign(P, own); await Promise.all(Object.keys(own).map(k => load('ps_' + k, `art/pose/${k}.webp${V}`))); }
+export const addPose = (k, o) => { P[k] = o; };
 export const hasPose = k => !!P[k], poseOf = k => P[k];
 // 站姿身高 H 的關鍵圖；sq＝剛換圖時的擠壓回彈（0～1）
 export function poseDraw(c, IMG, k, x, y, dir, H, sq = 0, al = 1) { const m = P[k], i = IMG['ps_' + k]; if (!m || !i) return false; const s = H / m.hh, e = sq * sq; c.save(); c.globalAlpha *= al; c.translate(x, y); c.scale(-dir * s * (1 + .07 * e), s * (1 - .05 * e)); c.drawImage(i, -m.fx, -m.fy, m.w, m.h); c.restore(); return true; }

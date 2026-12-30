@@ -1,11 +1,12 @@
 // 黑豹夥伴：第一章救出來之後，在某些關卡來幫忙
 //   一起打（限時關）：三連踢踢中，牠就撲同一隻　騎乘（追逐關）：站在牠背上衝，撞飛擋路的怪
 //   尋寶：靠近還沒打開的隱藏門，牠會坐在旁邊等　救場：在黑豹關拿到 A 以上存一次，快倒下時衝進來
-import { drawText } from './hud.js?v=80';
-const FIGHT = new Set(['w3', 's6', 'g6', 't6', 'd6']), K = .52, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), LIFT = 74;
+import { PART } from './part.js?v=81';
+import { drawText } from './hud.js?v=81';
+const FIGHT = new Set(PART.pan.fight), K = .52, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), LIFT = 74;
 export function createPanther({ G, IMG, ctx, VW, Snd, glow, ember, banner, floorAt, solidAt, hitFoe, hitBoss, talk, label }) {
   let c = null, dashR = null, net = null, room = '', trip = 0;
-  const has = () => !G.replay && !G.tut && (!!G.flags.pan || G.ch > 1), rides = R => !!R.chase, here = id => FIGHT.has(id) || !!G.ROOMS[id]?.chase;
+  const has = () => !G.replay && !G.tut && PART.pan.has(G), rides = R => !!R.chase, here = id => FIGHT.has(id) || !!G.ROOMS[id]?.chase;
   const below = (x, y) => floorAt(x, y + 700, 702);
   const make = (x, y, dir = 1) => ({ x, y, dir, st: 'go', t: 0, a: 0, v: 0, al: 0, cd: 0, idle: 0, off: 0 });
   // 網子的位置：靠近出口、平的地面、旁邊沒有機關
@@ -36,7 +37,7 @@ export function createPanther({ G, IMG, ctx, VW, Snd, glow, ember, banner, floor
   function claw(x, y, dir) { for (let i = -1; i < 2; i++) G.fx.push({ k: 'slash', x: x + i * 16, y: y + i * 26, s: 230, t: .03, T: .32, dir, rot: .55 }); Snd.fx('slash', x); G.shake = Math.max(G.shake, 8); }
   // 騎乘：追逐開始時跑來，追逐結束就跑掉
   function ride(dt, R) {
-    const P = G.P, q = G.chase; if (!P.ride) { if (!q || q.end || P.dead || c?.st === 'leave') return; if (!c) { c = make(P.x - 420, P.y, 1); Snd.fx('growl'); banner('黑豹來了！', '站在牠背上往前衝，撞飛擋路的怪'); } c.al = Math.min(1, c.al + dt * 5); c.a += dt; c.x += (P.x - c.x) * Math.min(1, 7 * dt) + 160 * dt; c.v = 460; c.dir = 1; if (P.ground) c.y += (P.y - c.y) * Math.min(1, 12 * dt); if (c.x > P.x - 46 && P.ground) { P.ride = 1; P.ph0 = 0; Snd.fx('jump'); puff(P.x, P.y, 12); } return; }
+    const P = G.P, q = G.chase; if (!P.ride) { if (!q || q.end || P.dead || c?.st === 'leave') return; if (!c) { c = make(P.x - 420, P.y, 1); Snd.fx('growl'); banner(PART.pan.ride, '站在牠背上往前衝，撞飛擋路的怪'); } c.al = Math.min(1, c.al + dt * 5); c.a += dt; c.x += (P.x - c.x) * Math.min(1, 7 * dt) + 160 * dt; c.v = 460; c.dir = 1; if (P.ground) c.y += (P.y - c.y) * Math.min(1, 12 * dt); if (c.x > P.x - 46 && P.ground) { P.ride = 1; P.ph0 = 0; Snd.fx('jump'); puff(P.x, P.y, 12); } return; }
     c.x = P.x; c.y = P.y; c.dir = P.dir; c.v = Math.abs(P.vx); c.a += dt * (.35 + c.v / 420); c.air = !P.ground; if (P.ground && !P.act && P.dash <= 0) P.crouch = 1; if (P.ground && c.v > 200 && Math.random() < .3) ember(P.x - P.dir * 70, P.y - 6);
     if (Math.abs(P.vx) > 180) for (const f of G.foes) if (!f.dead && !(f.ram > G.t) && (f.x - P.x) * P.dir > -50 && (f.x - P.x) * P.dir < 135 && Math.abs(f.y - P.y) < 150) { f.ram = G.t + .7; hitFoe(f, 26, P.dir, 1); if (!f.dead && f.st === 'stun') { f.t = .7; f.vx = P.dir * 420; } P.en = Math.min(100, P.en + 5); }
     if (!q || q.end || P.dead) { P.ride = 0; c.st = 'leave'; c.t = 0; c.v = 560; c.air = 0; if (!P.dead) { P.vy = -360; P.ground = false; } Snd.fx('growl', P.x, .6); }
@@ -55,7 +56,7 @@ export function createPanther({ G, IMG, ctx, VW, Snd, glow, ember, banner, floor
     c.a += dt; const on = c.hint && !c.hint.gone && d < 620; c.al = clamp(c.al + (on ? 2.4 : -2.4) * dt, 0, 1); if (!on && c.al <= 0) c = null;
   }
   function step(dt) {
-    const R = G.room, P = G.P; if (R.id !== room) return; if (trip > 0 && G.title <= .3 && !G.ban && (trip -= dt) <= 2.6) { trip = 0; banner('黑豹跟在妳身邊', '三連踢踢中時，牠會一起撲上去'); }
+    const R = G.room, P = G.P; if (R.id !== room) return; if (trip > 0 && G.title <= .3 && !G.ban && (trip -= dt) <= 2.6) { trip = 0; banner('黑豹跟在妳身邊', '三連踢踢中時，' + PART.pan.how + ''); }
     if (net) { net.t += dt; net.sh = Math.max(0, net.sh - dt); if (!G.heard.w8_pan && P.ground && !P.act && !(P.hurt > 0) && !R.on && Math.abs(P.x - net.x) < 330 && !G.foes.some(f => !f.dead && Math.abs(f.x - P.x) < 420)) { G.heard.w8_pan = 1; P.vx = 0; for (const k in G.press) G.press[k] = 0; talk().start('w8_pan', () => {}); return; } if (net.n <= 0 && P.ground && !(P.hurt > 0)) return free(); }
     if (dashR) rescue(dt); if (c?.st === 'leave') { c.t += dt; c.a += dt * 1.6; c.x += c.v * dt; const y = below(c.x, c.y - 30); if (y !== null && y - c.y < 60) c.y = y; c.al = clamp(1.6 - c.t, 0, 1); if (c.t > 1.6) c = { gone: 1, st: 'leave', al: 0, t: 0, v: 0, x: -999, y: 0, a: 0, dir: 1 }; return; }
     if (rides(R)) { if (has()) ride(dt, R); } else if (FIGHT.has(R.id)) { if (c && !P.dead && !dashR) follow(dt); } else if (!net) hint(dt, R);
@@ -71,6 +72,7 @@ export function createPanther({ G, IMG, ctx, VW, Snd, glow, ember, banner, floor
   function put(k, x, y, dir, al, o = {}) { const i = rim(k); if (!i || al <= 0) return; const s = o.k || K, w = i.width * s, h = i.height * s; ctx.save(); ctx.globalAlpha = al; ctx.translate(x, y + (o.dy || 0)); if (o.r) ctx.rotate(o.r * dir); ctx.scale(dir * (o.sx || 1), o.sy || 1); ctx.drawImage(i, -w / 2, -h + 3 + 8 * s, w, h); ctx.restore(); }
   const shade = (x, y, al, w = 92) => { ctx.fillStyle = `rgba(0,0,0,${.45 * al})`; ctx.beginPath(); ctx.ellipse(x, y + 2, w, 8, 0, 0, 7); ctx.fill(); }, FR = [0, 1, 2, 3, 4, 5], DY = [-9, 0, 0, 0, 0, -5], run = a => { const n = FR[(a * 13 | 0) % 6]; return ['r' + n, DY[n]]; };
   function body(o) {
+    if (PART.sea && rides(G.room)) return G.orca.ride(o.x, o.y, o.dir, o.a, o.air, o.al);
     const v = Math.abs(o.v || 0); if (o.st === 'hop') { const u = o.t / o.T; put('leap', o.x, o.y + 6, o.dir, o.al, { r: (u - .5) * .5 }); return; } if (o.st === 'claw') { put('leap', o.x, o.y + 6, o.dir, o.al, { r: .2 }); return; } if (o.air) { put('leap', o.x, o.y + 4, o.dir, o.al, { r: clamp((G.P.vy || 0) / 2600, -.24, .24) }); return; }
     shade(o.x, o.y, o.al); if (v > 170) { const [f, dy] = run(o.a); put(f, o.x, o.y, o.dir, o.al, { dy }); } else if (v > 12) { const u = Math.sin(o.a * 9); put(u > 0 ? 'walk' : 'stand', o.x, o.y, o.dir, o.al, { dy: -Math.abs(u) * 2 }); } else { const b = 1 + .012 * Math.sin(o.a * 2.6), s = o.st === 'sit' || o.idle > 2.4 ? 'sit' : FIGHT.has(room) && G.foes.some(f => Math.abs(f.x - o.x) < 420) ? 'low' : 'stand'; put(s, o.x, o.y, o.dir, o.al, { sy: b }); }
   }

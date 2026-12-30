@@ -1,7 +1,7 @@
 // 分件骨架（2D 畫布，不占繪圖環境）：骨頭馬、骨頭鳥、哥布林狼騎、巨大哥布林、長老哥布林、骷髏王兩型態；以及小怪的武器與頭盔
 // 原圖一律臉朝左；旋轉正值＝順時針，往下垂的腿轉正值就是往前伸
-import { cloth } from './cloth.js?v=80';
-import { sideLegs } from './walk.js?v=80';
+import { cloth } from './cloth.js?v=81';
+import { sideLegs } from './walk.js?v=81';
 let SRC = {};
 const B = {}, I = {}, cos = Math.cos, sin = Math.sin, PI = Math.PI, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = u => u * u * (3 - 2 * u);
 const GEAR = 'saber bow arrow axe greathelm xbow hatchet wshield claws sling pot hammer dagger tower mace wolfhelm redcap cleaver wizhat staff fireball club hornhelm spear magecape gbomb wa_whx wa_asn wa_gred wa_gmage wa_axe wa_bsw wa_arch wa_tank wt_gxb wt_wxb wt_arch'.split(' ');
@@ -100,8 +100,8 @@ const CAST = {
   toss: [[.7, .3, 0, -1.9, -.7, -.3, .2, .03], [-.3, .1, 0, 1.15, .1, .2, -.36, .06]],             // 近側手往後拉滿，掄過身前丟出去（石塊）
   sky: [[2.6, .15, -.2, -.35, -.3, 0, .16, 0], [1.25, .1, .1, -.7, -.4, 0, -.14, .03]] };          // 一手高舉指天，往前揮下（火雨、骷髏頭）
 const CK = { impale: 'ground', thorns: 'ground', spikes: 'ground', lava: 'ground', magma: 'ground', pack: 'summon', cage: 'summon', quarry: 'toss', firerain: 'sky', skulls: 'sky', spew: 'summon', magnet: 'summon', bars: 'sky', vault: 'ground', carts: 'toss' };
-const GOL = { K: .43, R: [470, 325], pad: [[351, 322], [360, 270], [386, 236], [444, 206], [502, 208], [544, 270], [562, 366], [476, 408], [408, 382]] };
 const HIP = { m: [[142, 718], [398, 722], [133, 1086], [389, 1090]], c: [[141, 571], [360, 583], [69, 955], [474, 996]], t: [[251, 523], [348, 523], [57, 1117], [639, 1142]] };
+const GOL = { K: .43, R: [470, 325], pad: [[351, 322], [360, 270], [386, 236], [444, 206], [502, 208], [544, 270], [562, 366], [476, 408], [408, 382]] };
 function titan(c, b, p, K, q, body, dl, R, cover) {
   K *= b.grow ?? 1; const m = B[body], [hl, hr, fl, fr] = HIP[p], w = BL(b), sw = b.st === 'act' ? 1 - b.t / (b.T || 1) : 0, slam = b.mv === 'fist', wide = b.mv === 'rake', idle = sin(b.a * 1.5), mv = Math.abs(b.vx) > 12 && b.st === 'idle', A = .2, L = Math.hypot(fr[0] - hr[0], fr[1] - hr[1]) * q * K, dx = Math.abs(b.x - (b.qx ?? b.x)); b.qx = b.x; if (dx < 60) b.ph = (b.ph || 0) + dx / (4 * sin(A) * L);
   const SW = sideLegs({ c: 'colossus', m: 'golem' }[p] || 'king2', b, mv, (hl[0] + hr[0]) / 2, (hl[1] + hr[1]) / 2, ((fl[1] - hl[1]) + (fr[1] - hr[1])) / 2 * q, 19, b.a, K, .1), st = SW ? -sin(SW.w.ph) * SW.w.k : mv ? sin((b.ph || 0) * PI * 2) : 0; let l = .05 * idle + st * .16, r = -.05 * idle - st * .16, le = .06 * sin(b.a * 1.5 - .7), re = -.06 * sin(b.a * 1.5 - .7), lw = 0, rw = 0, lean = mv ? -.05 + .025 * Math.abs(st) : .012 * idle, dip = .01 * idle;

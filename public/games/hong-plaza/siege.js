@@ -1,13 +1,13 @@
-import { isTouch } from './device.js?v=80';
-import { createJolt } from './jolt.js?v=80';
-import { createFront, FX } from './front.js?v=80';
-import { shakeK, hurtK } from './system.js?v=80';
+import { isTouch } from './device.js?v=81';
+import { createJolt } from './jolt.js?v=81';
+import { createFront, FX } from './front.js?v=81';
+import { shakeK, hurtK } from './system.js?v=81';
 // 第五章　圍城之夜：站在高牆上往下守城。怪物從城門湧出 → 跑到牆腳 → 哥布林扛梯子來架 → 沿梯子爬上來；射斷梯子，上面的全部摔下去
 // 按住滑鼠＝起身拉弓、放開＝躲回城垛並裝填，R 裝填，空白鍵＝月光大招。擊倒怪物累積月光，月之弓分五型越來越強
-import { foeRig, drawBat } from './foes.js?v=80';
-import { koDraw, hasPose, poseOf } from './pose.js?v=80';
-import { KIND } from './beasts.js?v=80';
-import { equip, gearDown, armsOf } from './kin.js?v=80';
+import { foeRig, drawBat } from './foes.js?v=81';
+import { koDraw, hasPose, poseOf } from './pose.js?v=81';
+import { KIND } from './beasts.js?v=81';
+import { equip, gearDown, armsOf } from './kin.js?v=81';
 const WEAR = { mage: KIND.gmage };   // 圍城的法師和地面關卡同一套帽子、法杖、披風
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), rnd = (a, b) => a + Math.random() * (b - a), mix = (a, b, u) => a + (b - a) * u, TAU = Math.PI * 2;
 const ART = { werewolf: 208, skeleton: 190, troll: 356, goblin: 128 };
@@ -271,7 +271,7 @@ export function createSiege({ G, IMG, ctx, VW, VH, DPR, Snd, glow, drawText, vit
   const FR = createFront({ G, IMG, ctx, VW, VH, Snd, glow, drawText, ring, num, spark, say, keys, M, get S() { return S; }, lose, win: () => { const q = S; G.score = q.score; G.t += q.time; FC && FC(q); } });
   function player() {
     const jd = Math.min(.05, Math.max(0, S.t - jt)); jt = S.t; JO.step(jd);
-    const id = hero(), up = S.up, k = CHARS[id] ? id : 'hong', hi = S.lv > 1, pic = s => hi && IMG[`sg2_${k}_${s}`] || IMG[`sg_${k}_${s}`], a = pic('up'), c = pic('down'), bx = S.front ? FX : mix(WALL.hide, WALL.stand, up * up * (3 - 2 * up)), by = VH + 60, rec = S.cd > 0 ? S.cd * 60 : 0, h = handAt(), [col, rgb] = bow().col;
+    const id = hero(), up = S.up, k = CHARS[id] ? id : 'hong', hi = S.lv > 1, pic = s => (hi && IMG[`sg2_${k}_${s}`]) || IMG[`sg_${k}_${s}`] || (hi && IMG[`sg2_hong_${s}`]) || IMG[`sg_hong_${s}`], a = pic('up'), c = pic('down'), bx = S.front ? FX : mix(WALL.hide, WALL.stand, up * up * (3 - 2 * up)), by = VH + 60, rec = S.cd > 0 ? S.cd * 60 : 0, h = handAt(), [col, rgb] = bow().col;
     // 背後的月輪：型越高越完整
     if (S.lv > 0 && up > .3) { const R = 74 + S.lv * 13, x = h.x - (h.x > bx ? 26 : -26), y = h.y, al = (up - .3) * (.5 + S.lv * .1); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, al); glow(x, y, R * 1.7, `rgb(${rgb})`, .5); if (S.lv < 3) moon(x, y, R, S.t * .5, `rgba(${rgb},.5)`); else if (IMG.fx_mring) fxPic('fx_mring', x, y, R * 2.7, S.t * .5, Math.min(1, al)); else { ctx.strokeStyle = `rgba(${rgb},.8)`; ctx.lineWidth = 3; for (const q of [1, .84]) { ctx.beginPath(); ctx.arc(x, y, R * q, 0, 7); ctx.stroke(); } ctx.fillStyle = col; const n = S.lv > 3 ? 12 : 8; for (let i = 0; i < n; i++) { const q = S.t * .8 + i * TAU / n; star(x + Math.cos(q) * R, y + Math.sin(q) * R, i % 2 ? 7 : 12, q); } moon(x, y, R * .8, -S.t * .6, `rgba(${rgb},.34)`); }
       if (S.lv > 3) for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { ctx.save(); ctx.translate(bx, 520); ctx.scale(s, 1); ctx.rotate(-1.05 + i * .26 + Math.sin(S.t * 2.4 + i * .4) * .05); const L = 250 - i * 24; const g = ctx.createLinearGradient(0, 0, L, 0); g.addColorStop(0, `rgba(${rgb},0)`); g.addColorStop(.4, `rgba(${rgb},.5)`); g.addColorStop(1, 'rgba(255,255,245,.75)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(20, 0); ctx.quadraticCurveTo(L * .6, -26, L, 0); ctx.quadraticCurveTo(L * .6, 16, 20, 0); ctx.fill(); ctx.restore(); } ctx.restore(); }
@@ -281,7 +281,7 @@ export function createSiege({ G, IMG, ctx, VW, VH, DPR, Snd, glow, drawText, vit
   function hudDraw() {
     const B = bow(), nx = BOW[S.lv + 1], [, rgb] = B.col; vitals(ctx, { x: 14, y: 12, w: 250 + S.max * 1.5, hp: S.hp, max: S.max, trail: trail(S), en: S.en, name: CHARS[hero()].n, num: 1, img: face(hero()), t: S.t }); if (S.en >= 100) drawText(ctx, `${isTouch() ? '「月光」鈕' : '空白鍵'}　${B.ult}`, 104, 108, { z: 18, w: 700, col: '#cfe0ff', line: 4 });
     const m = S.time | 0; drawText(ctx, `${S.front ? '正面對決' : S.w >= WAVES.length ? '攻城獸' : `第 ${Math.max(1, S.w + 1)}／${WAVES.length} 波`}`, VW - 24, 38, { z: 22, w: 900, align: 'right', line: 4 }); drawText(ctx, `${(m / 60 | 0)}:${String(m % 60).padStart(2, '0')}　分數 ${S.score}`, VW - 24, 64, { z: 17, align: 'right', col: '#ffd9c9', line: 4 });
-    const box = (x, w, h = 40) => { ctx.fillStyle = '#14060bd0'; ctx.beginPath(); ctx.roundRect(x, VH - 24 - h, w, h, 8); ctx.fill(); }; if (S.front) FR.barDraw(); else { box(24, 236); drawText(ctx, '城垛', 38, VH - 38, { z: 17, w: 700 }); ctx.fillStyle = '#3a1c26'; ctx.fillRect(84, VH - 50, 160, 12); ctx.fillStyle = S.cover < 30 ? '#ff6a4a' : '#9fc0ff'; ctx.fillRect(84, VH - 50, 160 * S.cover / 100, 12); }
+    const box = (x, w, h = 40) => { ctx.fillStyle = '#14060bd0'; ctx.beginPath(); ctx.roundRect(x, VH - 24 - h, w, h, 8); ctx.fill(); }; if (S.front) FR.barDraw(); else { box(24, 236); drawText(ctx, '城垛', 32, VH - 38, { z: 17, w: 700 }); ctx.fillStyle = '#3a1c26'; ctx.fillRect(84, VH - 50, 160, 12); ctx.fillStyle = S.cover < 30 ? '#ff6a4a' : '#9fc0ff'; ctx.fillRect(84, VH - 50, 160 * S.cover / 100, 12); }
     // 月之弓：月相＝目前第幾型，下面是離下一型的月光
     box(VW - 270, 246, 58); const x = VW - 238, y = VH - 53; ctx.fillStyle = '#2a2740'; ctx.beginPath(); ctx.arc(x, y, 19, 0, 7); ctx.fill(); glow(x, y, 34 + S.lv * 5, `rgb(${rgb})`, .35 + S.lv * .1); ctx.save(); ctx.beginPath(); ctx.arc(x, y, 19, 0, 7); ctx.clip(); ctx.fillStyle = `rgb(${rgb.split(',').map(v => Math.min(255, +v + 70))})`; ctx.fillRect(x - 19, y - 19, 38, 38); if (S.lv < 4) { ctx.fillStyle = '#2a2740'; ctx.beginPath(); ctx.arc(x + 9 + S.lv * 8.5, y, 20, 0, 7); ctx.fill(); } ctx.restore();
     drawText(ctx, B.n, VW - 206, VH - 56, { z: 19, w: 900, col: '#eef3ff', line: 3 }); drawText(ctx, nx ? `${S.kill}／${nx.kill}` : '最強', VW - 38, VH - 56, { z: 15, w: 700, align: 'right', col: '#cfe0ff', line: 3 }); ctx.fillStyle = '#2b2440'; ctx.fillRect(VW - 206, VH - 45, 168, 9); ctx.fillStyle = `rgb(${rgb})`; ctx.fillRect(VW - 206, VH - 45, 168 * (nx ? clamp((S.kill - B.kill) / (nx.kill - B.kill), 0, 1) : 1), 9);

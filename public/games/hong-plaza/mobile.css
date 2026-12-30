@@ -1,0 +1,64 @@
+/* 標題右欄左緣 63%：斜線最右在 62.5%，按鈕、標題、底線一律不可出框（2026-12-30 使用者） */
+/* 手機選單：全部用畫面自己的比例（cqh），按鈕至少 44px 高，子選單用滿整個畫面 */
+#stage{container-type:size}
+#stage.touch #ui button.m{min-height:max(40px,11cqh);display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
+#stage.touch #ui.ttl:not(.pick){padding:2cqh 2.2% 2cqh 63%;gap:1.4cqh!important;justify-content:center}
+#stage.touch #ui.ttl:not(.pick) h1{font-size:7cqh!important;line-height:1.22}
+#stage.touch #ui.ttl:not(.pick) h2{font-size:max(12px,3.4cqh)!important;padding-top:1cqh;line-height:1.5;letter-spacing:.06em}
+#stage.touch #ui.ttl:not(.pick) .row{display:grid!important;grid-template-columns:1fr;gap:1.8cqh 1.6cqh!important;margin-top:1cqh}
+#stage.touch #ui.ttl:not(.pick) .row.many{grid-template-columns:1fr 1fr!important}
+#stage.touch #ui.ttl.long .row button.m:first-child,#stage.touch #ui.ttl .row.many[data-n="5"] button.m:last-child,#stage.touch #ui.ttl:not(.long) .row.many[data-n="7"] button.m:last-child{grid-column:1/-1}
+#stage.touch #ui.ttl.long .row[data-n="6"] button.m:last-child{grid-column:1/-1}
+#stage.touch #ui.ttl:not(.pick) button.m{width:100%;min-height:max(42px,12.4cqh);padding:0 .4em!important;font-size:max(15px,4.3cqh)!important;letter-spacing:.1em!important;background:linear-gradient(#4a1524d9,#22080fe6);border:1px solid #d9ab6470;border-radius:1.6cqh}
+#stage.touch #ui.ttl:not(.pick) button.m:first-child{background:linear-gradient(#e0304c,#8d1530);border-color:#ffc98a}
+#stage.touch #ui.ttl:not(.pick) button.m:focus{transform:none;filter:none;border-color:#ffd58a;box-shadow:0 0 2.4cqh #ff2a4877}
+#stage.touch #ui.ttl:not(.pick) button.m:before,#stage.touch #ui.ttl:not(.pick) button.m:after{display:none}
+#stage.touch #ui.ttl button.m:active,#stage.touch #ui button:active:enabled{filter:brightness(1.5)!important}
+#stage.touch #ui.pick button.m:not(.slotc){width:auto;min-width:24cqh;background:linear-gradient(#64152ae6,#2a0711e6);border:1px solid #d9ab64;border-radius:1.6cqh;font-size:max(15px,4.2cqh)}
+/* 子選單：標題一行、內容撐滿、返回在左上角 */
+#stage.touch #ui.slots{padding:3cqh 2.5% 3cqh;gap:1.6cqh;justify-content:flex-start;overflow:hidden}
+#stage.touch #ui.slots h1{font-size:6.6cqh!important;line-height:11cqh;margin:0;flex:none}
+#stage.touch #ui.slots h2{font-size:max(12px,3.4cqh)!important;line-height:1.4;margin:-1cqh 0 0;flex:none;display:block!important}
+#stage.touch #ui.slots .row{order:9;flex:none;gap:2cqh;flex-wrap:nowrap}
+#stage.touch #ui.slots .row button.m{font-size:max(14px,4cqh);padding:0 1.3em;letter-spacing:.08em;border-radius:1.6cqh}
+#stage.touch #ui.slots .row[data-n="1"]{position:absolute;left:2.5%;top:3cqh}
+#stage.touch #ui.slots:not(:has(.grid,.opts,.keys)){justify-content:center}
+#stage.touch #ui .grid{flex:1;min-height:0;max-width:none;width:100%;grid-template-columns:repeat(var(--c,3),1fr);grid-auto-rows:minmax(0,1fr);gap:1.8cqh}
+#stage.touch #ui .grid .slot{position:relative;padding:0;overflow:hidden;border-radius:1.6cqh;min-height:0;display:block}
+#stage.touch #ui .grid .slot i{position:absolute;inset:0;width:auto;aspect-ratio:auto;border-radius:0;background-size:cover}
+#stage.touch #ui .grid .slot div{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:.2cqh;padding:4cqh 1.8cqh 1.2cqh;background:linear-gradient(#0a020600,#0a0206d9 45%,#0a0206f2);font-size:max(13px,3.7cqh);line-height:1.3;text-shadow:0 1px 3px #000}
+#stage.touch #ui .grid .slot span{white-space:nowrap;letter-spacing:0}
+#stage.touch #ui .grid .slot .q{font-size:max(11px,3.1cqh);opacity:.9}
+#stage.touch #ui .grid .slot:disabled{opacity:.5}
+#stage.touch #ui .grid .slot:focus{box-shadow:0 0 0 .5cqh #ffd58a}
+/* 設定 */
+#stage.touch #ui.sys .opts{flex:1;min-height:0;width:100%;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:1.8cqh}
+#stage.touch #ui.sys button.opt{grid-template-columns:4.6em 2.2em 1fr 2.2em;padding:0 .6em;font-size:max(14px,3.9cqh);border-radius:1.6cqh;touch-action:manipulation}
+#stage.touch #ui.sys button.opt i{font-size:1.15em}
+#stage.touch #ui.sys .bar{gap:.35em}#stage.touch #ui.sys .bar u{width:.62em;height:1.1em}
+#stage.touch #ui .keys{font-size:max(13px,3.7cqh);margin:0 auto}#stage.touch #ui .ctl th,#stage.touch #ui .ctl td{padding:.75cqh 3cqh!important;text-align:left}
+/* 暫停、過關、倒下 */
+#stage.touch #ui:not(.ttl):not(.slots){padding-bottom:5cqh;gap:2.4cqh}
+#stage.touch #ui:not(.ttl):not(.slots) h1{font-size:8cqh;line-height:1.2}
+#stage.touch #ui:not(.ttl):not(.slots) h2{font-size:max(13px,3.7cqh);line-height:1.65;letter-spacing:.04em}
+#stage.touch #ui:not(.ttl):not(.slots) .row{gap:2cqh}
+#stage.touch #ui:not(.ttl):not(.slots) .row button.m{min-height:max(42px,12.4cqh);font-size:max(15px,4.2cqh);padding:0 1.4em;letter-spacing:.1em;border-radius:1.6cqh}
+#stage.touch #ui:not(.ttl):not(.slots) .row.many{display:grid;grid-template-columns:repeat(4,1fr);width:92%}
+#stage.touch #ui:not(.ttl):not(.slots) .row.many button.m{padding:0}
+#stage.touch #skip,#stage.touch #tskip{font-size:max(14px,3.8cqh);padding:.75em 1.3em;border-radius:1.6cqh}
+/* 過關畫面：後面的對話框壓暗，兩層字不打架（電腦也適用） */
+#ui.dim{background:linear-gradient(#0a0207b0,#0a0207f2 55%)}
+#stage.touch #ui.sys .opts{grid-template-columns:repeat(2,minmax(0,1fr))}#stage.touch #ui.sys button.opt{min-width:0}#stage.touch #ui.sys button.opt em{min-width:0}
+@media (max-width:620px){#stage.touch #ui.sys button.opt{grid-template-columns:4.3em 1.6em minmax(0,1fr) 1.6em;padding:0 .3em}#stage.touch #ui.sys .bar{gap:.2em}#stage.touch #ui.sys .bar u{width:.5em}}
+/* 電腦：同樣不可出框 */
+#stage:not(.touch) #ui.ttl:not(.pick){padding-left:63%;padding-right:3%}
+#stage:not(.touch) #ui.ttl.long{gap:.8cqh}#stage:not(.touch) #ui.ttl.long h1{font-size:min(6cqh,3.4cqw)}#stage:not(.touch) #ui.ttl.long .row{gap:.3cqh}#stage:not(.touch) #ui.ttl.long button.m:not(.slotc){padding:.3em 1em;font-size:clamp(12px,2.7cqh,30px)}
+#stage:not(.touch) #ui.gal:has(.slot:nth-child(13)){padding:1.5% 5%;gap:1cqh}#stage:not(.touch) #ui.gal:has(.slot:nth-child(13)) h1{font-size:6cqh;margin:0}
+#stage:not(.touch) .grid.mov:not(.boss):has(.slot:nth-child(13)){grid-template-columns:repeat(4,1fr)}
+#stage:not(.touch) .grid.boss{max-width:min(920px,112cqh)}
+#stage:not(.touch) #ui.gal:has(.boss){padding:2cqh 5%;gap:1cqh;justify-content:center}#stage:not(.touch) #ui.gal:has(.boss) h1{font-size:5.5cqh;line-height:1.2;margin:0}
+#stage:not(.touch) .grid.boss{max-width:min(1000px,150cqh);gap:.8cqh}#stage:not(.touch) .grid.boss .slot{padding:.5cqh}#stage:not(.touch) .grid.boss .slot i{aspect-ratio:auto;height:9.6cqh}#stage:not(.touch) .grid.boss .slot div{font-size:clamp(11px,2cqh,20px)}
+@container (max-height:640px){#stage:not(.touch) #ui h1,#ui.slots h1{font-size:6cqh}#ui:not(.sys) button.m:not(.slotc){padding-top:.25em;padding-bottom:.25em}#stage:not(.touch) #ui.ttl:not(.pick){gap:.8cqh}#stage:not(.touch) #ui.ttl:not(.pick) .row{gap:.5cqh}#stage:not(.touch) #ui.ttl:not(.pick) button.m{font-size:max(12px,2.9cqh)}#stage:not(.touch) #ui.sys{padding-top:1cqh;padding-bottom:1cqh;gap:1cqh}#stage:not(.touch) #ui.sys .keys{font-size:max(11px,2.3cqh)}}
+/* 手機直拿時畫面很矮：全部照比例縮 */
+@container (max-height:290px){#stage.touch #ui button.m,#stage.touch #ui.ttl:not(.pick) button.m,#stage.touch #ui:not(.ttl):not(.slots) .row button.m{min-height:11.5cqh!important;padding-top:0;padding-bottom:0;font-size:5cqh!important}#stage.touch #ui.ttl:not(.pick) h1{font-size:6.2cqh!important}#stage.touch #ui.ttl:not(.pick) h2,#stage.touch #ui.slots h2{font-size:3.6cqh!important}#stage.touch #ui .keys{font-size:3.7cqh}#stage.touch #ui.sys button.opt{font-size:4.2cqh;min-height:0}#stage.touch #ui .grid .slot div{font-size:4.2cqh}#stage.touch #ui .grid .slot .q{font-size:3.6cqh}}
+#ui .priv{max-width:46em;text-align:left;line-height:1.75}#ui .priv p{margin:.35em 0}#stage.touch #ui .priv{font-size:max(13px,4cqh)}

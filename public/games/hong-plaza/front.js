@@ -1,7 +1,7 @@
 // 二周目　正面對決：站在城牆上，正前方就是整隻血月魔龍。牠像下雨一樣噴火 → 用血月護罩擋 → 等胸口的魔力核心亮開再射
 // 走圍城同一套瞄準、拉弓、手把、觸控（siege.js 的 S），這裡只管魔龍、火雨、護罩、核心
-import { isTouch } from './device.js?v=80';
-import { shakeK, hurtK } from './system.js?v=80';
+import { isTouch } from './device.js?v=81';
+import { shakeK, hurtK } from './system.js?v=81';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), rnd = (a, b) => a + Math.random() * (b - a), mix = (a, b, u) => a + (b - a) * u, TAU = Math.PI * 2, ease = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
 const HP = 12500, PX = 300, DX = 730, PERFECT = .22, GUARD = ['ShiftLeft', 'ShiftRight', 'KeyK', 'KeyL'];
 const PLAN = [['rain', 'volley', 'beam'], ['rain', 'beam', 'volley'], ['storm', 'beam', 'volley']];   // 三個階段輪流出的招
@@ -93,6 +93,6 @@ export function createFront(H) {
     ctx.fillStyle = 'rgba(120,0,24,.24)'; for (const [a, d, r] of [[.4, .74, .13], [1.5, .8, .09], [2.6, .7, .15], [3.7, .78, .11], [4.6, .72, .16], [5.5, .8, .1]]) { ctx.beginPath(); ctx.arc(Math.cos(a + F.a * .15) * R * d, Math.sin(a + F.a * .15) * R * d, R * r, 0, 7); ctx.fill(); }
     ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(255,${low ? 90 : 150},165,${.75 + F.bump * .25})`; ctx.lineWidth = 4 + F.bump * 9; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.stroke(); ctx.lineWidth = 2; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(0, 0, R + 12, F.a * .9 + i * TAU / 3, F.a * .9 + i * TAU / 3 + 1.1); ctx.stroke(); } ctx.restore(); glow(PX, y, R * 1.35, '#ff2040', .22 * o);
   }
-  const barDraw = () => { const x = 24, y = VH - 64; ctx.fillStyle = '#14060bd0'; ctx.beginPath(); ctx.roundRect(x, y, 306, 40, 8); ctx.fill(); drawText(ctx, '血月護罩', 38, VH - 38, { z: 17, w: 700 }); ctx.fillStyle = '#3a1c26'; ctx.fillRect(124, VH - 50, 190, 12); ctx.fillStyle = F.brk > 0 ? '#7a5a62' : F.sh < 28 ? '#ff6a4a' : '#ff4a68'; ctx.fillRect(124, VH - 50, 190 * (F.brk > 0 ? 1 - F.brk / 2.6 : F.sh / 100), 12); };
+  const barDraw = () => { const x = 24, y = VH - 64; ctx.fillStyle = '#14060bd0'; ctx.beginPath(); ctx.roundRect(x, y, 306, 40, 8); ctx.fill(); drawText(ctx, '血月護罩', 32, VH - 38, { z: 17, w: 700 }); ctx.fillStyle = '#3a1c26'; ctx.fillRect(124, VH - 50, 190, 12); ctx.fillStyle = F.brk > 0 ? '#7a5a62' : F.sh < 28 ? '#ff6a4a' : '#ff4a68'; ctx.fillRect(124, VH - 50, 190 * (F.brk > 0 ? 1 - F.brk / 2.6 : F.sh / 100), 12); };
   return { make, step, pose, hit, ult, dragon, beamDraw, shots, shield, barDraw, core, soft, charge, get F() { return F; }, ph };
 }

@@ -1,5 +1,7 @@
 // 存檔與讀取：自動紀錄（音樂盒）＋六格手動存檔
-const KEY = 'hong-plaza-slots', N = 6;
+import { cols } from './device.js?v=81';
+import { PART } from './part.js?v=81';
+const KEY = PART.key + '-slots', N = 6;
 const read = () => { try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.from({ length: N }, (_, i) => a[i] || null); } catch { return Array(N).fill(null); } };
 const write = a => { try { localStorage.setItem(KEY, JSON.stringify(a)); return true; } catch { return false; } };
 const clock = t => { t = Math.max(0, Math.floor(t || 0)); return `${Math.floor(t / 3600) ? Math.floor(t / 3600) + ' 時 ' : ''}${Math.floor(t / 60) % 60} 分 ${t % 60} 秒`; };
@@ -14,9 +16,9 @@ export function createSave({ G, ui, cv, store, Snd, menu, load, info, HEROES }) 
     const d = document.createElement('div'); for (const [c, x] of s ? [['n', title], ['p', t.ch], ['q', t.room], ['q', `${HEROES[s.hero] || HEROES.hong}　${clock(s.cp.t)}`], ['q', day(s.at)]] : [['n', title], ['p', '空白']]) { const e = document.createElement('span'); e.className = c; e.textContent = x; d.append(e); }
     b.append(d); b.disabled = !f; if (f) b.onclick = () => { Snd.init(); f(); }; return b;
   }
-  function grid(head, sub, cards, btns) { menu(`<h1>${head}</h1><h2>${sub}</h2>`, btns); ui.className = 'slots'; const g = document.createElement('div'); g.className = 'grid'; g.append(...cards); ui.insertBefore(g, ui.lastChild); (g.querySelector('button:not(:disabled)') || ui.querySelector('button'))?.focus(); }
+  function grid(head, sub, cards, btns) { menu(`<h1>${head}</h1><h2>${sub}</h2>`, btns); ui.className = 'slots'; const g = document.createElement('div'); g.className = 'grid sv'; g.style.setProperty('--c', cards.length < 7 ? 3 : cols(cards.length)); g.append(...cards); ui.insertBefore(g, ui.lastChild); (g.querySelector('button:not(:disabled)') || ui.querySelector('button'))?.focus(); }
   function saveMenu(cp, back, note = '選一格存起來，之後可以從這裡接著玩', img = shot()) {
-    const a = read(), put = i => { const b = read(); b[i] = { cp, hero: G.hero, at: Date.now(), img }; const ok = write(b); Snd.fx(ok ? 'pick' : 'hurt'); saveMenu(cp, back, ok ? `已經存到第 ${i + 1} 格` : '沒有存成功，電腦的儲存空間可能滿了', img); };
+    const a = read(), put = i => { const b = read(); b[i] = { cp, hero: G.hero, at: Date.now(), img }; const ok = write(b); Snd.fx(ok ? 'pick' : 'hurt'); saveMenu(cp, back, ok ? `已經存到第 ${i + 1} 格` : '沒有存成功，這台裝置的儲存空間可能滿了', img); };
     grid('存檔', note, a.map((s, i) => card(`第 ${i + 1} 格`, s, () => s ? ask(`第 ${i + 1} 格已經有紀錄，要蓋掉嗎？`, '蓋掉', () => put(i), () => saveMenu(cp, back, undefined, img)) : put(i))), [['返回', back]]);
   }
   function ask(q, yes, f, no) { menu(`<h1>${yes === '蓋掉' ? '存檔' : '讀取'}</h1><h2>${q}</h2>`, [['取消', no], [yes, f]]); ui.className = 'slots'; }
