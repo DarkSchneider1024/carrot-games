@@ -1,8 +1,8 @@
 // 黑豹夥伴：第一章救出來之後，在某些關卡來幫忙
 //   一起打（限時關）：三連踢踢中，牠就撲同一隻　騎乘（追逐關）：站在牠背上衝，撞飛擋路的怪
 //   尋寶：靠近還沒打開的隱藏門，牠會坐在旁邊等　救場：在黑豹關拿到 A 以上存一次，快倒下時衝進來
-import { PART } from './part.js?v=81';
-import { drawText } from './hud.js?v=81';
+import { PART } from './part.js?v=82';
+import { drawText } from './hud.js?v=82';
 const FIGHT = new Set(PART.pan.fight), K = .52, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), LIFT = 74;
 export function createPanther({ G, IMG, ctx, VW, Snd, glow, ember, banner, floorAt, solidAt, hitFoe, hitBoss, talk, label }) {
   let c = null, dashR = null, net = null, room = '', trip = 0;

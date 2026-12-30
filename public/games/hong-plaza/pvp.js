@@ -1,21 +1,21 @@
-import { shakeK } from './system.js?v=81';
+import { shakeK } from './system.js?v=82';
 // PK 對戰：1P 對電腦，或同一台電腦 2P 對打。三戰兩勝，往後走＝防禦
-import { Rig, mix } from './rig.js?v=81';
-import { CLIPS, clipPose, LOCO, stepRate, TUCK, flipOn, flipTick, flipDraw } from './moves.js?v=81';
-import { whirl } from './whirl.js?v=81';
-import { handstand, standing } from './handstand.js?v=81';
+import { Rig, mix } from './rig.js?v=82';
+import { CLIPS, clipPose, LOCO, stepRate, TUCK, flipOn, flipTick, flipDraw } from './moves.js?v=82';
+import { whirl } from './whirl.js?v=82';
+import { handstand, standing } from './handstand.js?v=82';
 const FLOOR = 600, W = 1500, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), rnd = (a, b) => a + Math.random() * (b - a);
 const hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
-import { vitals, gem, drawText, title, SERIF } from './hud.js?v=81';
-import { FoeRig } from './foes.js?v=81';
-import { ink, slam } from './ink.js?v=81';
-import { hasPose, lordDraw, lordCut, koDraw } from './pose.js?v=81';
-import { bladesMake, bladesStep, bladesDraw, bladesTime, chargeDraw, chLv, CH } from './blades.js?v=81';
-import { riftMake, riftStep, riftDraw, riftPost } from './rift.js?v=81';
-import { tigerMake, tigerStep, tigerDraw } from './tiger.js?v=81';
-import { SHOT, HITS, LAST, LEN, shotDraw, fxDraw, skyDraw, ultDraw } from './mob.js?v=81';
-import { isTouch } from './device.js?v=81';
-import { OUT, MOVES, NAMES, outfitRig, weakText, drawShot } from './outfit.js?v=81';
+import { vitals, gem, drawText, title, SERIF } from './hud.js?v=82';
+import { FoeRig } from './foes.js?v=82';
+import { ink, slam } from './ink.js?v=82';
+import { hasPose, lordDraw, lordCut, koDraw } from './pose.js?v=82';
+import { bladesMake, bladesStep, bladesDraw, bladesTime, chargeDraw, chLv, CH } from './blades.js?v=82';
+import { riftMake, riftStep, riftDraw, riftPost } from './rift.js?v=82';
+import { tigerMake, tigerStep, tigerDraw } from './tiger.js?v=82';
+import { SHOT, HITS, LAST, LEN, shotDraw, fxDraw, skyDraw, ultDraw } from './mob.js?v=82';
+import { isTouch } from './device.js?v=82';
+import { OUT, MOVES, NAMES, outfitRig, weakText, drawShot } from './outfit.js?v=82';
 const cx = c => c.cx || c.hit[1];                                             // 連段可以接下一招的時間
 export const CHARS = { hong: { n: '紅', w: 40, h: 160, sp: 330, hp: 100, red: 1 }, kungfu: { n: '功夫紅', w: 40, h: 160, sp: 330, hp: 100, red: 1 }, feather: { n: '羽毛禮服紅', w: 40, h: 160, sp: 300, hp: 82, red: 1 }, bloodmoon: { n: '血月裝', w: 40, h: 160, sp: 325, hp: 92, red: 1 }, dragon: { n: '龍裝', w: 40, h: 160, sp: 335, hp: 105, red: 1 }, bone: { n: '骨骸裝', w: 40, h: 160, sp: 305, hp: 88, red: 1 }, knight: { n: '深淵惡魔騎士', w: 92, h: 250, sp: 215, hp: 108, big: 1, top: 345 },
   werewolf: { n: '狼人', w: 62, h: 190, sp: 265, hp: 92, art: 208 }, skeleton: { n: '骷髏', w: 48, h: 182, sp: 300, hp: 82, art: 190 }, troll: { n: '巨魔', w: 130, h: 300, sp: 130, hp: 135, art: 356, big: 1 }, goblin: { n: '哥布林', w: 46, h: 118, sp: 345, hp: 80, art: 128 }, demon: { n: '血月惡魔', w: 84, h: 245, sp: 255, hp: 104, big: 1, top: 330 } };

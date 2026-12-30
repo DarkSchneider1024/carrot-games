@@ -12,11 +12,21 @@ const RIG = {
     R: { back: [[880, 240, 1230, 950, 260, 24, .9, 1], [700, 330, 690, 540, 60, 7, 1.2, .5]], front: [[728, 300, 760, 470, 38, 6, 1.1, .5], [935, 300, 905, 470, 34, 6, 1, .5], [962, 235, 985, 400, 46, 9, 1.5, .9], [1030, 235, 1065, 355, 34, 11, 1.7, .9]], body: [[1070, 1080, 1400, 1960, 95, 24, .9, .5], [790, 1250, 850, 1960, 130, 7, .8, .25]] } },
   feather: { neck: [852, 450], face: [838, 320, 185], hip: 960, foot: 2243, chest: [820, 680], arm: [[712, 600], [612, 850], [290, 1060]], sw: 1, legs: [670, 960, 1230], bat: [285, 930],
     R: { back: [[880, 170, 1190, 990, 230, 26, .9, 1, 70]], front: [[735, 350, 785, 530, 40, 7, 1.1, .5], [952, 350, 925, 530, 40, 7, 1, .5]], body: [[760, 900, 300, 2170, 230, 18, .8, .45, 125], [950, 900, 1500, 2170, 230, 18, .85, .45, 125], [820, 930, 820, 1560, 430, 0, 1, 0, 62]] } },
+  bloodmoon: { neck: [863, 496], face: [863, 352, 178], hip: 1020, foot: 2234, chest: [863, 690], legs: [690, 1036, 1260], bat: [1220, 420],
+    wing: { px: 863, py: 660, span: 710, amp: .145, lag: .58, spread: .22, flex: .085 },
+    R: { back: [[863, 200, 863, 925, 310, 22, .85, 1, 95]], front: [[758, 340, 745, 580, 44, 7, 1.1, .5, 18], [968, 340, 980, 580, 44, 7, 1, .5, 18]], body: [[720, 1020, 460, 2060, 240, 18, .85, .45, 95], [1006, 1020, 1266, 2060, 240, 18, .82, .45, 95]] } },
+  dragon: { neck: [863, 470], face: [863, 336, 175], hip: 990, foot: 2234, chest: [863, 660], legs: [670, 1056, 1260], bat: [1220, 430],
+    wing: { px: 863, py: 615, span: 685, amp: .135, lag: .32, spread: .20, flex: .105, lr: 1 },
+    tail: { px: 880, py: 1020, ex: 1470, ey: 1430, amp: 24, spd: 1.35, burst: 52 },
+    R: { back: [[730, 240, 580, 955, 155, 24, .95, 1, 85], [996, 240, 1146, 955, 155, 24, .9, 1, 85]], front: [[762, 315, 754, 520, 40, 7, 1.1, .5, 16], [964, 315, 972, 520, 40, 7, 1, .5, 16]], body: [[760, 980, 620, 1540, 150, 15, .9, .4, 55], [966, 980, 1106, 1540, 150, 15, .85, .4, 55]] } },
+  bone: { neck: [950, 456], face: [950, 314, 170], hip: 960, foot: 2234, chest: [942, 650], arm: [[860, 560], [820, 780], [670, 910]], staff: 1, bat: [610, 320],
+    R: { back: [[950, 190, 970, 915, 290, 22, .85, 1, 90]], front: [[845, 310, 830, 560, 44, 7, 1.1, .5, 18], [1035, 310, 1050, 500, 40, 7, 1, .5, 16]], body: [] } },
 };
 let gl, cv, loc, vb, bad = false, META = null; const pos = new Float32Array((NX + 1) * (NY + 1) * 2), LA = {}, TX = {}, ST = {};
-export async function loadLive(V = '') {
+export async function loadLive(V = '', allow = null) {
   META = await (await fetch('art/live/live.json' + V)).json();
-  await Promise.all(Object.entries(META.who).flatMap(([w, o]) => o.L.map(([n]) => new Promise(r => { const i = new Image(); i.onload = () => { LA[w + n] = i; r(); }; i.onerror = r; i.src = `art/live/${w}_${n}.webp${V}`; }))));
+  const ks = Object.entries(META.who).filter(([w]) => !allow || allow.includes(w));
+  await Promise.all(ks.flatMap(([w, o]) => o.L.map(([n]) => new Promise(r => { const i = new Image(); i.onload = () => { LA[w + n] = i; r(); }; i.onerror = r; i.src = `art/live/${w}_${n}.webp${V}`; }))));
 }
 function init() {
   cv = document.createElement('canvas'); cv.width = OW; cv.height = OH; gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true, preserveDrawingBuffer: true }); if (!gl) return void (bad = true); cv.addEventListener('webglcontextlost', () => { bad = true; });
@@ -37,6 +47,8 @@ function step(w, t, look, on) {
   const c = on ? (t - (S.g0 || 0)) % 5.6 : 9, off = S.c < 8 && c > 8; S.c = c; let hd = 0, A = [0, 0, 0], gu = 0, q = 0;
   if (w === 'hong') { A = [kf(c, [[0, 0], [.6, -.09], [1.1, -.07], [1.8, 0]]), kf(c, [[0, 0], [.22, .06], [.6, -.5], [1.1, -.44], [1.8, 0]]), 0]; gu = kf(c, [[.3, 0], [.8, 1], [1.6, .75], [3.6, 0]]); hd = kf(c, [[.1, 0], [.45, -.06], [.95, .05], [2, 0]]); } // 撥頭髮：手往外甩，頭髮飄起來再慢慢落下
   else if (w === 'kungfu') { const b = kf(c, [[.45, 0], [.64, 1], [.86, 0], [1.05, 1], [1.27, 0]]); q = kf(c, [[0, 0], [.32, 1], [2.4, 1], [2.75, 0]]); A = [q * -.02, -.1 * b, -.36 * b]; hd = q * -.045 + b * .02; gu = q * .5; } // 李小龍式挑釁：手收到身前，手指勾兩下
+  else if (w === 'bloodmoon' || w === 'dragon') { gu = kf(c, [[0, 0], [.38, 1], [1.6, .7], [3.4, 0]]); hd = kf(c, [[.1, 0], [.6, -.045], [1.5, .035], [2.8, 0]]); } // 展翼振翅＋頭髮衣襬飄動
+  else if (w === 'bone') { const v = kf(c, [[0, 0], [.45, 1], [1.5, .85], [2.9, 0]]); A = [-.065 * v, 0, 0]; gu = v * .85; hd = kf(c, [[.1, 0], [.55, .04], [1.6, -.025], [2.9, 0]]); } // 微微舉杖示意
   else { const v = kf(c, [[0, 0], [.35, 1], [2, .85], [4, 0]]); gu = v; S.gp = c * 4; A = [v * .1, v * .1, 0]; hd = v * .02 * sin(c * 4); } // 裙子左右晃
   const kk = off || S.sm > 0 ? k(9) : 1; S.sm = off ? .5 : max(0, (S.sm || 0) - dt); for (let i = 0; i < 3; i++) S.A[i] += (A[i] - S.A[i]) * kk; S.q += (q - S.q) * kk; S.gu += (gu - S.gu) * (c > 8 ? k(3) : 1);
   const tx = cl(look * .55 * S.on + sin(T * .62) * .5 * e, -1, 1); S.hx += (tx - S.hx) * k(3.2); S.hr += ((sin(T * .47 + 1) * .5 + sin(T * 1.05) * .22) * .062 * e + hd - S.hr) * k(hd ? 9 : 4);
@@ -53,9 +65,23 @@ function deform(Q, S, n, x, y, t) {
   if (Q.legs && n === 'body') { const f = 1 - (1 - ss(0, 230, max(Q.legs[0] - x, x - Q.legs[1]))) * ss(Q.legs[2] - 230, Q.legs[2] + 120, y); dx *= f; dy *= f; }
   if (Q.hem && n === 'body') { const f = 1 - ss(Q.hem[0], Q.hem[1], y); dx *= f; dy *= f; }
   let X = x + dx, Y = y + dy;
-  if (n === 'arm' || n === 'armb') { const nb = n === 'armb', [A, B, H] = nb ? Q.arm2 : Q.arm; let a1 = hypot(A[0] - B[0], A[1] - B[1]), a2 = hypot(H[0] - B[0], H[1] - B[1]), vx = (H[0] - B[0]) / a2 - (A[0] - B[0]) / a1, vy = (H[1] - B[1]) / a2 - (A[1] - B[1]) / a1, vl = hypot(vx, vy), f = ss(-46, 46, ((x - B[0]) * vx + (y - B[1]) * vy) / vl); if (Q.hy) f = max(f, 1 - ss(Q.hy, Q.hy + 45, y)); // hy：這條線以上都是手掌，整塊跟前臂轉
+  if ((n === 'wing_f' || n === 'wing_b') && Q.wing) { // 前後翅膀層：各自以脊骨翼根為軸對稱拍動＋翼尖延遲柔彎＋前後層相位差
+    const W = Q.wing, sd = W.lr ? (n === 'wing_b' ? -1 : 1) : (x < W.px ? -1 : 1), pv = [W.px + sd * 34, W.py], u = cl(Math.abs(x - pv[0]) / W.span, 0, 1.15);
+    const fr = W.lr ? 2.15 : 2.65, ph = n === 'wing_b' ? -W.lag : 0, fl = sin(t * fr + ph) + .22 * sin(t * fr * 2 + ph);
+    const ang = sd * (fl * W.amp * (.6 + .52 * S.on) + S.gu * W.spread * (n === 'wing_b' ? .76 : 1) * (.55 + .45 * sin(t * 7.2 + ph)));
+    [X, Y] = rot(X, Y, pv, ang * (.35 + .65 * Math.pow(u, .85)));
+    X = W.px + (X - W.px) * (1 - .085 * Math.abs(ang) * u); Y += sin(t * fr + ph - u * 1.45) * W.flex * 145 * Math.pow(u, 1.55);
+  }
+  if (n === 'tail' && Q.tail) { // 龍尾：沿尾幹方向行進波擺動
+    const T = Q.tail, ex = T.ex - T.px, ey = T.ey - T.py, L = hypot(ex, ey), ux = ex / L, uy = ey / L, u = cl(((x - T.px) * ux + (y - T.py) * uy) / L, 0, 1.15);
+    const wv = (T.amp * (.65 + .45 * S.on) + T.burst * S.gu) * Math.pow(u, 1.35) * sin(t * T.spd * 2 - u * 2.6);
+    X += -uy * wv; Y += ux * wv;
+  }
+  if (n === 'arm' || n === 'armb') { const nb = n === 'armb', [A, B, H] = nb ? Q.arm2 : Q.arm;
+    if (Q.staff) { [X, Y] = rot(X, Y, A, S.up[0] * .7 + S.A[0]); } else {
+    let a1 = hypot(A[0] - B[0], A[1] - B[1]), a2 = hypot(H[0] - B[0], H[1] - B[1]), vx = (H[0] - B[0]) / a2 - (A[0] - B[0]) / a1, vy = (H[1] - B[1]) / a2 - (A[1] - B[1]) / a1, vl = hypot(vx, vy), f = ss(-46, 46, ((x - B[0]) * vx + (y - B[1]) * vy) / vl); if (Q.hy) f = max(f, 1 - ss(Q.hy, Q.hy + 45, y)); // hy：這條線以上都是手掌，整塊跟前臂轉
     if (nb) { const W = Q.wrist, d = hypot(H[0] - W[0], H[1] - W[1]); [X, Y] = rot(X, Y, W, S.A[2] * ss(-35, 45, ((x - W[0]) * (H[0] - W[0]) + (y - W[1]) * (H[1] - W[1])) / d) * ss(W[0] - 67, W[0] - 32, x)); } // 只轉手掌，不碰肩膀
-    [X, Y] = rot(X, Y, B, (S.up[1] + S.A[1] + (Q.turn || 0) * (nb ? S.q - 1 : S.q)) * f); [X, Y] = rot(X, Y, A, S.up[0] + S.A[0]); }
+    [X, Y] = rot(X, Y, B, (S.up[1] + S.A[1] + (Q.turn || 0) * (nb ? S.q - 1 : S.q)) * f); [X, Y] = rot(X, Y, A, S.up[0] + S.A[0]); } }
   const hd = n === 'head' || EY.includes(n) || n === 'front' || n === 'back';
   if (hd) { // 頭：球面視差（臉中央移最多、邊緣不動），前髮多一點、後髮反方向；後髮越往下越不跟著轉
     const u = (x - face[0]) / face[2], v = (y - face[1]) / (face[2] * 1.15), k = max(0, 1 - u * u) * max(0, 1 - v * v * .7), m = n === 'back' ? -7 * (1 - ss(neck[1], neck[1] + 300, y)) : n === 'front' ? 9 + 7 * k : 4 + 13 * k; X += S.hx * m; Y += (n === 'back' ? 0 : 1) * k * sin(t * .5) * 3;
@@ -74,5 +100,5 @@ export function live(c, w, x, y, h, t, look, on) {
   const s = h / (O.box[3] - O.box[1]); S.s = s; S.x = x - Q.neck[0] * s; S.y = y - O.box[3] * s; c.drawImage(cv, S.x, S.y, 1728 * s, 2304 * s); return true;
 }
 // 小蝙蝠要停的位置（畫面座標），會跟著手一起動
-export function perch(w, t) { const Q = RIG[w], S = ST[w]; if (!S?.s) return null; const h = Q.arm[2], [X, Y] = w === 'hong' ? deform(Q, S, 'body', Q.bat[0], Q.bat[1], t) : deform(Q, S, 'arm', h[0], h[1], t); return [S.x + (w === 'hong' ? X : X + Q.bat[0] - h[0]) * S.s, S.y + (w === 'hong' ? Y : Y + Q.bat[1] - h[1]) * S.s, S.s]; }
+export function perch(w, t) { const Q = RIG[w], S = ST[w]; if (!S?.s) return null; const bodyP = w === 'hong' || !Q.arm || Q.staff, h = Q.arm?.[2], [X, Y] = bodyP ? deform(Q, S, 'body', Q.bat[0], Q.bat[1], t) : deform(Q, S, 'arm', h[0], h[1], t); return [S.x + (bodyP ? X : X + Q.bat[0] - h[0]) * S.s, S.y + (bodyP ? Y : Y + Q.bat[1] - h[1]) * S.s, S.s]; }
 export const force = (w, o) => { ST[w] ||= step(w, 0, 0, true); ST[w].fix = o; }; // 檢查極限姿勢（鎖住數值）

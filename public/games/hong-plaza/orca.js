@@ -2,7 +2,7 @@
 //   一起打：三連踢踢中，牠衝撞同一隻　背鰭衝刺：水裡按衝刺，抓著背鰭一路撞過去
 //   接住妳：掉進海裡，牠把妳頂回岸上　乘浪：追逐關站在牠背上（位置沿用 panther.js 的騎乘）
 // 圖：0 游　1 尾巴往下　2 尾巴往上　3 全速　4 張嘴衝撞　5 躍出水面
-import { PART } from './part.js?v=81';
+import { PART } from './part.js?v=82';
 const { sin, cos, PI, abs, max, min, random } = Math, clamp = (v, a, b) => min(b, max(a, v)), hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 export function createOrca({ G, ctx, Snd, glow, spr, ember, banner, hitFoe, hitBoss, foeBox, bossBox }) {
   let o = null, cd = 0, pull = 0, set = null, toss = null, wait = 0, foam = [];

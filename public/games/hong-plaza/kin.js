@@ -1,7 +1,7 @@
 // 分件骨架（2D 畫布，不占繪圖環境）：骨頭馬、骨頭鳥、哥布林狼騎、巨大哥布林、長老哥布林、骷髏王兩型態；以及小怪的武器與頭盔
 // 原圖一律臉朝左；旋轉正值＝順時針，往下垂的腿轉正值就是往前伸
-import { cloth } from './cloth.js?v=81';
-import { sideLegs } from './walk.js?v=81';
+import { cloth } from './cloth.js?v=82';
+import { sideLegs } from './walk.js?v=82';
 let SRC = {};
 const B = {}, I = {}, cos = Math.cos, sin = Math.sin, PI = Math.PI, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = u => u * u * (3 - 2 * u);
 const GEAR = 'saber bow arrow axe greathelm xbow hatchet wshield claws sling pot hammer dagger tower mace wolfhelm redcap cleaver wizhat staff fireball club hornhelm spear magecape gbomb wa_whx wa_asn wa_gred wa_gmage wa_axe wa_bsw wa_arch wa_tank wt_gxb wt_wxb wt_arch'.split(' ');

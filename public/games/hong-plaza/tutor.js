@@ -1,9 +1,9 @@
 // 操作教學：一次教一招，真的做出來才換下一招。手機會亮起該按的按鈕，鍵盤與手把顯示對應按鍵
-import { PART } from './part.js?v=81';
-import { isTouch } from './device.js?v=81';
-import { NAMES } from './outfit.js?v=81';
-import { drawText } from './hud.js?v=81';
-import { cap } from './system.js?v=81';
+import { PART } from './part.js?v=82';
+import { isTouch } from './device.js?v=82';
+import { NAMES } from './outfit.js?v=82';
+import { drawText } from './hud.js?v=82';
+import { cap } from './system.js?v=82';
 export const DOJO = { name: '操作教學', sub: '照著做一次就會了', w: 1280, h: 720, bg: 'bg_plaza', tone: '#1a0d1c', music: 'stage', petal: .6,
   S: [[0, 600, 1280, 200]], P: [[470, 465, 280]], deco: [['lamp', 120], ['lamp', 1170]], items: [], foes: [], doors: [], say: [] };
 const KEY = PART.key + '-tut', PADK = { J: 'X', 空白鍵: 'A', L: 'B', E: 'LT' };

@@ -1,6 +1,6 @@
 // 第三部的怪物與頭目：整張生成的姿勢圖換圖動作（站、走、出招前、出招、倒下），武器一開始就畫在手上
-import { PART } from './part.js?v=81';
-import { addPose } from './pose.js?v=81';
+import { PART } from './part.js?v=82';
+import { addPose } from './pose.js?v=82';
 const { sin, cos, PI, abs, max, min, random } = Math, clamp = (v, a, b) => min(b, max(a, v)), rnd = (a, b) => a + random() * (b - a), hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 // wet＝只在漲潮時出現；fly＝漂在空中或水裡
 export const KIND2 = {

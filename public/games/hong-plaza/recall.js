@@ -1,7 +1,7 @@
 // 打王回顧：任選一場王戰直接打，不用重跑關卡。打倒過那一章的首領才列出來；不動主線存檔與進度，另外記每一場的最快時間
 // form／f：從第幾型態開始（後面的型態照樣接著打）；q＝圍城的攻城獸，fr＝正面對決
-import { PART } from './part.js?v=81';
-import { BOSSES } from './acts.js?v=81';
+import { PART } from './part.js?v=82';
+import { BOSSES } from './acts.js?v=82';
 export const mmss = t => `${t / 60 | 0}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 export function createRecall({ G, ui, menu, cards, dress, start, siege, raid, baseMax, title, Snd, V, prog }) {
   const KEY = PART.key + '-boss', best = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } };
