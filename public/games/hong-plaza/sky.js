@@ -2,9 +2,9 @@
 //   雲會投下影子：躲在影子裡，白色光彈（圓的）打不到，能量也會慢慢補；金色光彈（長的）在哪裡都要閃
 //   寶石＝月刃升級　星星＝小夜的追蹤星　擦過子彈也會集能量　大招「夜幕」：整片天變成晚上，光彈變成星星掉下來
 // 流程：前半 → 號角天使長 → 後半 → 千眼座天使。重來點 from：0 開頭、1 天使長之後、2 座天使之前
-import { PART } from './part.js?v=83';
-import { isTouch } from './device.js?v=83';
-import { shakeK, hurtK } from './system.js?v=83';
+import { PART } from './part.js?v=84';
+import { isTouch } from './device.js?v=84';
+import { shakeK, hurtK } from './system.js?v=84';
 const { sin, cos, PI, abs, max, min, hypot, atan2, random, floor } = Math, TAU = PI * 2, clamp = (v, a, b) => min(b, max(a, v)), rnd = (a, b) => a + random() * (b - a), mix = (a, b, u) => a + (b - a) * u, ease = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
 const L = 90, R = 1190, HITR = 6, GRAZE = 34, FULL = 5, LV = ['', 'Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ'], BEST = PART.key + '-sky';
 export const loadSky = (load, V) => Promise.all(['pl0', 'pl1', 'e0', 'e1', 'e2', 'e3', 'e4', 'e5', 'mid', 'boss', 'ring', 'eye', 'bg1', 'bg2'].map(k => load('sk_' + k, `art/sky/${k}.webp${V}`)));

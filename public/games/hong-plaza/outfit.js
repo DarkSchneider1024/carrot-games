@@ -1,6 +1,6 @@
 // 紅的服裝系統：功夫紅（拳腳系）、羽毛禮服紅（法師系）、血月裝（二周目滑翔血月術）、龍裝（第二部龍威武鬥）、骨骸裝（第三部骸骨法杖）
-import { flipOn } from './moves.js?v=83';
-import { addPose } from './pose.js?v=83';
+import { flipOn } from './moves.js?v=84';
+import { addPose } from './pose.js?v=84';
 export const DATA = {}, OUT = ['kungfu', 'feather', 'bloodmoon', 'dragon', 'bone'], KEYOF = { kungfu: 'kf', feather: 'fd', bloodmoon: 'bm', dragon: 'dg', bone: 'nc' };
 export const HEROES = { hong: '原版紅', kungfu: '功夫紅', feather: '羽毛禮服紅', bloodmoon: '血月裝', dragon: '龍裝', bone: '骨骸裝' };
 const KO_META = { bloodmoon: { w: 1222, h: 352, fy: 348, len: 1.22 }, dragon: { w: 1209, h: 398, fy: 394, len: 1.22 }, bone: { w: 1244, h: 310, fy: 306, len: 1.22 } };
@@ -17,6 +17,7 @@ export async function loadOutfits(load, V, list = OUT) {
   }
   if (use.includes('feather')) ps.push(...[['sword', 'sword'], ['plume', 'feather']].map(([a, b]) => load('o_feather_' + a, `art/outfit/fd_${b}.webp${V}`)));
   if (use.includes('kungfu')) ps.push(load('o_kungfu_tiger', `art/outfit/kf_tiger.webp${V}`));
+  if (use.includes('dragon')) ps.push(...['up', 'roar', 'dash'].map(s => load('o_dragon_' + s, `art/outfit/dform_${s}.webp${V}`)));
   await Promise.all(ps);
 }
 
@@ -68,7 +69,8 @@ export const MOVES = {
     power: { an: 'cast_bolt', from: -.06, len: .84, cx: .48, hold: .26, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0, shots: [B(.33, { k: 'bm', d: 19, s: .9, v: 1160, life: 1, big: 1 })] },
     check: { an: 'blood_shield', len: .52, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0 },
     sweep: { an: 'low_cast', len: .44, cx: .25, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0, shots: [B(.15, { k: 'bm', y: 46, d: 9 })] },
-    ult: { an: 'ultimate', len: 2.0, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0, hits: [[.45, 4], [.72, 4], [.98, 5], [1.24, 5]], boom: 1.48, last: 20 },
+    // 血月蝶舞（outfx.js）：升空召血月＋百蝶旋舞連擊＋血月斷空斬
+    ult: { an: 'ultimate', outfx: 'bloodmoon', len: 2.85, map: [[0, 0], [.42, .4], [1.48, 1.05], [1.66, 1.2], [2.4, 1.75], [2.85, 2.1]], hit: [9, 9], reach: 0, h: [0, 0], dmg: 0, hits: [[.55, 5], [.82, 5], [1.08, 6], [1.34, 6], [1.56, 7]], boom: 1.72, last: 22 },
   },
   dragon: {
     kick1: { an: 'punch', len: .35, sp: 1.12, hit: [.12, .22], reach: 118, h: [75, 155], dmg: 11 },
@@ -83,7 +85,8 @@ export const MOVES = {
     power: { an: 'side_kick', from: -.12, len: .86, hold: .26, hit: [.32, .46], reach: 188, h: [35, 175], dmg: 32, launch: 1 },
     check: { an: 'leg_check', len: .52, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0 },
     sweep: { an: 'sweep', len: .48, hit: [.12, .28], reach: 158, h: [0, 72], dmg: 15 },
-    ult: { an: 'ultimate', len: 2.0, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0, hits: [[.42, 4], [.68, 5], [.94, 5], [1.2, 6]], boom: 1.46, last: 22 },
+    // 真龍變身（outfx.js）：化為赤龍真身自由翱翔 9 秒，吐息＋炎衝橫掃戰場
+    ult: { an: 'ultimate', dform: 9.0, len: .45, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0 },
   },
   bone: {
     kick1: { an: 'triple_cast', from: .02, len: .34, cx: .21, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0, shots: [B(.13, { k: 'nc', d: 6, v: 920 })] },
@@ -91,14 +94,16 @@ export const MOVES = {
     kick3: { an: 'cast_bolt', from: .05, len: .60, cx: .4, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0, shots: [B(.22, { k: 'nc', d: 13, s: .56, v: 1040, big: 1 })] },
     air: { an: 'air_cast', len: .38, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0, shots: [B(.12, { k: 'nc', y: 105, v: 780, vy: 320, d: 8 })] },
     dive: { an: 'dive_cast', len: 9, hit: [.1, 9], reach: 64, h: [-30, 95], dmg: 23 },
-    storm: { an: 'triple_cast', len: .98, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0, shots: [B(.16, { k: 'nc', d: 5, life: 1.1, y: 86 }), B(.44, { k: 'nc', d: 5, life: 1.1, y: 102 }), B(.72, { k: 'nc', d: 6, life: 1.1, y: 118 })] },
-    mill: { an: 'soul_storm', len: 1.25, hit: [.14, 1.1], reach: 148, both: 1, multi: .16, h: [0, 215], dmg: 6 },
-    hyaku: { an: 'charge', len: 1.65, hit: [.12, 1.65], reach: 106, both: 1, h: [20, 185], dmg: 6, still: 1, loop: [.32, .4] },
-    hyakuEnd: { an: 'cast_bolt', from: .14, len: .6, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0, shots: [B(.14, { k: 'nc', d: 15, s: .84, v: 1120, life: 1, big: 1 })] },
-    power: { an: 'cast_bolt', from: -.06, len: .86, cx: .48, hold: .26, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0, shots: [B(.34, { k: 'nc', d: 20, s: .92, v: 1160, life: 1, big: 1 })] },
+    // 死靈召喚三技：召喚骷髏 (storm) / 召喚骷髏鳥 (mill) / 召喚骷髏馬 (hyakuEnd & power)
+    storm: { an: 'cast_bolt', from: .04, len: .62, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0, summon: 'skel', sumAt: .18 },
+    mill: { an: 'cast_bolt', from: .04, len: .64, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0, summon: 'bird', sumAt: .18 },
+    hyaku: { an: 'charge', len: 1.15, hit: [.12, 1.15], reach: 106, both: 1, h: [20, 185], dmg: 6, still: 1, loop: [.32, .4] },
+    hyakuEnd: { an: 'staff_sweep', len: .66, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0, summon: 'horse', sumAt: .22 },
+    power: { an: 'staff_sweep', from: -.04, len: .82, cx: .48, hold: .24, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0, summon: 'horse', sumAt: .34 },
     check: { an: 'soul_shield', len: .52, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0 },
     sweep: { an: 'low_cast', len: .46, cx: .27, hit: [.12, .27], reach: 148, h: [0, 74], dmg: 12, shots: [B(.16, { k: 'nc', y: 44, d: 6 })] },
-    ult: { an: 'ultimate', len: 2.0, hit: [9, 9], reach: 0, h: [0, 0], dmg: 0, hits: [[.45, 4], [.72, 4], [.98, 5], [1.24, 5]], boom: 1.48, last: 21 },
+    // 骨刺衝擊（outfx.js）：連環裂地骨刺＋亡靈三軍掠陣＋極巨骨刺貫穿終結
+    ult: { an: 'ultimate', outfx: 'bone', len: 2.95, map: [[0, 0], [.42, .42], [1.48, 1.05], [1.62, 1.2], [2.45, 1.75], [2.95, 2.1]], hit: [9, 9], reach: 0, h: [0, 0], dmg: 0, hits: [[.52, 5], [.78, 5], [1.04, 6], [1.30, 6], [1.66, 8]], boom: 1.72, last: 24 },
   },
 };
 export const NAMES = {
@@ -109,13 +114,13 @@ export const NAMES = {
   kungfu: { atk: '拳', sweep: '掃腿', dive: '俯衝踢', check: '提膝格擋', storm: '火焰掌', mill: '翻身踢', hyaku: '連環拳', power: '赤月穿雲', ult: '百烈虎拳波', weak: [0, '肘擊　連打第二下', '掃腿　蹲下＋打', '空中飛踢', '上勾拳　連打第三下'] },
   feather: { atk: '羽彈', sweep: '低空羽彈', dive: '羽落', check: '羽盾格擋', storm: '三連羽彈', mill: '羽毛風暴', hyaku: '聚氣', power: '羽光集氣砲', ult: '羽化萬劍', weak: [0, '羽彈　連發第二下', '低空羽彈　蹲下＋打', '空中羽彈', '大羽彈　連發第三下'] },
   bloodmoon: { atk: '血彈', sweep: '低空血彈', dive: '血翼俯衝', check: '血幕格擋', storm: '三連血彈', mill: '血月風暴', hyaku: '血月聚能', power: '血月集氣砲', ult: '血月蝶舞', weak: [0, '血彈　連發第二下', '低空血彈　蹲下＋打', '空中血彈', '大血彈　連發第三下'] },
-  dragon: { atk: '龍拳', sweep: '龍尾掃擊', dive: '龍墜踢', check: '龍鱗格擋', storm: '龍息掌', mill: '旋龍踢', hyaku: '狂龍連打', power: '破軍龍踢', ult: '真龍破界', weak: [0, '肘擊　連打第二下', '龍尾掃擊　蹲下＋打', '空中龍踢', '龍尾鞭擊　連打第三下'] },
-  bone: { atk: '骨彈', sweep: '骨杖橫掃', dive: '冥墜', check: '骨盾格擋', storm: '三連骨彈', mill: '亡靈旋渦', hyaku: '聚魂', power: '冥火貫穿砲', ult: '萬骨歸墟', weak: [0, '骨杖橫掃　連打第二下', '低空骨杖　蹲下＋打', '空中骨彈', '大骨彈　連發第三下'] },
+  dragon: { atk: '龍拳', sweep: '龍尾掃擊', dive: '龍墜踢', check: '龍鱗格擋', storm: '龍息掌', mill: '旋龍踢', hyaku: '狂龍連打', power: '破軍龍踢', ult: '真龍變身', weak: [0, '肘擊　連打第二下', '龍尾掃擊　蹲下＋打', '空中龍踢', '龍尾鞭擊　連打第三下'] },
+  bone: { atk: '骨彈', sweep: '骨杖橫掃', dive: '冥墜', check: '骨盾格擋', storm: '召喚骷髏', mill: '召喚骷髏鳥', hyaku: '召喚骷髏馬', power: '召喚骷髏馬', ult: '骨刺衝擊', weak: [0, '骨杖橫掃　連打第二下', '低空骨杖　蹲下＋打', '空中骨彈', '大骨彈　連發第三下'] },
 };
 // 觸控按鈕放得下的短名
-export const SHORT = { kungfu: { storm: '火掌', mill: '翻踢', hyaku: '連拳', ult: '虎拳', check: '格擋' }, feather: { storm: '三連', mill: '風暴', hyaku: '聚氣', ult: '萬劍', check: '格擋' }, bloodmoon: { storm: '三連', mill: '血暴', hyaku: '聚能', ult: '蝶舞', check: '格擋' }, dragon: { storm: '龍掌', mill: '旋踢', hyaku: '連打', ult: '真龍', check: '格擋' }, bone: { storm: '三連', mill: '旋渦', hyaku: '聚魂', ult: '萬骨', check: '格擋' } };
+export const SHORT = { kungfu: { storm: '火掌', mill: '翻踢', hyaku: '連拳', ult: '虎拳', check: '格擋' }, feather: { storm: '三連', mill: '風暴', hyaku: '聚氣', ult: '萬劍', check: '格擋' }, bloodmoon: { storm: '三連', mill: '血暴', hyaku: '聚能', ult: '蝶舞', check: '格擋' }, dragon: { storm: '龍掌', mill: '旋踢', hyaku: '連打', ult: '龍形', check: '格擋' }, bone: { storm: '召骷髏', mill: '召骨鳥', hyaku: '召骨馬', ult: '骨刺', check: '格擋' } };
 // 故事模式的教學提示換成這套服裝的招式名
-const TIP = { kungfu: [['踢：J', '拳：J'], ['連按踢最多三連踢。↑＋踢＝嵐腳（月牙飛出去）', '連按拳最多三連擊。↑＋拳＝火焰掌'], ['↓＋踢＝天殘腳，往下重踩', '↓＋拳＝俯衝踢，往下重踩'], ['踢開它', '打開它']], feather: [['踢：J', '羽彈：J'], ['連按踢最多三連踢。↑＋踢＝嵐腳（月牙飛出去）', '連按羽彈最多三連發。↑＋羽彈＝三連羽彈'], ['↓＋踢＝天殘腳，往下重踩', '↓＋羽彈＝羽落，往下重踩'], ['踢開它', '打開它']], bloodmoon: [['踢：J', '血彈：J'], ['連按踢最多三連踢。↑＋踢＝嵐腳（月牙飛出去）', '連按血彈最多三連發。↑＋血彈＝三連血彈'], ['↓＋踢＝天殘腳，往下重踩', '↓＋血彈＝血翼俯衝，往下重踩'], ['踢開它', '打開它']], dragon: [['踢：J', '龍拳：J'], ['連按踢最多三連踢。↑＋踢＝嵐腳（月牙飛出去）', '連按龍拳最多三連擊。↑＋龍拳＝龍息掌'], ['↓＋踢＝天殘腳，往下重踩', '↓＋龍拳＝龍墜踢，往下重踩'], ['踢開它', '打開它']], bone: [['踢：J', '骨彈：J'], ['連按踢最多三連踢。↑＋踢＝嵐腳（月牙飛出去）', '連按骨彈最多三連發。↑＋骨彈＝三連骨彈'], ['↓＋踢＝天殘腳，往下重踩', '↓＋骨彈＝冥墜，往下重踩'], ['踢開它', '打開它']] };
+const TIP = { kungfu: [['踢：J', '拳：J'], ['連按踢最多三連踢。↑＋踢＝嵐腳（月牙飛出去）', '連按拳最多三連擊。↑＋拳＝火焰掌'], ['↓＋踢＝天殘腳，往下重踩', '↓＋拳＝俯衝踢，往下重踩'], ['踢開它', '打開它']], feather: [['踢：J', '羽彈：J'], ['連按踢最多三連踢。↑＋踢＝嵐腳（月牙飛出去）', '連按羽彈最多三連發。↑＋羽彈＝三連羽彈'], ['↓＋踢＝天殘腳，往下重踩', '↓＋羽彈＝羽落，往下重踩'], ['踢開它', '打開它']], bloodmoon: [['踢：J', '血彈：J'], ['連按踢最多三連踢。↑＋踢＝嵐腳（月牙飛出去）', '連按血彈最多三連發。↑＋血彈＝三連血彈'], ['↓＋踢＝天殘腳，往下重踩', '↓＋血彈＝血翼俯衝，往下重踩'], ['踢開它', '打開它']], dragon: [['踢：J', '龍拳：J'], ['連按踢最多三連踢。↑＋踢＝嵐腳（月牙飛出去）', '連按龍拳最多三連擊。↑＋龍拳＝龍息掌'], ['↓＋踢＝天殘腳，往下重踩', '↓＋龍拳＝龍墜踢，往下重踩'], ['踢開它', '打開它']], bone: [['踢：J', '骨彈：J'], ['連按踢最多三連踢。↑＋踢＝嵐腳（月牙飛出去）', '連按骨彈最多三連發。↑＋骨彈＝召喚骷髏'], ['↓＋踢＝天殘腳，往下重踩', '↓＋骨彈＝冥墜，往下重踩'], ['踢開它', '打開它']] };
 export const tip = (hero, s) => (TIP[hero] || []).reduce((s, [a, b]) => s.replace(a, b), s);
 export const weakText = (hero, i, d) => NAMES[hero]?.weak?.[i] || d;
 // 飛行道具：圖案朝右
@@ -166,7 +171,7 @@ export class OutfitRig {
     if (block) { this.cur = 'block'; const ba = { kungfu: 'guard', dragon: 'guard', feather: 'feather_shield', bloodmoon: 'blood_shield', bone: 'soul_shield' }[this.id] || 'guard'; return this.pose(ba, .3, K(34), { still: 1 }); }
     if (o.dash > 0) { this.cur = 'dash'; return back ? this.pose('dodge', .14, K(34), { still: 1 }) : melee ? this.pose('dash', .1, K(34)) : this.pose('float_dash', .3, K(34), { still: 1 }); }
     if (c?.seq) { this.cur = o.act; const q = c.seq.filter(s => s[0] <= o.at).pop() || c.seq[0]; let t = q[2] + (o.at - q[0]) * q[3]; if (q[4]) t = q[2] + (t - q[2]) % q[4][1]; return this.pose(q[1], t, K(q[4] ? 240 : 60), { still: 1, fx: !!q[4] }); }
-    if (c) { this.cur = o.act; let t = (c.from || 0) + o.at * (c.sp || 1); if (c.map) t = at(c.map, o.at, 1); if (c.loop && t > c.loop[0]) t = c.loop[0] + (t - c.loop[0]) % c.loop[1]; return this.pose(c.an, t, K(o.act === 'mill' || o.act === 'hyaku' ? 240 : 70), { fx: melee ? o.act !== 'storm' : (o.act === 'ult' && !c.blades) || o.act === 'mill' }); }
+    if (c) { this.cur = o.act; let t = (c.from || 0) + o.at * (c.sp || 1); if (c.map) t = at(c.map, o.at, 1); if (c.loop && t > c.loop[0]) t = c.loop[0] + (t - c.loop[0]) % c.loop[1]; return this.pose(c.an, t, K(o.act === 'mill' || o.act === 'hyaku' ? 240 : 70), { fx: melee ? o.act !== 'storm' && !c.outfx : (o.act === 'ult' && !c.blades && !c.outfx) || o.act === 'mill' }); }
     if (o.gliding && this.d.anims.glide) return loop('glide', 22);
     if (flipOn(o)) { this.cur = 'twirl'; return melee ? this.pose('jump', .45, K(34), { still: 1 }) : this.pose('victory', 1, K(34), { still: 1 }); } if (!o.ground) return loop(o.vy < 0 ? 'rise' : 'fall', 18); if (o.crouch || (o.lock > .05 && o.slam)) return loop('crouch', 20);
     if (win) { if (this.cur !== 'win') { this.cur = 'win'; this.t = 0; } return this.pose('victory', Math.min(this.t, melee ? .95 : 1.3), K(16), { still: 1 }); }

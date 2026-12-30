@@ -1,50 +1,51 @@
 // 紅 三部曲共用引擎（各部內容在 part1～3） —— 哥德風橫向探索動作關卡（劇情與演出取自同名 MV）
-import { PART } from './part.js?v=83';
-import { isTouch } from './device.js?v=83';
-import { admin, initAdmin, verMark } from './admin.js?v=83';
-import { Rig, mix } from './rig.js?v=83';
-import { CLIPS as CL0, clipPose, LOCO, stepRate, TUCK, flipOn, flipTick, flipDraw } from './moves.js?v=83';
-import { whirl } from './whirl.js?v=83';
-import { handstand, standing } from './handstand.js?v=83';
-import { stride, solve, drawLeg, loadLegs, sideLegs } from './walk.js?v=83';
-import { ROOMS } from './level.js?v=83';
-import { STAGES, CHAPTERS, chapterOf } from './stages.js?v=83';
-import { DOJO, createTutor } from './tutor.js?v=83';
-import { createRecall } from './recall.js?v=83';
-import { createBeasts, KIND } from './beasts.js?v=83';
-import { createTalk } from './talk.js?v=83';
-import { createVoice } from './voice.js?v=83';
-import { HOOK } from './story.js?v=83';
-import { createTouch } from './touch.js?v=83';
-import { loadPose, hasPose, lordDraw, lordCut, koDraw } from './pose.js?v=83';
-import { createSiege } from './siege.js?v=83';
-import { createRaid, loadRaid } from './raid.js?v=83';
-import { createSky, loadSky } from './sky.js?v=83';
-import { createScene } from './scene.js?v=83';
-import { createPvp, CHARS, HELP, UNLOCK, pkCast, pkNew } from './pvp.js?v=83';
-import { loadFoes, drawBat } from './foes.js?v=83';
-import { cloth, limb, loadKin, gearDown } from './kin.js?v=83';
-import { createTitle } from './title.js?v=83'; import { loadLive } from './live.js?v=83'; import { createLoading } from './loading.js?v=83';
-import { createSave } from './save.js?v=83';
-import { createSystem, SET, hurtK, shakeK, cap, padTip } from './system.js?v=83';
-import { drawGate, drawDoor, stepGates } from './gate.js?v=83';
-import { extend, rest, createAmbush, backup } from './more.js?v=83';
-import { SK, setupRewards, createReward } from './reward.js?v=83';
-import { createGallery } from './gallery.js?v=83';
-import { createOrca } from './orca.js?v=83';
-import { createField } from './field.js?v=83';
-import { createStatus } from './status.js?v=83';
-import { loadLevi } from './levi.js?v=83';
-import { loadCrew, NEXT2, crewTall } from './crew.js?v=83';
-import { createPanther } from './panther.js?v=83';
-import { createChain } from './chain.js?v=83';
-import { bladesMake, bladesStep, bladesDraw, bladesTime, chargeDraw, chLv, CH } from './blades.js?v=83';
-import { tigerMake, tigerStep, tigerDraw, tigerFront, RUSH, FIRE, REACH } from './tiger.js?v=83';
-import { riftMake, riftStep, riftDraw, riftPost, LEN as RLEN } from './rift.js?v=83';
-import { createBeat } from './beat.js?v=83';
-import { createBossUlt } from './bossult.js?v=83';
-import { DATA, OUT, HEROES, MOVES, NAMES, SHORT, tip, loadOutfits, outfitRig, drawShot } from './outfit.js?v=83';
-import { vitals, bossBar, keycap, gem, hint, drawText, title as bigTitle } from './hud.js?v=83';
+import { PART } from './part.js?v=84';
+import { isTouch } from './device.js?v=84';
+import { admin, initAdmin, verMark } from './admin.js?v=84';
+import { Rig, mix } from './rig.js?v=84';
+import { CLIPS as CL0, clipPose, LOCO, stepRate, TUCK, flipOn, flipTick, flipDraw } from './moves.js?v=84';
+import { whirl } from './whirl.js?v=84';
+import { handstand, standing } from './handstand.js?v=84';
+import { stride, solve, drawLeg, loadLegs, sideLegs } from './walk.js?v=84';
+import { ROOMS } from './level.js?v=84';
+import { STAGES, CHAPTERS, chapterOf } from './stages.js?v=84';
+import { DOJO, createTutor } from './tutor.js?v=84';
+import { createRecall } from './recall.js?v=84';
+import { createBeasts, KIND } from './beasts.js?v=84';
+import { createTalk } from './talk.js?v=84';
+import { createVoice } from './voice.js?v=84';
+import { HOOK } from './story.js?v=84';
+import { createTouch } from './touch.js?v=84';
+import { loadPose, hasPose, lordDraw, lordCut, koDraw } from './pose.js?v=84';
+import { createSiege } from './siege.js?v=84';
+import { createRaid, loadRaid } from './raid.js?v=84';
+import { createSky, loadSky } from './sky.js?v=84';
+import { createScene } from './scene.js?v=84';
+import { createPvp, CHARS, HELP, UNLOCK, pkCast, pkNew } from './pvp.js?v=84';
+import { loadFoes, drawBat } from './foes.js?v=84';
+import { cloth, limb, loadKin, gearDown } from './kin.js?v=84';
+import { createTitle } from './title.js?v=84'; import { loadLive } from './live.js?v=84'; import { createLoading } from './loading.js?v=84';
+import { createSave } from './save.js?v=84';
+import { createSystem, SET, hurtK, shakeK, cap, padTip } from './system.js?v=84';
+import { drawGate, drawDoor, stepGates } from './gate.js?v=84';
+import { extend, rest, createAmbush, backup } from './more.js?v=84';
+import { SK, setupRewards, createReward } from './reward.js?v=84';
+import { createGallery } from './gallery.js?v=84';
+import { createOrca } from './orca.js?v=84';
+import { createField } from './field.js?v=84';
+import { createStatus } from './status.js?v=84';
+import { loadLevi } from './levi.js?v=84';
+import { loadCrew, NEXT2, crewTall } from './crew.js?v=84';
+import { createPanther } from './panther.js?v=84';
+import { createChain } from './chain.js?v=84';
+import { bladesMake, bladesStep, bladesDraw, bladesTime, chargeDraw, chLv, CH } from './blades.js?v=84';
+import { tigerMake, tigerStep, tigerDraw, tigerFront, RUSH, FIRE, REACH } from './tiger.js?v=84';
+import { outUltMake, outUltStep, outUltDraw, outUltHit, summonAdd, summonStep, summonDraw, dformStart, dformStep, dformDraw } from './outfx.js?v=84';
+import { riftMake, riftStep, riftDraw, riftPost, LEN as RLEN } from './rift.js?v=84';
+import { createBeat } from './beat.js?v=84';
+import { createBossUlt } from './bossult.js?v=84';
+import { DATA, OUT, HEROES, MOVES, NAMES, SHORT, tip, loadOutfits, outfitRig, drawShot } from './outfit.js?v=84';
+import { vitals, bossBar, keycap, gem, hint, drawText, title as bigTitle } from './hud.js?v=84';
 
 ROOMS.dojo = DOJO; Object.assign(ROOMS, STAGES); extend(ROOMS, CHAPTERS); rest(ROOMS); setupRewards(ROOMS, CHAPTERS);
 const VW = 1280, VH = 720, HS = .088, HIPY = 1222 * HS, GRAV = 2100, UP_GRAV = 2300, DN_GRAV = 3000, JUMP_V = -855, JUMP2_V = -912;
@@ -125,9 +126,12 @@ const seq = (list, cb) => list.length ? video.play(list[0], () => seq(list.slice
 const store = { get() { try { return JSON.parse(localStorage.getItem(PART.key) || 'null'); } catch { return null; } }, set(v) { if (G.replay) return; /* 打王回顧不動主線存檔 */ try { localStorage.setItem(PART.key, JSON.stringify(v)); } catch {} } };
 const G = window.GAME = { mode: 'load', t: 0, flags: {}, cam: { x: 0, y: 0 }, shake: 0, stop: 0, slow: 0, fx: [], parts: [], shots: [], drops: [], foes: [], items: [], texts: [], boss: null, step, keys, press, setKey };
 let siege, raid, rig, P, R, pvp, hero = 'hong', CLIPS = CL0, hrig = null;
+const OUTFIT_KEY = 'hong-outfits-v1';
+const gotOutfits = () => { let s = []; try { s = JSON.parse(localStorage.getItem(OUTFIT_KEY) || '[]'); } catch {} return [...new Set([...s, ...Object.keys(HEROES).filter(k => G.flags['outfit_' + k])])]; };
+function unlockOutfit(k) { if (!HEROES[k]) return; G.flags['outfit_' + k] = 1; try { const s = gotOutfits(); if (!s.includes(k)) s.push(k); localStorage.setItem(OUTFIT_KEY, JSON.stringify(s)); } catch {} }
 // 換裝：故事模式與 PK 共用；觸控按鈕的字跟著換
-const availHeroes = () => (PART.heroes ? PART.heroes(prog.get(), NG) : Object.keys(HEROES)).filter(h => h === 'hong' || (DATA[h] && (!PART.out || PART.out.includes(h))));
-function setHero(h, keep) { const ok = HEROES[h] && (h === 'hong' || (DATA[h] && availHeroes().includes(h))); hero = G.hero = ok ? h : 'hong'; CLIPS = MOVES[hero] || CL0; hrig = OUT.includes(hero) && DATA[hero] ? outfitRig(hero, 0, IMG) : null; G.labels(hero); if (keep) try { localStorage.setItem(PART.key + '-hero', hero); } catch {} }
+const availHeroes = () => (PART.heroes ? PART.heroes(prog.get(), NG, gotOutfits()) : Object.keys(HEROES)).filter(h => h === 'hong' || (DATA[h] && (!PART.out || PART.out.includes(h))));
+function setHero(h, keep, force) { const ok = HEROES[h] && (h === 'hong' || (DATA[h] && (force || G.test || availHeroes().includes(h)))); hero = G.hero = ok ? h : 'hong'; if (P) { P.dform = 0; P.dfBurst = 0; } CLIPS = MOVES[hero] || CL0; hrig = OUT.includes(hero) && DATA[hero] ? outfitRig(hero, 0, IMG) : null; G.labels(hero); if (keep) try { localStorage.setItem(PART.key + '-hero', hero); } catch {} }
 const fresh = () => ({ x: 160, y: 600, vx: 0, vy: 0, dir: 1, pdir: 1, turnT: 0, turnFrom: 1, land: 0, jbuf: 0, brake: 0, gliding: 0, glideLeft: 1.15, glideTap: 0, hp: 100, max: 100, en: 40, ground: true, jumps: 0, act: null, at: 0, combo: 0, lock: 0, inv: 0, dash: 0, dcd: 0, coy: 0, ph: 0, pose: LOCO.idle(0), ghosts: [], hurt: 0, dead: 0, flash: 0 });
 
 function enter(id, at, dir = 1) { if (PART.fly && id === FLY.room && R?.id === FLY.from && !G.flags.flown && !G.replay && G.mode !== 'title') { G.card = null; G.shots = []; P.vx = 0; return talk.start('raid', () => { raidCp(); dive(); }); }
@@ -135,12 +139,12 @@ function enter(id, at, dir = 1) { if (PART.fly && id === FLY.room && R?.id === F
   if (D.secret && prev && prev.id === D.secret) G.secHold = { id: prev.id, foes: G.foes.filter(f => !f.dead && f.hp > 0), items: G.items.filter(i => !i.gone), bars: prev.bars, S: prev.S, on: prev.on, chase: G.chase }; else if (!fromSec) G.secHold = null;
   R = { id, ...D, doors: D.doors.map(d => ({ ...d, x: d.gate ? Math.min(d.x, D.w - 132) : d.x, o: 0 })), bars: D.S.filter(s => s[4]?.startsWith('bar:')).map(s => ({ s, o: G.flags[s[4].slice(4)] ? 1 : 0, snd: G.flags[s[4].slice(4)] })), H: beasts.setup(D), S: D.S.filter(s => !(s[4] === 'wall' && G.flags[wallKey(id, s)]) && !(s[4]?.startsWith('bar:') && G.flags[s[4].slice(4)])), tide: D.tide, P: D.P.map(p => ({ m: p[6], px: p[0], py: p[1], x: p[0], y: p[1], w: p[2], bx: p[0], by: p[1], ax: p[3] || 0, ay: p[4] || 0, T: p[5] || 0 })), t: 0 };
   G.room = R; P.x = at[0]; P.y = at[1]; P.dir = dir; P.vx = P.vy = 0; P.act = null; P.dash = 0; P.on = null; P.safe = null; P.carry = 0;
-  G.fx = []; G.shots = []; G.drops = []; G.texts = []; G.boss = null; CHN.reset();
+  G.fx = []; G.shots = []; G.drops = []; G.texts = []; G.boss = null; G.summons = []; CHN.reset();
   const hold = fromSec ? G.secHold : null; if (fromSec) { G.secHold = null; R.S = hold.S; R.bars = hold.bars; R.on = hold.on; P.inv = Math.max(P.inv, 1.2); }
   G.foes = hold ? hold.foes : D.foes.filter(f => !(f[3] && G.flags[id + f[3]])).map(f => spawn(...f));
   if (hold) for (const f of G.foes) { const fl = f.fly || f.k === 'bat' || f.k === 'wraith'; if (['wind', 'act', 'thrust', 'dive'].includes(f.st)) { f.st = 'idle'; f.vx = 0; } if (Math.abs(f.x - at[0]) < 560 && Math.abs(f.y - at[1]) < 340) f.t = Math.max(f.t || 0, 1.6); if (Math.abs(f.x - at[0]) < (fl ? 380 : 320) && Math.abs(f.y - at[1]) < (fl ? 320 : 170)) { if (Math.abs(f.hx - at[0]) >= (fl ? 380 : 320)) f.x = f.hx; else { const s = f.x < at[0] ? -1 : 1, nx = clamp(at[0] + s * (fl ? 400 : 330), 80, R.w - 80); if (fl || floorAt(nx, f.y, 12) !== null) f.x = nx; } } }
   else for (const f of G.foes) if (Math.abs(f.x - at[0]) < 420 && Math.abs(f.y - at[1]) < 320) f.t = Math.max(f.t || 0, 1.2);
-  G.items = hold ? hold.items.filter(i => !i.gone && !G.flags[id + i.k + i.x] && !(i.k === 'rift' && G.flags['rift_' + id])) : D.items.filter(i => !G.flags[id + i[0] + i[1]] && !(i[0] === 'tag' && (G.replay || G.sec?.includes('tag:' + id))) && !(i[0] === 'skill' && RW.has(i[3])) && !(i[0] === 'rift' && (G.flags['rift_' + id] || G.replay)) && !(i[0] === 'relic' && G.flags.relic)).map(i => ({ k: i[0], x: i[1], y: i[2], v: i[3], t: rnd(0, 6) }));
+  G.items = hold ? hold.items.filter(i => !i.gone && !G.flags[id + i.k + i.x] && !(i.k === 'rift' && G.flags[i.v || ('rift_' + id)])) : D.items.filter(i => !G.flags[id + i[0] + i[1]] && !(i[0] === 'tag' && (G.replay || G.sec?.includes('tag:' + id))) && !(i[0] === 'skill' && RW.has(i[3])) && !(i[0] === 'rift' && (G.flags[i[3] || ('rift_' + id)] || G.replay)) && !(i[0] === 'relic' && G.flags.relic)).map(i => ({ k: i[0], x: i[1], y: i[2], v: i[3], v2: i[4], t: rnd(0, 6) }));
   G.fade = 1; G.title = fromSec ? 0 : 3.2; RW.enter(id); if (hold?.chase) { G.chase = hold.chase; if (!G.chase.end) G.chase.x = Math.min(G.chase.x, P.x - 470); } PAN.enter(R); TIDE.enter(R); STAT.enter(); beasts.crew.yo.enter(); ORCA.enter(); cam(1, true); Snd.music(D.boss && !G.bossSeen ? null : D.music);
   const T = (d) => { if (!G.heard[id] && talk.has(id)) { G.heard[id] = 1; talk.start(id, d); } else d(); };
   if (D.boss && D.boss !== 1) { if (id === 'n3') G.flags.form = 4; G.boss = D.boss === 'demon' && G.flags.form ? beasts.form(id === 'd4' ? Math.min(3, G.flags.form) : G.flags.form) : beasts.boss((k => { while (NEXT[k] && G.flags[NEXT[k]]) k = NEXT[k]; return k; })(D.boss)); T(() => { G.bossSeen = 1; Snd.music(G.boss.form > 2 || /cap3|levi/.test(G.boss.kind) ? 'demon3' : D.music); G.boss.wait = Math.max(1.1, G.morph || 0); Snd.fx('big'); G.shake = 14; }); return; }
@@ -311,6 +315,11 @@ function hurt(d, dir, opt = {}) { if (P.inv > 0 || P.dash > 0 || P.dead || G.mod
   }
   if (opt.ult) { const pct = [.30, .48, .80][SET.diff] ?? .48; d = Math.round(P.max * pct * (opt.mul || 1)); }
   else { if (G.boss) d *= .85; d *= hurtK(); }
+  if (P.dform > 0) {
+    d = Math.max(1, Math.round(d * .5)); P.hp -= d; RW.hurt(); P.inv = .55; P.nb = 1; P.flash = .14; G.shake = Math.max(G.shake, 7); Snd.fx('hit'); text(P.x, P.y - 210, '-' + d, '#ffb090', 22);
+    if (P.hp <= 0 && !PAN.save()) { P.hp = 0; P.dform = 0; P.dead = 1.7; G.slow = .8; }
+    return 1;
+  }
   P.hp -= d; RW.hurt(); P.inv = opt.ult ? 1.1 : G.boss ? .85 : 1.05; P.nb = 0; P.hurt = opt.ult ? .4 : .3; P.act = null; P.vx = dir * (opt.ult ? 420 : 300); P.vy = opt.ult ? -310 : -230; P.flash = opt.ult ? .26 : .15; G.shake = opt.ult ? 20 : 10; G.stop = opt.ult ? .11 : .06; Snd.fx(opt.ult ? 'big' : 'hurt'); if (opt.ult) Snd.fx('hurt'); text(P.x, P.y - 190, '-' + Math.round(d), opt.ult ? '#ff3860' : '#ff8a9a', opt.ult ? 34 : 22); STAT.struck(); if (P.hp <= 0 && !PAN.save()) { P.hp = 0; P.dead = 1.7; G.slow = .8; } return 1; }
 function act(n) { P.sent = 0; P.slam = 0; P.act = n; P.at = 0; P.go = 0; P.hitSet = new Set(); P.tick = 0; P.fired = 0; P.arc = 0; Snd.fx(/kick3|power|dive|mill|hyakuEnd/.test(n) ? 'swingH' : 'swingL', P.x); if (n === 'power') Snd.fx('charge', P.x, .7); }
 function updPlayer(dt) {
@@ -319,6 +328,14 @@ function updPlayer(dt) {
   P.held = keys.atk ? (P.held || 0) + dt : 0; if (!P.ground && P.carry) P.x += P.carry * dt;
   for (const k of ['inv', 'hurt', 'dcd', 'lock', 'flash', 'jbuf', 'land', 'turnT']) P[k] = Math.max(0, (P[k] || 0) - dt); P.coy = P.ground ? .1 : P.coy - dt; P.comboT = Math.max(0, (P.comboT || 0) - dt); if (!P.comboT) P.combo = 0;
   if (P.dbgAtk && (P.dbgAtk.t -= dt) <= 0) P.dbgAtk = null;
+  if (P.dfBurst > 0 && !(P.dform > 0)) P.dfBurst = Math.max(0, P.dfBurst - dt);
+  if (P.dform > 0) {
+    const ix_ = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+    dformStep(G, P, dt, { keys, take, ix: ix_, Snd, ember, foeBox, hitFoe, hitBoss, bossHit, floorAt, R, fx: (k, x, y, s, T, o) => G.fx.push({ k, x, y, s, t: 0, T, ...o }) });
+    moveP(dt);
+    if (P.y > R.h - 24) { P.y = R.h - 24; P.vy = Math.min(P.vy, 0); }
+    return;
+  }
   if (G.ch > 3 && !G.stop && (MOON || PART.demo)) P.en = Math.min(100, P.en + dt * 2.2);
   if (STAT.player(dt, keys, press)) { P.dash = 0; P.combo = 0; P.vy += GRAV * dt; moveP(dt); return; }
   const ix = (keys.right ? 1 : 0) - (keys.left ? 1 : 0), c = P.act && CLIPS[P.act]; P.crouch = 0;
@@ -390,7 +407,9 @@ function attack(c, dt) {
   P.at += dt; const [a, b] = c.hit;
   if (P.act === 'ult' && c.tiger) { if (!tigerTick(c, dt)) return; }
   if (P.act === 'ult' && c.blades) { if (!bladesTick(c)) return; }
+  if (P.act === 'ult' && c.outfx) { if (!outfxTick(c, dt)) return; }
   if (P.act === 'ult') { P.inv = Math.max(P.inv, .3); if (P.at >= c.boom && !P.fired) { P.fired = 1; ultBoom(); if (G.mode !== 'play') return; } if (P.at >= c.len) P.act = null; return; }
+  if (c.summon && !(P.act === 'power' && !P.go) && P.at >= (c.sumAt || .18) && !P.fired) { P.fired = 1; const y = floorAt(P.x, P.y + 640, 640); summonAdd(G, P, c.summon, Snd, y === null ? P.y : y); }
   c.shots?.forEach((s, i) => { if (P.act === 'power' && !P.go) return; if (P.at >= s.t && !(P.sent & 1 << i)) { P.sent |= 1 << i; Snd.fx(s.big ? 'dash' : 'swing'); if (hero === 'feather' && /power|hyakuEnd/.test(P.act)) { const l = chLv(P.chg), q = CH[l]; G.shots.push({ act: P.act, k: 'bolt', x: P.x + P.dir * (72 + q.z * .5), y: P.y - q.y, vx: P.dir * s.v, vy: 0, r: 30, t: s.life, dmg: q.d * 2, s: q.s, big: 1, z: q.z, thru: l === 2, set: new Set() }); return; } G.shots.push({ act: P.act, k: s.k || 'bolt', x: P.x + P.dir * 72, y: P.y - s.y, vx: P.dir * s.v, vy: s.vy || 0, r: 30, t: s.life, dmg: s.d * 2 * (P.act === 'power' ? .55 + .75 * Math.min(1, P.chg / .55) : 1), s: s.s, big: s.big, set: new Set() }); } });
   if (!hrig && P.at >= a * .7 && !P.arc && P.act !== 'dive') { P.arc = 1; if (!['kick1', 'mill', 'check', 'sweep'].includes(P.act)) G.fx.push({ k: 'slash', x: P.x + P.dir * 78, y: P.y - (P.act === 'kick3' ? 105 : P.act === 'air' ? 80 : 120), s: P.act === 'kick3' ? 330 : 250, t: .05, T: .36, dir: P.dir, rot: { kick2: -.5, kick3: .5, storm: -.4, air: 0 }[P.act] || 0, fol: 1 }); }
   if (P.act === 'mill' && P.at > .14 && P.at < 1.12) { P.tick -= dt; if (P.tick <= 0) { P.tick = c.multi; P.hitSet.clear(); Snd.fx('swing'); } }
@@ -420,7 +439,7 @@ function env(box, set) {
 }
 function hitItem(i) {
   if (i.k === 'gong') return TIDE.gong(i);
-  if (i.k === 'rift') { i.gone = 1; G.flags['rift_' + R.id] = 1; Snd.fx('break'); Snd.fx('gate'); G.shake = 12; for (let j = 0; j < 30; j++) ember(i.x + rnd(-40, 40), i.y - rnd(10, 180)); banner('找到隱藏門了', '站到門前往上，就能進去'); return; }
+  if (i.k === 'rift') { i.gone = 1; const rk = i.v || ('rift_' + R.id); G.flags[rk] = 1; Snd.fx('break'); Snd.fx('gate'); G.shake = 12; for (let j = 0; j < 30; j++) ember(i.x + rnd(-40, 40), i.y - rnd(10, 180)); const d = R.doors.find(q => (q.show || q.need) === rk); banner('找到隱密門了', d?.need && !G.flags[d.need] ? (d.lockLabel || '這扇門上了鎖，需要找到鑰匙才能打開') : '站到門前往上，就能進去'); return; }
   if (i.k === 'seal') { i.hp = (i.hp ?? 3) - 1; i.sh = .2; burst(i.x, i.y - 60, 8); if (i.hp > 0) return; i.gone = 1; G.flags[R.id + 'seal' + i.x] = 1; const n = seals(); Snd.fx('break'); G.shake = 12; for (let j = 0; j < 26; j++) ember(i.x, i.y - 60); drop(i.x, i.y - 80, 'energy'); if (n >= R.seal) { G.flags[R.id + 'seal'] = 1; Snd.fx('bell'); } banner(`血月石 ${n}／${R.seal}`, n >= R.seal ? '門上的鎖鏈斷了' : '還有血月石藏在附近'); return; }
   if (i.k === 'candle') { i.gone = 1; Snd.fx('break'); G.fx.push({ k: 'impact', x: i.x, y: i.y - 70, s: 150, t: 0, T: .3 }); drop(i.x, i.y - 60, i.v || (Math.random() < .2 ? 'heart' : 'energy')); return; }
   if (G.flags.bell) return; const n = shards(); if (n < 3) { text(i.x, i.y - 340, `鐘一動也不動……鐘之碎片 ${n}／3`, '#ffd9a8', 24); Snd.fx('hit'); return; }
@@ -451,8 +470,19 @@ function tigerHit() {      // 收招之後虎頭還在飛，也要算
   for (const s of G.shots) if (s.foe && hitBox(box, [s.x - 20, s.y - 20, s.x + 20, s.y + 20])) s.t = 0;
   for (const f of G.foes) if (!f.dead && !U.set.has(f) && hitBox(box, foeBox(f))) { U.set.add(f); const g = f.guard; f.guard = 0; hitFoe(f, 80, D, 1); f.guard = g; } if (G.boss && !U.set.has(G.boss) && bossHit(box, G.boss)) { U.set.add(G.boss); hitBoss(G.boss, 66, D); }
 }
-function ultBoom() { if (CLIPS.ult?.tiger) { P.inv = 1; G.shake = 26; G.stop = .06; P.vx = -P.dir * 160; return; } const bl = CLIPS.ult?.blades; P.inv = 1.4; G.shake = 26; Snd.fx('big'); const x0 = G.cam.x - 40, x1 = G.cam.x + VW + 40; for (const f of G.foes) if (!f.dead && f.x > x0 && f.x < x1) hitFoe(f, bl ? 60 : 80, P.dir, 1); G.shots = G.shots.filter(s => !s.foe); if (G.boss) hitBoss(G.boss, bl ? 50 : 95, P.dir); }
-function ultimate() { TIDE.night(10, 1); if (hrig) { P.bl = null; P.en = 0; P.vx = 0; act('ult'); if (CLIPS.ult.blades || CLIPS.ult.tiger) { const y = floorAt(P.x, P.y + 640, 640); P.bl = (CLIPS.ult.tiger ? tigerMake : bladesMake)(P, y === null ? P.y : y); P.bl.R = R; } G.stop = .22; G.shake = 10; Snd.fx('big'); text(P.x, P.y - 215, NAMES[hero].ult, '#ffd66b', 34); return; } P.en = 0; P.act = null; P.vx = 0; G.mode = 'cut'; const l = G.ulted ? ['crescent'] : ['eye', 'crescent']; G.ulted = 1; Snd.fx('big');
+function outfxTick(c, dt) {
+  const U = P.bl, D = P.dir, t = P.at; if (!U) return true; U.x = P.x; U.y = P.y;
+  outUltStep(U, t, Snd, G);
+  for (let i = 0; i < (c.hits || []).length; i++) if (t >= c.hits[i][0] && !(P.sent & 1 << i)) {
+    P.sent |= 1 << i; G.shake = Math.max(G.shake, c.outfx === 'dragon' ? 6 : 10);
+    G.shots = G.shots.filter(s => !s.foe);
+    for (const f of onScreen()) { const g = f.guard; f.guard = 0; hitFoe(f, c.hits[i][1] * 1.4, Math.sign(f.x - P.x) || D); f.guard = g; }
+    if (G.boss) { hitBoss(G.boss, c.hits[i][1] * 1.3, D); if (G.mode !== 'play') return false; }
+  }
+  return true;
+}
+function ultBoom() { if (CLIPS.ult?.tiger || CLIPS.ult?.outfx === 'dragon') { P.inv = 1; G.shake = 26; G.stop = .06; P.vx = -P.dir * 160; return; } const bl = CLIPS.ult?.blades || CLIPS.ult?.outfx; P.inv = 1.4; G.shake = 26; Snd.fx('big'); const x0 = G.cam.x - 40, x1 = G.cam.x + VW + 40; for (const f of G.foes) if (!f.dead && f.x > x0 && f.x < x1) hitFoe(f, bl ? 66 : 80, P.dir, 1); G.shots = G.shots.filter(s => !s.foe); if (G.boss) hitBoss(G.boss, bl ? 56 : 95, P.dir); }
+function ultimate() { TIDE.night(10, 1); if (hrig) { if (CLIPS.ult?.dform) { P.bl = null; P.vx = 0; const y = floorAt(P.x, P.y + 640, 640); dformStart(G, P, { Snd, text, ember, foeBox, hitFoe, hitBoss, bossHit, floor: y === null ? P.y : y, dur: CLIPS.ult.dform }); return; } P.bl = null; P.en = 0; P.vx = 0; act('ult'); if (CLIPS.ult.blades || CLIPS.ult.tiger || CLIPS.ult.outfx) { const y = floorAt(P.x, P.y + 640, 640), fl = y === null ? P.y : y; P.bl = CLIPS.ult.outfx ? outUltMake(CLIPS.ult.outfx, P, fl) : (CLIPS.ult.tiger ? tigerMake : bladesMake)(P, fl); P.bl.R = R; } G.stop = .22; G.shake = 10; Snd.fx('big'); text(P.x, P.y - 215, NAMES[hero].ult, '#ffd66b', 34); return; } P.en = 0; P.act = null; P.vx = 0; G.mode = 'cut'; const l = G.ulted ? ['crescent'] : ['eye', 'crescent']; G.ulted = 1; Snd.fx('big');
   seq(l, () => { G.mode = 'play'; P.inv = RLEN + .9; G.shake = 22; Snd.fx('big'); act('storm'); P.fired = 1; const x0 = G.cam.x - 40, x1 = G.cam.x + VW + 40, L = G.foes.filter(f => !f.dead && f.x > x0 && f.x < x1).map(f => ({ x: f.x, y: f.y, h: f.h || 180, f })), B = G.boss && !G.boss.dead ? G.boss : null; if (B) { const b = bossBox(B); L.unshift({ x: (b[0] + b[2]) / 2, y: b[3], h: b[3] - b[1] }); }
     L.sort((a, b) => (a.x - P.x) * P.dir < 0 ? 1 : Math.abs(a.x - P.x) - Math.abs(b.x - P.x)); G.rift = riftMake(P.x, P.y, P.dir, L.length ? L : [{ x: P.x + P.dir * 330, y: P.y, h: 180 }]); G.rift.R = R; }); }
 // 斷界：五道月牙各補一刀，合攏時重擊全畫面
@@ -462,7 +492,7 @@ function riftTick(dt) {
   for (const e of riftStep(U, dt, Snd)) { const last = e === 'slam'; G.shake = last ? 32 : Math.max(G.shake, 9); if (last) { G.stop = .1; act('kick3'); P.at = .2; P.done = 1; } for (const f of on()) { const q = f.guard; f.guard = 0; hitFoe(f, last ? 80 : 5, P.dir, last); f.guard = q; } if (G.boss && !G.boss.dead) hitBoss(G.boss, last ? 85 : 6, P.dir); if (G.mode !== 'play') return; }
   if (U.t > RLEN) G.rift = null;
 }
-const nearDoor = () => R.doors.find(d => d.up && (!d.hid || G.flags[d.need]) && Math.abs(P.x - d.x) < 60 && Math.abs(P.y - d.y) < 12);
+const nearDoor = () => R.doors.find(d => d.up && (!d.hid || G.flags[d.show || d.need]) && Math.abs(P.x - d.x) < 60 && Math.abs(P.y - d.y) < 12);
 
 // ---------- 每格更新 ----------
 function step(dt) {
@@ -470,7 +500,7 @@ function step(dt) {
   if (G.mode !== 'play') return; if (G.card) { const d = RW.cardStep(dt, press); if (d?.to) enter(d.to, d.at, d.dir); return; } if (G.tut) { tutor.step(dt); if (!G.tut) return; } G.t += dt; G.morph = Math.max(0, (G.morph || 0) - dt); if (G.down) G.down.t += dt; if (G.lie?.length) { for (const o of G.lie) { o.t += dt; const y = o.y; if (o.fl === undefined) { const q = floorAt(o.x, o.y + 260, 262); o.fl = q === null ? 600 : q; } o.y = Math.min(o.fl, y + 900 * dt); } G.lie = G.lie.filter(o => o.t < 1.1); } if (G.after && (G.after.t -= dt) <= 0) { const f = G.after.f; G.after = null; G.down = null; return f(); } R.t += dt; for (const k in press) press[k] -= dt;
   if (G.stop > 0) { G.stop -= dt; return; } if (G.slow > 0) { G.slow -= dt; dt *= .35; }
   for (const p of R.P) { p.px = p.x; p.py = p.y; if (p.T && !p.m) { const s = Math.sin(R.t * 2 * Math.PI / p.T); p.x = p.bx + p.ax * s; p.y = p.by + p.ay * s; } }
-  TIDE.step(dt); ORCA.step(dt); beasts.hazards(dt); BEAT.before(); updPlayer(dt); BEAT.step(dt); if (G.mode === 'play') beasts.crew.yo.step(dt, foeBox, hitFoe, hitBoss, bossBox); if (G.mode === 'play') RW.step(dt); if (G.mode === 'play') PAN.step(dt); if (P.bl && G.mode === 'play') tigerHit(); riftTick(dt); midTalk(); if (G.mode !== 'play') return; ambush.step(dt); if (G.mode !== 'play') return;
+  TIDE.step(dt); ORCA.step(dt); beasts.hazards(dt); BEAT.before(); updPlayer(dt); BEAT.step(dt); if (G.mode === 'play') beasts.crew.yo.step(dt, foeBox, hitFoe, hitBoss, bossBox); if (G.mode === 'play') RW.step(dt); if (G.mode === 'play') PAN.step(dt); if (G.mode === 'play') summonStep(G, dt, { foeBox, hitFoe, hitBoss, bossHit, Snd, ember, fx: (k, x, y, s, T, o) => G.fx.push({ k, x, y, s, t: 0, T, ...o }) }); if (P.bl && G.mode === 'play') { tigerHit(); outUltHit(G, P.bl, P.act === 'ult' ? P.at : P.bl.t || 9, { foeBox, hitFoe, hitBoss, bossHit, ember }); } riftTick(dt); midTalk(); if (G.mode !== 'play') return; ambush.step(dt); if (G.mode !== 'play') return;
   for (const f of G.foes) if (Math.abs(f.x - P.x) < 1300 && !STAT.foeStep(f, dt)) { G.by = f.k; updFoe(f, dt * TIDE.slow); } G.foes = G.foes.filter(f => !f.dead && f.hp > 0); if (G.boss && !G.boss.dead) { if (G.rift) G.boss.flash = Math.max(0, (G.boss.flash || 0) - dt); else { G.by = G.boss.kind; STAT.foeStep(G.boss, dt); updBoss(G.boss, dt * TIDE.slow * (G.boss.haste > 0 ? 1.32 : 1)); if (G.boss.haste > 0) G.boss.haste -= dt * TIDE.slow; touchBoss(G.boss); } }
   for (const s of G.shots) {
     const q = s.foe ? dt * TIDE.slow : dt; if (s.wait > 0) { s.wait -= q; continue; } s.t -= q; s.x += s.vx * q; s.y += s.vy * q;
@@ -487,7 +517,7 @@ function step(dt) {
   for (const i of G.items) { i.t += dt; if (i.ring > 0) i.ring -= dt; if (i.k === 'rift') continue; if (i.k === 'skill' && !i.gone && P.x > i.x - 40) { RW.take(i); continue; } if (i.gone || Math.abs(i.x - P.x) > 48 || Math.abs(i.y - P.y) > 110) { i.in = 0; continue; }
     if (i.k === 'chest') RW.take(i);
     if (i.k === 'save' && !i.in) { const f = 'box_' + R.id + i.x, full = i.v === 'full', n = full ? P.max : G.flags[f] ? 0 : 15, up = Math.round(Math.min(n, P.max - P.hp)); i.in = 1; P.hp += up; G.flags[f] = 1; i.open = 1; save(i.x, i.y); if (up > 0) text(P.x, P.y - 190, '+' + up, '#ff9db0'); if (R.t > .5 && !(G.title > 0)) banner('音樂盒', full ? '體力補滿了。前面有很強的對手' : up > 0 ? `已經記住這裡，體力 +${up}` : '已經記住這裡'); Snd.fx('pick'); }
-    if (i.k === 'key') { i.gone = 1; G.flags[i.v] = G.flags[R.id + 'key' + i.x] = 1; Snd.fx('pick'); banner('拿到鑰匙', '前面的門可以打開了'); }
+    if (i.k === 'key') { i.gone = 1; G.flags[i.v] = G.flags[R.id + 'key' + i.x] = 1; Snd.fx('pick'); banner(i.v2 ? `拿到「${i.v2}」` : '拿到鑰匙', i.v2 ? '可以打開關卡裡的隱密門了' : '前面的門可以打開了'); }
     if (i.k === 'relic') { i.gone = 1; G.flags.relic = 1; banner('得到「赤月紅鞋」', '在空中再按一次跳，可以二段跳'); Snd.fx('bell'); }
     if (i.k === 'shard') { i.gone = 1; G.flags['towershard' + i.x] = 1; Snd.fx('pick'); banner(`鐘之碎片 ${shards()}／3`, shards() === 3 ? '到鐘樓頂端，跳起來踢響大鐘' : '還有碎片藏在鐘樓裡'); }
     if (i.k === 'heal') { i.gone = 1; G.flags[R.id + i.k + i.x] = 1; P.max += 25; P.hp = P.max; Snd.fx('pick'); banner('紅玫瑰', '體力上限增加了'); } } G.items = G.items.filter(i => !i.gone);
@@ -661,7 +691,7 @@ function draw(dt) {
   scene.back(R, cx, cy, dt, skyFr); drawPetals(0, cx, dt); ctx.save(); const sk = G.shake * shakeK(); ctx.translate(-cx + rnd(-1, 1) * sk, -cy + rnd(-1, 1) * sk * .6);
   const ptD = propTone(); for (const d of R.deco) { ctx.save(); if (ptD) ctx.filter = ptD; if (d[0] === 'lamp') { groundShade(d[1], 600, 34, 6); glow(d[1], 600 - 262, 130, '#ff9a4a', .4); spr('p_lamp', d[1], 608, 300); } else if (d[0] === 'gear') { if (IMG.p_gear) { ctx.translate(d[1] + 120, 330); ctx.rotate(R.t * .2); spr('p_gear', 0, 0, 150, 1, 0); } } else { groundShade(d[1], 600, d[0] === 'pedestal' ? 42 : d[0] === 'leaf' ? 46 : 64, 6); spr('p_' + d[0], d[1], 607, d[0] === 'pedestal' ? 90 : d[0] === 'leaf' ? 110 : 230); } ctx.restore(); }
   if (R.id === 'tower' && IMG.p_gear) for (const [gx, gy, gr, gs] of [[180, 2150, 300, .3], [1080, 1580, 360, -.25], [200, 1250, 260, .35], [1050, 850, 300, -.3], [240, 600, 220, .4]]) { ctx.save(); ctx.globalAlpha = .55; ctx.translate(gx, gy); ctx.rotate(R.t * gs); spr('p_gear', 0, 0, gr, 1, 0); ctx.restore(); }
-  for (const d of R.doors) if ((d.up || d.gate) && (!d.hid || G.flags[d.need])) { const open = !d.need || G.flags[d.need]; if (d.up) { const g = ctx.createLinearGradient(0, d.y - 200, 0, d.y); g.addColorStop(0, '#1b0a10'); g.addColorStop(1, open ? '#a01d33' : '#0b0508'); ctx.fillStyle = g; ctx.strokeStyle = '#6e4a3a'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(d.x - 60, d.y); ctx.lineTo(d.x - 60, d.y - 130); ctx.quadraticCurveTo(d.x - 50, d.y - 190, d.x, d.y - 220); ctx.quadraticCurveTo(d.x + 50, d.y - 190, d.x + 60, d.y - 130); ctx.lineTo(d.x + 60, d.y); ctx.fill(); ctx.stroke(); } if (d.up) drawGate(ctx, IMG.p_gate, d.x, d.y + 4, 196, d.o, glow); if (d.up && Math.abs(P.x - d.x) < 90) label(d.x, d.y - 240, open ? d.label : '打不開。好像需要什麼'); }
+  for (const d of R.doors) if ((d.up || d.gate) && (!d.hid || G.flags[d.show || d.need])) { const open = !d.need || G.flags[d.need]; if (d.up) { const g = ctx.createLinearGradient(0, d.y - 200, 0, d.y); g.addColorStop(0, '#1b0a10'); g.addColorStop(1, open ? '#a01d33' : '#0b0508'); ctx.fillStyle = g; ctx.strokeStyle = '#6e4a3a'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(d.x - 60, d.y); ctx.lineTo(d.x - 60, d.y - 130); ctx.quadraticCurveTo(d.x - 50, d.y - 190, d.x, d.y - 220); ctx.quadraticCurveTo(d.x + 50, d.y - 190, d.x + 60, d.y - 130); ctx.lineTo(d.x + 60, d.y); ctx.fill(); ctx.stroke(); } if (d.up) drawGate(ctx, IMG.p_gate, d.x, d.y + 4, 196, d.o, glow); if (d.up && Math.abs(P.x - d.x) < 90) label(d.x, d.y - 240, open ? d.label : (d.lockLabel || '打不開。好像需要什麼')); }
   TIDE.drawBack(); BEAT.drawBack(); beasts.drawHaz(0); for (const s of R.S) s[4]?.startsWith('bar:') || s[4] === 'lo' || block(s); for (const p of R.P) BEAT.plat(p) || beasts.plat(p, ledge) || ledge(p.x, p.y, p.w, 58, p.T || p.m ? 1 : 0); BEAT.draw(); for (const i of G.items) drawItem(i);
   doors25(0);
   for (const d of G.drops) if (d.t > 2 || d.t * 8 % 2 > 1) { glow(d.x, d.y - 20, 40, d.k === 'heart' ? '#ff4060' : '#ffb050', .7); petal(d.x, d.y - 20, d.k === 'heart' ? 26 : 18, G.t * 2, d.k === 'heart' ? 2 : 9); }
@@ -677,15 +707,18 @@ function draw(dt) {
   { const sy = P.ground ? P.y : floorAt(P.x, P.y + 440, 440); if (sy !== null && sy >= P.y - 4) { const q = P.ground ? 1 : clamp(1 - Math.max(0, sy - P.y) / 380, .28, 1); ctx.fillStyle = `rgba(0,0,0,${(.46 * q).toFixed(3)})`; ctx.beginPath(); ctx.ellipse(P.x, sy + 2, 46 * q, 6 * q, 0, 0, 7); ctx.fill(); } }
   const py0 = P.y; P.y -= PAN.lift();      // 騎在黑豹背上：人畫高一點
   if (P.act === 'ult') { ctx.fillStyle = 'rgba(8,0,12,.5)'; ctx.fillRect(cx - 40, cy - 40, VW + 80, VH + 80); }
-  if (BL) (BL.tiger ? tigerDraw : bladesDraw)(ctx, IMG, BL, BT, 0); if (G.rift) riftDraw(ctx, IMG, G.rift, 0);
+  if (BL) (BL.outfx ? outUltDraw : BL.tiger ? tigerDraw : bladesDraw)(ctx, IMG, BL, BT, 0); if (G.rift) riftDraw(ctx, IMG, G.rift, 0);
+  if (P.dform > 0 || P.dfPillars?.length) dformDraw(ctx, IMG, P, G.t, 0);
   const tu = P.turnT > 0 ? 1 - P.turnT / .10 : 1, dDir = P.turnT > 0 && tu < .45 ? (P.turnFrom || P.dir) : P.dir, tSx = P.turnT > 0 ? .74 + .26 * Math.abs(tu - .45) / .55 : 1, lu = P.land > 0 ? Math.sin(clamp(P.land / .14, 0, 1) * Math.PI) : 0, pSx = tSx * (1 + .05 * lu), pSy = 1 - .06 * lu;
   const drawP = fn => { if (pSx === 1 && pSy === 1) return fn(); ctx.save(); ctx.translate(P.x, P.y); ctx.scale(pSx, pSy); ctx.translate(-P.x, -P.y); fn(); ctx.restore(); };
-  if (P.dead) P.kt = P.kt >= 0 ? P.kt + dt : P.ground ? 0 : -1; else P.kt = -1; if (P.kt >= 0 && koDraw(ctx, IMG, hero === 'hong' && G.flags.relic ? 'hong_red' : hero, P.x, P.y, P.dir, P.kt, 178)) ; else if (hrig) { if (!(P.inv > 0 && !P.nb && P.act !== 'ult' && P.hurt <= 0 && P.dash <= 0 && G.t * 14 % 2 < .7)) drawP(() => flipDraw(ctx, P, () => hrig.draw(ctx, P.x, P.y, HS, dDir), { feather: '#ffe9b0', bloodmoon: '#ff3060', dragon: '#ff9638', bone: '#78eeff' }[hero] || '#ff5040')); }
+  if (P.dead) P.kt = P.kt >= 0 ? P.kt + dt : P.ground ? 0 : -1; else P.kt = -1; if (P.kt >= 0 && koDraw(ctx, IMG, hero === 'hong' && G.flags.relic ? 'hong_red' : hero, P.x, P.y, P.dir, P.kt, 178)) ; else if (P.dform > 0) { dformDraw(ctx, IMG, P, G.t, 1); } else if (hrig) { if (!(P.inv > 0 && !P.nb && P.act !== 'ult' && P.hurt <= 0 && P.dash <= 0 && G.t * 14 % 2 < .7)) drawP(() => flipDraw(ctx, P, () => hrig.draw(ctx, P.x, P.y, HS, dDir), { feather: '#ffe9b0', bloodmoon: '#ff3060', dragon: '#ff9638', bone: '#78eeff' }[hero] || '#ff5040')); }
   else if (!(P.inv > 0 && !P.nb && P.hurt <= 0 && P.dash <= 0 && G.t * 14 % 2 < .7)) { const w = f => P.act === 'mill' && whirl(ctx, IMG.fx_whirl, P.x, P.y + 6, P.at, 1.15, f); w(0); if (P.act === 'mill' && META.hs) { ctx.globalAlpha = standing(P.at); if (ctx.globalAlpha > .01) rig.draw(ctx, P.x, P.y, HS, P.dir); ctx.globalAlpha = 1; handstand(ctx, IMG, META.hs, P.x, P.y, HS, P.dir, P.at, G.flags.relic); } else drawP(() => flipDraw(ctx, P, () => rig.draw(ctx, P.x, P.y, HS, dDir))); w(1); }
+  if (!(P.dform > 0) && P.dfBurst > 0) dformDraw(ctx, IMG, P, G.t, 1);
   if (P.gliding) { const gc = hero === 'dragon' ? ['#ff7820', '#ffaa48'] : ['#ff2658', '#ff5a82']; glow(P.x - P.dir * 26, P.y - 110, 95, gc[0], .32); const u = clamp(P.glideLeft / 1.15, 0, 1); ctx.fillStyle = 'rgba(20,4,10,.65)'; ctx.fillRect(P.x - 24, P.y + 8, 48, 5); ctx.fillStyle = gc[1]; ctx.fillRect(P.x - 23, P.y + 9, 46 * u, 3); }
   P.x = px0; P.y = py0; foesAt(true);
   if (!hrig && P.act && P.act !== 'mill' && P.at > .06) glow(P.x + P.dir * rig.foot[0] * HS, P.y - HIPY + rig.foot[1] * HS, 46, '#ff2846', .8);
-  if (BL) (BL.tiger ? tigerDraw : bladesDraw)(ctx, IMG, BL, BT, 1); if (G.rift) riftDraw(ctx, IMG, G.rift, 1);
+  summonDraw(ctx, IMG, G);
+  if (BL) (BL.outfx ? outUltDraw : BL.tiger ? tigerDraw : bladesDraw)(ctx, IMG, BL, BT, 1); if (G.rift) riftDraw(ctx, IMG, G.rift, 1);
   if (hero === 'feather') { if (P.act === 'power' && !P.go && P.chg > .02) chargeDraw(ctx, IMG, P.x + P.dir * 78, P.y - 116, P.dir, P.chg, G.t); else if (P.act === 'hyaku') chargeDraw(ctx, IMG, P.x + P.dir * 78, P.y - 116, P.dir, P.at, G.t); } else if (P.act === 'power') powerFx();
   STAT.draw(dt); doors25(1);
   for (const s of G.shots) { if (s.foe && beasts.shotDraw(s)) continue; if (s.k === 'ball') { beasts.crew.ball(s); continue; } if (s.wait > 0) { if (s.mark) beasts.warn(s.x, 90); continue; } if (s.act) { glow(s.x, s.y, s.z ? s.z * 1.9 : s.big ? 90 : 60, { fire: '#ff5a20', bm: '#ff2855', dg: '#ff8828', nc: '#58e8ff' }[s.k] || '#ffc860', .5); drawShot(ctx, IMG, s); } else if (s.k === 'cres') sheet('slash', { x: s.x, y: s.y, s: 330, t: .46, T: 1, dir: -Math.sign(s.vx), rot: -.65 }); else if (s.k === 'quake') { glow(s.x, s.y - 40, 90, '#ff2a3c', .8); beasts.atk('quake', s.x, s.y + 8, 112, { flip: s.vx < 0, sy: 1 + .1 * Math.sin(G.t * 38), a: Math.min(1, s.t * 5) }); if (Math.random() < .5) ember(s.x, s.y - 5); } else { glow(s.x, s.y, s.r * 3, '#ff2a4c', .6); beasts.atk('orb', s.x, s.y, s.r * 5.2, { r: G.t * 7, py: .5 }); } }
@@ -736,8 +769,8 @@ function pkMenu() { if (G.mode !== 'title') title(); menu(`<h1>PK 對戰</h1><h2
 function pkLevel() { menu('<h1>選擇難度</h1><h2>電腦對手的強度</h2>', [...['輕鬆', '普通', '困難'].map((n, l) => [n, () => pkChar(1, l, [])]), ['返回', pkMenu]]); }
 function pkChar(cpu, lv, got) { const i = got.length, list = pkCast(prog.get(), availHeroes()); picker(i ? (cpu ? '選擇對手' : '2P 選角色') : '1P 選角色', list, c => { const g = [...got, c]; if (g.length < 2) return pkChar(cpu, lv, g); again(); pvp.M.bg = ['bg_plaza', 'bg_hall', 'bg_tower'][Math.random() * 3 | 0]; pvp.begin(cpu, g, lv); }, i ? list.filter(c => c in UNLOCK).sort((a, b) => UNLOCK[a] - UNLOCK[b]).pop() || (got[0] === 'kungfu' ? 'hong' : 'kungfu') : hero, pkMenu); }
 const moves5 = h => { const n = NAMES[h] || NAMES.hong; if (!n.check) return `${n.atk} J　跳 空白鍵　閃避 L　${n.storm} U　${n.mill} I　${n.hyaku} H　大招「${n.ult}」O`; return `${n.atk} J　${n.sweep} ↓＋J　跳 空白鍵　${n.check} E　閃避 L　${n.storm} U　${n.mill} I　${n.hyaku} H　大招 O`; };
-// 開新關卡前先選服裝；選完才開始
-function dress(go, back, pref) { const ks = availHeroes(); G.mode = 'title'; picker('選擇服裝', ks, h => { setHero(h, 1); go(); }, pref && ks.includes(pref) ? pref : hero, back); }
+// 開新關卡前先選服裝；只有一套時直接出發
+function dress(go, back, pref) { const ks = availHeroes(); if (ks.length <= 1) { setHero(ks[0] || 'hong', 1); return go(); } G.mode = 'title'; picker('選擇服裝', ks, h => { setHero(h, 1); go(); }, pref && ks.includes(pref) ? pref : hero, back); }
 // 遊戲中換裝：位置、體力、能量都不變，選完直接接著玩；返回則回到暫停選單
 function redress(m0, resume) { G.mode = 'title'; picker('換裝', availHeroes(), h => { setHero(h, 1); if (P) { P.act = null; P.at = P.combo = P.lock = P.gliding = 0; P.pose = LOCO.idle(0); } hrig?.res(.185); if (G.cp) { G.cp.hero = hero; store.set(G.cp); } for (const k in press) press[k] = 0; for (const k in keys) keys[k] = false; again(); G.mode = m0; Snd.pause(0); }, hero, resume); }
 function pkOver(w, M) { G.mode = 'over'; const n = w < 0 ? '平手' : `${w && M.cpu ? '電腦' : w + 1 + 'P'} 獲勝`; menu(`<h1>${n}</h1><h2>${M.wins[0]}：${M.wins[1]}</h2>`, [['再打一場', () => { again(); pvp.begin(M.cpu, M.chars, M.level); }], ['重新選角', pkMenu], ['回標題', title]]); }
@@ -786,7 +819,7 @@ G.floorAt = (...a) => floorAt(...a);
 G.solidAt = (...a) => solidAt(...a);
 const STAT = G.stat = createStatus({ on: PART.status, G, IMG, ctx, VW, VH, Snd, glow, text, banner, ember, drawText, foeBox, atk: (...a) => beasts.atk(...a), touch: () => $('stage').classList.contains('touch') });      // 異常狀態：灼燒、冰凍、睡著
 const TIDE = G.tide = createField({ G, IMG, ctx, VW, VH, Snd, banner, ember, hurt: (...a) => hurt(...a), hitFoe: (...a) => hitFoe(...a), foeBox: f => foeBox(f), plBox, floorAt: (...a) => floorAt(...a), shot: o => G.shots.push({ foe: 1, vx: 0, vy: 0, r: 16, t: 3, dmg: 14, age: 0, ...o }), glow, warn: (...a) => beasts.warn(...a), drawDoor: (x, y, o) => { const h = 320; drawDoor(ctx, IMG, x, y, h, o, glow, 1, 0, G.t); drawDoor(ctx, IMG, x, y, h, o, glow, 1, 1, G.t); }, beasts });
-const RW = G.reward = createReward({ G, IMG, ctx, VW, VH, Snd, glow, petal, banner, hurt: (...a) => hurt(...a), floorAt: (...a) => floorAt(...a), spawn, drawFoe: f => drawFoe(f), tutor, isTouch, ember });
+const RW = G.reward = createReward({ G, IMG, ctx, VW, VH, Snd, glow, petal, banner, hurt: (...a) => hurt(...a), floorAt: (...a) => floorAt(...a), spawn, drawFoe: f => drawFoe(f), tutor, isTouch, ember, unlockOutfit, setHero });
 const ORCA = G.orca = createOrca({ G, ctx, Snd, glow, spr: (...a) => beasts.crew.spr(...a), ember, banner, hitFoe: (...a) => hitFoe(...a), hitBoss: (...a) => hitBoss(...a), foeBox: f => foeBox(f), bossBox: b => bossBox(b) });
 const PAN = G.panther = createPanther({ G, IMG, ctx, VW, Snd, glow, ember, banner, floorAt: (...a) => floorAt(...a), solidAt: (...a) => solidAt(...a), hitFoe: (...a) => hitFoe(...a), hitBoss: (...a) => hitBoss(...a), talk: () => talk, label: (...a) => label(...a) });
 const ambush = createAmbush({ G, spawn, banner, drop: (...a) => drop(...a), Snd });

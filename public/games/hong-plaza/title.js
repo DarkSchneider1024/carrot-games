@@ -1,8 +1,8 @@
 // 標題畫面（乾淨版）：血月、放大的紅、素面斜切選單區；點選時踢擊斬開畫面、鏡頭衝進血月
 // 選角畫面：斜切色塊，後面是同一個人的單色大臉特寫，前面是立繪
-import { local } from './device.js?v=83';
-import { PART } from './part.js?v=83';
-import { live, hasLive, perch } from './live.js?v=83';
+import { local } from './device.js?v=84';
+import { PART } from './part.js?v=84';
+import { live, hasLive, perch } from './live.js?v=84';
 const { sin, cos, PI, min, max, random, exp } = Math, ease = u => 1 - Math.pow(1 - u, 3), rnd = (a, b) => a + random() * (b - a), clamp = (v, a, b) => min(b, max(a, v));
 // face：臉的中心與大小（圖高的比例，x 是圖寬的比例）；ax：立繪對準欄位中央的位置
 const WHO = {
@@ -11,7 +11,7 @@ const WHO = {
   feather: { im: 'key_feather', n: '羽毛禮服紅', s: '遠距離・羽彈法術', face: [.482, .107, .165], ax: .55, h: 650, c: ['#5a6cf0', '#1a1450'], t: '#b8c8ff' },
   bloodmoon: { im: 'key_bloodmoon', n: '血月裝', s: '二段跳滑翔・血月術', face: [.50, .135, .145], ax: .50, h: 640, c: ['#c8123a', '#2e0412'], t: '#ff6e90' },
   dragon: { im: 'key_dragon', n: '龍裝', s: '二段跳滑翔・龍威拳腳', face: [.50, .135, .15], ax: .50, h: 640, c: ['#d45218', '#3a0e06'], t: '#ffaa58' },
-  bone: { im: 'key_bone', n: '骨骸裝', s: '骸骨法杖・靈魂術', face: [.595, .115, .145], ax: .595, h: 640, c: ['#3b9fb8', '#0d2230'], t: '#96eeff' },
+  bone: { im: 'key_bone', n: '死靈龍骨', s: '骸骨法杖・召喚亡靈', face: [.595, .115, .145], ax: .595, h: 640, c: ['#3b9fb8', '#0d2230'], t: '#96eeff' },
   werewolf: { im: 'st_werewolf', n: '狼人', s: '', face: [.33, .2, .4], ax: .45, h: 600, c: ['#4f7a4a', '#0f2412'], t: '#a8e08a' }, skeleton: { im: 'st_skeleton', n: '骷髏王', s: '', face: [.4, .17, .32], ax: .5, h: 600, c: ['#2f9ab8', '#08283a'], t: '#8fe8ff' },
   troll: { im: 'st_troll', n: '巨魔', s: '', face: [.35, .15, .32], ax: .5, h: 600, c: ['#8a7a3a', '#2a200a'], t: '#e8d080' }, goblin: { im: 'st_goblin', n: '哥布林', s: '', face: [.45, .22, .4], ax: .5, h: 500, c: ['#6a9a2a', '#1c2c08'], t: '#c8f060' }, demon: { im: 'dm_f1', n: '血月惡魔', s: '', face: [.5, .1, .2], ax: .5, h: 640, c: ['#b01030', '#1c0208'], t: '#ff6a80' }, knight: { im: 'st_knight', n: '深淵惡魔騎士', s: '', face: [.52, .2, .34], ax: .5, h: 620, c: ['#8a1028', '#1a0208'], t: '#ff4058' },
 };

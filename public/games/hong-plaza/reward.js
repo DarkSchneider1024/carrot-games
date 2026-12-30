@@ -1,6 +1,6 @@
 // 獎勵與成長：招式分章學會、邊玩邊教、過節評價與回血、隱藏門與寶箱、追逐與限時
-import { drawText, title as bigTitle } from './hud.js?v=83';
-import { NAMES } from './outfit.js?v=83';
+import { drawText, title as bigTitle } from './hud.js?v=84';
+import { NAMES, HEROES } from './outfit.js?v=84';
 // 在哪一章學會；之後的章節一開始就會
 export const SK = { ult: 0, check: 1, storm: 1, mill: 2, hyaku: 3 };
 const GIFT = { hp: ['月之淚', '體力上限增加了'], pw: ['月之碎片', '所有招式傷害提高 3%'] };
@@ -39,7 +39,7 @@ export function setupRewards(ROOMS, CHAPTERS) {
       ROOMS[X] = { name: '月光密室', sub: '有人把東西藏在這裡', w: 1280, h: 720, bg: 'bg_x', tone: '#0c1020', led: D.led, music: D.music, petal: .3, open: 1, secret: id, S: [[0, 600, 1280, 200]], P: [], haz: [], deco: [], foes: [], say: [], items: [['candle', 480, 600, 'heart'], ['chest', 820, 600, gift], ['candle', 1090, 600, 'energy']], doors: [{ x: 120, y: 600, to: id, at: [x, y], dir: 1, up: 1, label: '回去　按 ↑ 離開' }] }; }
     clearDoors(D); } }
 }
-export function createReward({ G, IMG, ctx, VW, VH, Snd, glow, petal, banner, hurt, floorAt, spawn, drawFoe, tutor, isTouch, ember }) {
+export function createReward({ G, IMG, ctx, VW, VH, Snd, glow, petal, banner, hurt, floorAt, spawn, drawFoe, tutor, isTouch, ember, unlockOutfit, setHero }) {
   const has = k => !G.learn || !!G.tut || G.ch > SK[k] || !!G.flags['sk_' + k] || !(k in SK), names = () => NAMES[G.hero] || NAMES.hong;
   G.has = has; let ok = 0, okT = '', cur = null;
   const kills = () => G.run?.k || 0, act = (...a) => () => a.includes(G.P.act);
@@ -96,7 +96,16 @@ export function createReward({ G, IMG, ctx, VW, VH, Snd, glow, petal, banner, hu
   function skill(i) { const f = Math.sin(i.t * 2) * 7, y = i.y - 96 + f; glow(i.x, y, 170, '#ffc860', .55); glow(i.x, y, 60, '#ffb040', .25); for (let n = 0; n < 5; n++) petal(i.x + Math.cos(i.t * 1.6 + n * 1.257) * 46, y + Math.sin(i.t * 1.6 + n * 1.257) * 20, 20, i.t * 2 + n, n * 3); ctx.save(); ctx.translate(i.x, y); ctx.rotate(-.5); ctx.fillStyle = '#fff3d0'; ctx.beginPath(); ctx.arc(0, 0, 32, .75, 5.53); ctx.arc(15, 0, 23.5, 5.2, 1.08, true); ctx.fill(); ctx.restore(); }
   function take(i) {   // 碰到了
     const P = G.P, R = G.room; if (i.k === 'skill') { i.gone = 1; learn(i.v); return; }
-    if (i.k === 'chest') { i.gone = 1; G.flags[R.id + 'chest' + i.x] = 1; const g = GIFT[i.v]; if (i.v === 'hp') P.max += 8; else G.pw = (G.pw || 0) + 1; P.hp = P.max; P.en = 100; G.sec = [...new Set([...(G.sec || []), R.secret])]; Snd.fx('bell'); G.shake = 10; for (let n = 0; n < 40; n++) ember(i.x, i.y - 60); banner(`得到「${g[0]}」`, g[1] + '，體力和能量也補滿了'); }
+    if (i.k === 'chest') {
+      i.gone = 1; G.flags[R.id + 'chest' + i.x] = 1; P.hp = P.max; P.en = 100; G.sec = [...new Set([...(G.sec || []), R.secret])]; Snd.fx('bell'); G.shake = 12; for (let n = 0; n < 45; n++) ember(i.x, i.y - 60);
+      if (typeof i.v === 'string' && i.v.startsWith('outfit:')) {
+        const k = i.v.slice(7); unlockOutfit?.(k); setHero?.(k, 1, 1);
+        banner(`獲得新服裝「${HEROES[k] || k}」！`, '已換上新服裝，隨時可在暫停選單「換裝」切換');
+        return;
+      }
+      const g = GIFT[i.v]; if (i.v === 'hp') P.max += 8; else G.pw = (G.pw || 0) + 1; P.hp = P.max;
+      banner(`得到「${g[0]}」`, g[1] + '，體力和能量也補滿了');
+    }
   }
   const found = i => { const r = G.CHAPTERS[i]?.rooms?.filter(id => G.ROOMS[id].hid) || []; return [r.filter(id => (G.sec || []).includes(id)).length, r.length]; };
   return { has, step, enter, clear, cardStep, card, hud, hit, rift, chest, skill, take, chaseDraw, found, hurt: () => { if (G.run) { G.run.h++; G.run.c = 0; } }, kill: () => { if (G.run) G.run.k++; } };

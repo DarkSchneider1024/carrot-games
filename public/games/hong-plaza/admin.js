@@ -1,5 +1,5 @@
 // 站長通關碼：標題畫面直接打字，或點右下角版本號輸入。這裡只放雜湊，不放原碼；同一組再輸入一次就關掉
-import { PART } from './part.js?v=83';
+import { PART } from './part.js?v=84';
 const KEY = PART.key + '-admin', HASH = '1b35aff89c99fc582991251375ea54d37840996147727bee22f81c91268f4007', LEN = 9;
 export const admin = { on() { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } } };
 let H = null, box = null, buf = '', js = 0, tm = 0;

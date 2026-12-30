@@ -29,7 +29,7 @@ export function createDrake({ G, IMG, ctx, Snd, hurt, ember, glow, warn, shot, f
       r = 24;
       if (m === 'claw') { Q.lean = -.1; Q.dx = 56; Q.head = -.08; b.vx *= Math.pow(.004, dt); if (u > .3 && !b.sl) { b.sl = 1; crash(b.x + b.dir * 250, 460); if (hard) quakes(b.x + b.dir * 250, 400); } if (u < .75) reach(b, 40, 350, 0, 190, 18); if (b.t <= 0) { if (hard && Math.random() < .6) { b.mv = 'bite'; b.dir = Math.sign(p.x - b.x) || b.dir; go(b, 'wind', .3); } else go(b, 'rest', 1.05 * fast); } }
       else if (m === 'bite') { Q.head = -.32; Q.dx = 76; Q.open = u < .4 ? 1 : 0; b.vx *= Math.pow(.004, dt); if (u > .4 && !b.sl) { b.sl = 1; Snd.fx('hit'); G.shake = 9; } reach(b, 90, 375, 0, 215, 17); if (b.t <= 0) go(b, 'rest', 1 * fast); }
-      else if (m === 'tail') { if (u > .2 && !b.sl) { b.sl = 1; b.dir *= -1; b.did = 0; Snd.fx('swingH'); fx('slash', b.x - b.dir * 230, b.y - 60, 560, .36, { dir: -b.dir, rot: .1 }); } Q.lean = .06; if (b.sl && u < .85) { reach(b, -430, -60, 0, 120, 17); } if (Math.random() < .8) ember(b.x - b.dir * rnd(150, 400), 592); if (b.t <= 0) go(b, 'rest', .95 * fast); }
+      else if (m === 'tail') { if (u > .22 && !b.sl) { b.sl = 1; b.dir *= -1; b.sd = b.dir; b.tn = 0; b.did = 0; Snd.fx('swingH'); fx('slash', b.x - b.dir * 230, b.y - 60, 560, .36, { dir: -b.dir, rot: .1 }); } Q.lean = .05; if (b.sl && u < .82) { reach(b, -430, -60, 0, 120, 17); } if (b.sl && Math.random() < .85) ember(b.x - b.dir * rnd(150, 420), 592); if (b.t <= 0) go(b, 'rest', .95 * fast); }
       else if (m === 'breath') { Q.open = 1; Q.head = .2 - .55 * ease(u); r = 9; const k = (b.T - b.t) / .08 | 0; while (b.n < k) { b.n++; const a = .1 + .5 * (1 - Math.abs(2 * u - 1)) + rnd(-.05, .05); fire(b, b.dir > 0 ? a : Math.PI - a, 600); if (b.n % 4 === 1) Snd.fx('fire', b.x, .7); } G.shake = Math.max(G.shake, 4); if (b.t <= 0) go(b, 'rest', 1.15 * fast); }
       else if (m === 'soar') {   // 飛起來 → 丟火球 → 俯衝
         fly = 1; Q.wing = Math.sin(b.a * 13) * .5; if (b.n < 4) { b.y += (250 - b.y) * Math.min(1, dt * 4); b.dir = Math.sign(dx) || b.dir; b.vx = clamp(dx - b.dir * 330, -300, 300); Q.open = 1; if (b.t < 1.5 - b.n * .34) { b.n++; if (b.n < 4) { const [x, y] = onHead(b, MOUTH); fire(b, Math.atan2(p.y - 90 - y, p.x - x), 520); Snd.fx('fire', b.x); } else { b.tx = clamp(p.x, 160, 1740); b.dv = .5; Snd.fx('warn'); } } }
@@ -43,7 +43,7 @@ export function createDrake({ G, IMG, ctx, Snd, hurt, ember, glow, warn, shot, f
     b.x = clamp(b.x + b.vx * dt, 170, 1730); mix(b, Q, r, dt);
   }
   function start(b, m, p) {
-    if (m === 'claw') { go(b, 'act', .42); b.vx = b.dir * 420; Snd.fx('swingH'); } else if (m === 'bite') { go(b, 'act', .4); b.vx = b.dir * 520; Snd.fx('dash'); } else if (m === 'tail') { go(b, 'act', .55); } else if (m === 'breath') { b.n = 0; go(b, 'act', 1.4); Snd.tone(140, 80, 1.3, .35, 'sawtooth'); }
+    if (m === 'claw') { go(b, 'act', .42); b.vx = b.dir * 420; Snd.fx('swingH'); } else if (m === 'bite') { go(b, 'act', .4); b.vx = b.dir * 520; Snd.fx('dash'); } else if (m === 'tail') { go(b, 'act', .68); } else if (m === 'breath') { b.n = 0; go(b, 'act', 1.4); Snd.tone(140, 80, 1.3, .35, 'sawtooth'); }
     else if (m === 'soar') { b.n = 0; b.dv = 0; go(b, 'act', 2.4); Snd.fx('big'); fx('impact', b.x, 585, 420, .4); } else if (m === 'moonfall') { START.gold(b); go(b, 'act', 2); Snd.fx('big'); }
     else { go(b, 'act', 1.2); Snd.fx('big'); for (let i = 0; i < (b.phase > 1 ? 3 : 2); i++) shot({ k: 'moon', x: b.x + b.dir * 150, y: GY - (i % 2 ? 215 : 70), vx: b.dir * 600, t: 2.6, wait: .25 + i * .42, dmg: 14 }); }
   }
@@ -52,9 +52,22 @@ export function createDrake({ G, IMG, ctx, Snd, hurt, ember, glow, warn, shot, f
     const M = IMG.dk || {}, q = b.q, inn = clamp((G.morph || 0) / 1.7, 0, 1), part = (n, r = 0, v = [0, 0], sx = 1, sy = 1) => { const i = IMG['dk_' + n], m = M[n]; if (!i || !m) return; ctx.save(); ctx.translate(v[0], v[1]); ctx.rotate(r); ctx.scale(sx, sy); ctx.drawImage(i, m.x - v[0], m.y - v[1], m.w, m.h); ctx.restore(); };
     if (b.st === 'wind') { if (/claw|bite/.test(b.mv)) for (let i = 0; i < 2; i++) warn(b.x + b.dir * (130 + i * 170), 200); if (b.mv === 'tail') for (let i = 0; i < 2; i++) warn(b.x - b.dir * (130 + i * 190), 210); } if (b.st === 'act' && b.mv === 'soar' && b.n >= 4 && b.y < GY) warn(b.tx, 380);
     const hi = 1 - clamp((GY - b.y) / 500, 0, .7); ctx.save(); ctx.fillStyle = `rgba(0,0,0,${.5 * hi})`; ctx.beginPath(); ctx.ellipse(b.x, GY + 4, 270 * hi, 13 * hi, 0, 0, 7); ctx.fill(); glow(b.x, b.y - 170, 400, '#ffb838', b.phase > 1 ? .4 : .22);
-    if (b.flash > 0) ctx.filter = 'brightness(1.7)'; if (inn) ctx.globalAlpha = 1 - inn; const st = b.fly ? 0 : Math.sin(b.ph * Math.PI * 2 + 1) * .01 * (b.wk || 0), tn = 1 - .55 * Math.sin((b.tn || 0) / .16 * Math.PI), fl = Math.sin(b.a * (b.fly ? 12 : 1.9)), wa = b.fly ? .34 : .045, br = 1 - (b.fly ? .28 : .05) * (fl + 1) / 2;
-    ctx.translate(b.x + b.dir * q.dx, b.y + Math.sin(b.ph * Math.PI * 2) * 2.5 * (b.wk || 0)); ctx.scale(-b.dir * S * tn, S); ctx.rotate(q.lean + st); ctx.translate(-FOOT[0], -FOOT[1]);
-    const LJ = IMG.dkl || {}, wk = b.wk || 0, up = b.fly ? 1 : 0, U = b.T ? clamp(1 - b.t / b.T, 0, 1) : 0, paw = b.mv === 'claw' && /wind|act|rest/.test(b.st);
+    if (b.flash > 0) ctx.filter = 'brightness(1.7)'; if (inn) ctx.globalAlpha = 1 - inn;
+    const U = b.T ? clamp(1 - b.t / b.T, 0, 1) : 0;
+    const turnPose = b.mv === 'tail' && b.st === 'wind' && U >= .68 && IMG.dk_turn_front ? 'turn_front'
+      : b.mv === 'tail' && b.st === 'act' && U < .22 && IMG.dk_turn_front ? 'turn_front'
+      : b.mv === 'tail' && b.st === 'act' && U >= .22 && U < .68 && IMG.dk_turn_back ? 'turn_back'
+      : b.tn > .03 && b.tn < .13 && IMG.dk_turn_front ? 'turn_front' : '';
+    const st = b.fly ? 0 : Math.sin(b.ph * Math.PI * 2 + 1) * .01 * (b.wk || 0), tn = turnPose ? 1 : 1 - .55 * Math.sin((b.tn || 0) / .16 * Math.PI), fl = Math.sin(b.a * (b.fly ? 12 : 1.9)), wa = b.fly ? .34 : .045, br = 1 - (b.fly ? .28 : .05) * (fl + 1) / 2;
+    ctx.translate(b.x + b.dir * q.dx, b.y + Math.sin(b.ph * Math.PI * 2) * 2.5 * (b.wk || 0)); ctx.scale(-b.dir * S * tn, S); ctx.rotate(turnPose ? (turnPose === 'turn_back' ? -.04 * Math.sin(clamp((U - .22) / .46, 0, 1) * Math.PI) : .03) : q.lean + st); ctx.translate(-FOOT[0], -FOOT[1]);
+    if (turnPose) {
+      const whip = turnPose === 'turn_back' ? Math.sin(clamp((U - .22) / .30, 0, 1) * Math.PI) : 0;
+      part(turnPose, 0, FOOT, 1 + .05 * whip, 1 - .03 * whip);
+      ctx.filter = 'none';
+      if (turnPose === 'turn_front') glow(420, 465, b.phase > 1 ? 190 : 120, '#ffd860', b.phase > 1 ? .85 : .55);
+      ctx.restore(); return;
+    }
+    const LJ = IMG.dkl || {}, wk = b.wk || 0, up = b.fly ? 1 : 0, paw = b.mv === 'claw' && /wind|act|rest/.test(b.st);
     b.lf ||= {}; const leg = n => { const J = LJ[n]; if (!J) return; const [H, K, F] = J, s = step(b.ph, LEG[n]), t = up ? [n[4] === 'n' ? 46 : 34, -40 + 12 * Math.sin(b.a * 5 + LEG[n] * 6)] : [s[0] * wk, s[1] * wk]; let sp = 14;
       if (up && b.mv === 'soar' && b.n >= 4) { t[0] = n[5] === 'f' ? -90 : 10; t[1] = -34; } if (n === 'leg_nf' && paw) { sp = 30; if (b.st === 'wind') { const e = ease(U); t[0] = -135 * e; t[1] = -215 * e; } else if (b.st === 'act') { const e = Math.min(1, U / .3); t[0] = -135 - 45 * Math.sin(e * Math.PI / 2); t[1] = -215 + 245 * e * e; } else { const e = clamp(1 - U * 2.2, 0, 1); t[0] = -170 * e; t[1] = 26 * e - 30 * Math.sin(Math.min(1, U * 2.2) * Math.PI) ; } }
       const L = b.lf[n] ||= [0, 0, b.a], k = 1 - Math.exp(-sp * clamp(b.a - L[2], 0, .05)); L[2] = b.a; L[0] += (t[0] - L[0]) * k; L[1] += (t[1] - L[1]) * k;

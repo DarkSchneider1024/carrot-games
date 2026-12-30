@@ -26,10 +26,24 @@ function boss(k, a) {
       if (!b) return; if (!busy && t > .55) { busy = 1; if (a === 'stagger') { b.st = 'stagger'; b.t = b.T = 1.6; } else if (a === 'rage') { b.st = 'rage'; b.t = b.T = 1.3; } else { b.mv = b.last = m; b.cn = b.n = 0; b.ag = 1; b.did = 0; b.tx = P().x; b.side = k === 'demon3' ? 1 : 0; if (k === 'knight') { b.st = m + '1'; b.t = WT.knight[m]; } else { b.st = 'wind'; b.t = b.T = WT[k]?.[m] || WT._[m] || .7; } } busy = 2; }
       if (busy && t > .8 && b.st === 'idle' && !(b.y < 598 && !fix && k !== 'demon2')) { X.end = X.end || t; if (t > X.end + 1.5 || t > 9) { t = 0; busy = 0; X.end = 0; put(); } } if (t > 11) { t = 0; busy = 0; X.end = 0; put(); } } };
 }
-// ───── 紅的招式：ult 大招、charge 蓄力攻擊（蓄滿才放），對著兩個不會動的士兵重複放 ─────
+// ───── 紅的招式：ult 大招、charge 蓄力、storm / mill / power 召喚技，對著兩個不會動的士兵重複放 ─────
 function skill(a) {
-  const key = (c, d) => dispatchEvent(new KeyboardEvent(d ? 'keydown' : 'keyup', { code: c })); let F = [], fin = 0; const put = () => { key('KeyJ', 0); clean(); F = [1130, 1260].map(x => { const f = A().spawn('soldier', x, 600); f.dir = -1; f.hp = f.mx = 1e5; f.t = 9; return f; }); G.foes = F; const p = P(); p.act = null; p.lock = 0; hero(720, 1); fin = busy = t = 0; }; put();
-  return { cam: 420, pre() { for (const f of F) { f.hp = f.mx; f.vx = 0; if (f.st === 'idle') f.t = 9; } }, tick() { const p = P(); if (G.mode !== 'play' || G.rift) { t = Math.min(t, 1.6); return; } if (!busy && t > .6) { busy = 1; if (a === 'ult') { p.en = 100; G.ulted = 1; G.ultimate(); } else key('KeyJ', 1); } if (busy === 1 && a !== 'ult' && p.act === 'power' && p.chg > 1.3) { busy = 2; key('KeyJ', 0); } if (busy && !p.act && t > 1.5) { fin ||= t; if (t > fin + 1.3) put(); } if (t > 9) put(); } };
+  const key = (c, d) => dispatchEvent(new KeyboardEvent(d ? 'keydown' : 'keyup', { code: c })); let F = [], fin = 0, stepN = 0; const put = () => { key('KeyJ', 0); key('KeyU', 0); key('KeyI', 0); clean(); G.summons = []; F = [1130, 1260].map(x => { const f = A().spawn('soldier', x, 600); f.dir = -1; f.hp = f.mx = 1e5; f.t = 9; return f; }); G.foes = F; const p = P(); p.act = null; p.lock = 0; p.dform = 0; p.dfBurst = 0; p.dfPillars = []; hero(720, 1); fin = busy = t = stepN = 0; }; put();
+  return { cam: 420, pre() { for (const f of F) { f.hp = f.mx; f.vx = 0; if (f.st === 'idle') f.t = 9; } }, tick() { const p = P(); if (G.mode !== 'play' || G.rift) { t = Math.min(t, 1.6); return; }
+    if (id === 'h_dragon' && a === 'ult') {
+      if (!busy && t > .55) { busy = 1; p.en = 100; G.ulted = 1; G.ultimate(); }
+      if (busy && p.dform > 0) {
+        if (stepN === 0 && t > 1.20) { stepN = 1; p.dir = 1; key('KeyJ', 1); key('KeyJ', 0); }
+        else if (stepN === 1 && t > 1.95) { stepN = 2; p.dir = 1; key('KeyU', 1); key('KeyU', 0); }
+        else if (stepN === 2 && t > 2.80) { stepN = 3; p.dir = -1; key('KeyJ', 1); key('KeyJ', 0); }
+        else if (stepN === 3 && t > 3.60) { stepN = 4; p.dir = -1; key('KeyU', 1); key('KeyU', 0); }
+        else if (stepN === 4 && t > 4.55) { stepN = 5; p.dform = .03; }
+      }
+      if (busy && stepN >= 5 && !(p.dform > 0) && t > 5.55) put();
+      if (t > 9) put();
+      return;
+    }
+    if (!busy && t > .55) { busy = 1; p.en = 100; if (a === 'ult') { G.ulted = 1; G.ultimate(); } else if (a === 'storm') { key('KeyU', 1); key('KeyU', 0); } else if (a === 'mill') { key('KeyI', 1); key('KeyI', 0); } else key('KeyJ', 1); } if (busy === 1 && (a === 'charge' || a === 'power') && p.act === 'power' && p.chg > (a === 'power' ? .5 : 1.3)) { busy = 2; key('KeyJ', 0); } if (busy && !p.act && !(G.summons?.length) && t > 1.5) { fin ||= t; if (t > fin + 1.1) put(); } if (t > 9) put(); } };
 }
 // ───── 小怪 ─────
 function foe(k, a) {
