@@ -1,8 +1,8 @@
 // 手機操作：左邊一支搖桿、右邊四顆（踢／跳／閃／技），大招能量滿了才出現
 // 技：點一下＝風車、↑＋技＝嵐腳、長按＝百裂腿；閃：↓＋閃＝格擋；踢：↑ 嵐腳、↓ 掃腿、空中 ↓ 天殘腳（引擎原本就有）
-import { PART } from './part.js?v=86';
-import { local } from './device.js?v=86';
-import { SHORT, NAMES } from './outfit.js?v=86';
+import { PART } from './part.js?v=87';
+import { local } from './device.js?v=87';
+import { SHORT, NAMES } from './outfit.js?v=87';
 export function createTouch({ G, $, send, pause, energy }) {
   const root = $('touch'), stage = $('stage'), pad = $('pad'), nub = pad.firstElementChild, B = k => root.querySelector(`[data-k=${k}]`), dir = { left: 0, right: 0, up: 0, down: 0 };
   const put = q => { for (const k in dir) if (!!q[k] !== !!dir[k]) { dir[k] = q[k] ? 1 : 0; send(k, !!q[k]); } };

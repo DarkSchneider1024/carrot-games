@@ -1,11 +1,11 @@
 // 故事關卡用的敵人、機關、四位關主與血月惡魔（三階段）
-import { hasPose, lordDraw, lordCut, poseDraw } from './pose.js?v=86';
-import { foeRig } from './foes.js?v=86';
-import { createDragon } from './dragon.js?v=86';
-import { createDrake } from './drake.js?v=86';
-import { createLevi } from './levi.js?v=86';
-import { KIND2, BOSS2, NAME2, STAGE2, HELP2, WIND2, hasSpr, createCrew } from './crew.js?v=86';
-import { KIN, drawKin, equip, gearImg, guardArm, armsOf } from './kin.js?v=86';
+import { hasPose, lordDraw, lordCut, poseDraw } from './pose.js?v=87';
+import { foeRig } from './foes.js?v=87';
+import { createDragon } from './dragon.js?v=87';
+import { createDrake } from './drake.js?v=87';
+import { createLevi } from './levi.js?v=87';
+import { KIND2, BOSS2, NAME2, STAGE2, HELP2, WIND2, hasSpr, createCrew } from './crew.js?v=87';
+import { KIN, drawKin, equip, gearImg, guardArm, armsOf } from './kin.js?v=87';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), rnd = (a, b) => a + Math.random() * (b - a), hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 const ART = { werewolf: 208, skeleton: 190, troll: 356, goblin: 128 };
 // 小怪：m 用哪副骨架、k 縮放、spd 走速、wind 出手前停多久、rch 打得到的距離、sp 出手時往前衝

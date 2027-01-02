@@ -3,8 +3,8 @@
 //   龍裝  「真龍破界」：赤龍火拳連打＋龍尾橫掃＋真龍炎柱破界衝擊波
 //   死靈裝「召喚骷髏／召喚骷髏鳥／召喚骷髏馬」＋大招「骨刺衝擊」：裂地骨刺連環湧出＋亡靈三軍齊衝＋極巨骨刺貫穿
 // 與 tiger.js / blades.js 相同：只看招式時間 t，故事模式、PK、Spine Demo 遊戲畫面完全共用同一套程式
-import { foeRig } from './foes.js?v=86';
-import { drawKin } from './kin.js?v=86';
+import { foeRig } from './foes.js?v=87';
+import { drawKin } from './kin.js?v=87';
 
 const TAU = Math.PI * 2;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
