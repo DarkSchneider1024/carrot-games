@@ -28,7 +28,7 @@ function boss(k, a) {
 }
 // ───── 紅的招式：ult 大招、charge 蓄力、storm / mill / power 召喚技，對著兩個不會動的士兵重複放 ─────
 function skill(a) {
-  const key = (c, d) => dispatchEvent(new KeyboardEvent(d ? 'keydown' : 'keyup', { code: c })); let F = [], fin = 0, stepN = 0; const put = () => { key('KeyJ', 0); key('KeyU', 0); key('KeyI', 0); clean(); G.summons = []; F = [1130, 1260].map(x => { const f = A().spawn('soldier', x, 600); f.dir = -1; f.hp = f.mx = 1e5; f.t = 9; return f; }); G.foes = F; const p = P(); p.act = null; p.lock = 0; p.dform = 0; p.dfBurst = 0; p.dfPillars = []; hero(720, 1); fin = busy = t = stepN = 0; }; put();
+  const key = (c, d) => dispatchEvent(new KeyboardEvent(d ? 'keydown' : 'keyup', { code: c })); let F = [], fin = 0, stepN = 0; const put = () => { key('KeyJ', 0); key('KeyU', 0); key('KeyI', 0); clean(); G.summons = []; F = a === 'jump2' ? [] : [1130, 1260].map(x => { const f = A().spawn('soldier', x, 600); f.dir = -1; f.hp = f.mx = 1e5; f.t = 9; return f; }); G.foes = F; const p = P(); p.act = null; p.lock = 0; p.dform = 0; p.dfBurst = 0; p.dfPillars = []; hero(720, 1); fin = busy = t = stepN = 0; }; put();
   return { cam: 420, pre() { for (const f of F) { f.hp = f.mx; f.vx = 0; if (f.st === 'idle') f.t = 9; } }, tick() { const p = P(); if (G.mode !== 'play' || G.rift) { t = Math.min(t, 1.6); return; }
     if (id === 'h_dragon' && a === 'ult') {
       if (!busy && t > .55) { busy = 1; p.en = 100; G.ulted = 1; G.ultimate(); }
@@ -43,6 +43,8 @@ function skill(a) {
       if (t > 9) put();
       return;
     }
+    // 二段跳：落地站一下→跳→快到頂點再跳一次，落地後重來
+    if (a === 'jump2') { G.flags.relic = 1; if (!busy && t > .55) { busy = 1; key('Space', 1); } else if (busy === 1 && t > .78) { busy = 2; key('Space', 0); } else if (busy === 2 && t > .86) { busy = 3; key('Space', 1); } else if (busy === 3 && t > .95) { busy = 4; key('Space', 0); } if (busy === 4 && p.ground && t > 1.3) { fin ||= t; if (t > fin + .8) put(); } if (t > 6) put(); return; }
     if (!busy && t > .55) { busy = 1; p.en = 100; if (a === 'ult') { G.ulted = 1; G.ultimate(); } else if (a === 'storm') { key('KeyU', 1); key('KeyU', 0); } else if (a === 'mill') { key('KeyI', 1); key('KeyI', 0); } else key('KeyJ', 1); } if (busy === 1 && (a === 'charge' || a === 'power') && p.act === 'power' && p.chg > (a === 'power' ? .5 : 1.3)) { busy = 2; key('KeyJ', 0); } if (busy && !p.act && !(G.summons?.length) && t > 1.5) { fin ||= t; if (t > fin + 1.1) put(); } if (t > 9) put(); } };
 }
 // ───── 小怪 ─────
@@ -67,6 +69,6 @@ function QS(k, a) {
 function step(d) { t += d; X.pre?.(); if (P()) { P().inv = 9; P().nb = 1; P().hp = P().max; } G.fade = G.title = 0; G.ban = null; G.mode === 'siege' ? G.siege.step(d) : G.mode === 'play' && G.step(d); X.tick?.(); if (G.mode === 'cut' && id === 'h_hong') return; if (G.mode !== 'siege' && G.mode !== 'play') { const [k, a] = [id, an]; room = ''; go(k, a); } if (G.boss && P() && !X.moved) snapCam(); else snapCam(); }
 function draw(dt) { if (G.mode === 'siege') return G.siege.draw(); G.draw(dt); }
 function sound(v) { G.Snd.level(v ? .7 : 0, v ? .9 : 0); if (v) G.Snd.init?.(); }
-window.DEMO = { go, step, draw, set: s => { const [k, a] = s.split('/'); go(k, a || 'idle'); parent !== window && parent.postMessage({ hongNow: s }, '*'); }, get id() { return id + '/' + an; } };
+window.DEMO = { speed: +(q.get('speed') || 1),  go, step, draw, set: s => { const [k, a] = s.split('/'); go(k, a || 'idle'); parent !== window && parent.postMessage({ hongNow: s }, '*'); }, get id() { return id + '/' + an; } };
 const hold = setInterval(() => { G ||= window.GAME; if (!G) return; G.test = 1; if (G.mode !== 'title' || !G.siege) return; clearInterval(hold); document.body.classList.add('demo'); sound(q.get('sound') === '1' ? 1 : 0); DEMO.set(q.get('demo') || 'knight/idle'); let last = 0, acc = 0; if (q.get('run') !== '0') (function loop(n) { requestAnimationFrame(loop); const dt = Math.min(.05, (n - last) / 1000 || 0); last = n; acc += dt * (DEMO.speed ?? 1); while (acc >= D) { step(D); acc -= D; } draw(dt); })(0); parent !== window && parent.postMessage({ hongReady: 1 }, '*'); }, 60);
 addEventListener('message', e => { const d = e.data || {}; if (!G?.siege || G.mode === 'load') return; if (typeof d.hong === 'string') DEMO.set(d.hong); if (d.hongSpeed !== undefined) DEMO.speed = +d.hongSpeed; if (d.hongStep) for (let i = 0; i < 4; i++) step(D); if (d.hongSound !== undefined) sound(+d.hongSound); });
