@@ -1,5 +1,5 @@
 // 頭目必殺大招與反無腦站樁系統（全三部曲共用：安全區滅殺陣、雙段絕命斬、破滅詠唱護盾、貼身狂怒震爆）
-import { drawText } from './hud.js?v=87';
+import { drawText } from './hud.js?v=88';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), rnd = (a, b) => a + Math.random() * (b - a);
 const hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 

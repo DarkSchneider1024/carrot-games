@@ -3,9 +3,9 @@
 //   大招：三隻虎鯨的影子衝過整個畫面，把子彈全部清掉
 // 流程：照時間出怪 → 幽靈旗艦 → 第二段 → 吞海巨鯨（嘴巴 → 肚子 → 寄生女王 → 噴氣孔）→ 第二段後半 → 守門巨蟹。頭目在場時時間停住
 // 重來點 from：0 開頭、1 旗艦之後、3 巨鯨肚子裡、4 離開巨鯨之後、2 巨蟹之前
-import { PART } from './part.js?v=87';
-import { isTouch } from './device.js?v=87';
-import { shakeK, hurtK } from './system.js?v=87';
+import { PART } from './part.js?v=88';
+import { isTouch } from './device.js?v=88';
+import { shakeK, hurtK } from './system.js?v=88';
 const { sin, cos, PI, abs, max, min, hypot, atan2, random, floor, ceil } = Math, TAU = PI * 2, clamp = (v, a, b) => min(b, max(a, v)), rnd = (a, b) => a + random() * (b - a), mix = (a, b, u) => a + (b - a) * u, ease = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
 const L = 90, R = 1190, HITR = 6, GRAZE = 34, FULL = 5;
 export const loadRaid = (load, V) => Promise.all(['pl', 'e0', 'e1', 'e2', 'e3', 'e4', 'e5', 'ship', 'crab', 'claw', 'bg1', 'bg2', 'e6', 'e7', 'e8', 'e9', 'pod', 'queen', 'jup', 'jlo', 'whale', 'whale2', 'bg3'].map(k => load('rd_' + k, `art/raid/${k}.webp${V}`)));
