@@ -1,6 +1,6 @@
 // 紅的服裝系統：功夫紅（拳腳系）、羽毛禮服紅（法師系）、血月裝（二周目滑翔血月術）、龍裝（第二部龍威武鬥）、骨骸裝（第三部骸骨法杖）
-import { flipOn, FLIP } from './moves.js?v=86';
-import { addPose } from './pose.js?v=86';
+import { flipOn, FLIP } from './moves.js?v=87';
+import { addPose } from './pose.js?v=87';
 export const DATA = {}, OUT = ['kungfu', 'feather', 'bloodmoon', 'dragon', 'bone'], KEYOF = { kungfu: 'kf', feather: 'fd', bloodmoon: 'bm', dragon: 'dg', bone: 'nc' };
 export const HEROES = { hong: '原版紅', kungfu: '功夫紅', feather: '羽毛禮服紅', bloodmoon: '血月裝', dragon: '龍裝', bone: '骨骸裝' };
 const KO_META = { bloodmoon: { w: 1222, h: 352, fy: 348, len: 1.22 }, dragon: { w: 1209, h: 398, fy: 394, len: 1.22 }, bone: { w: 1244, h: 310, fy: 306, len: 1.22 } };

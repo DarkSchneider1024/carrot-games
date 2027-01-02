@@ -1,51 +1,52 @@
 // 紅 三部曲共用引擎（各部內容在 part1～3） —— 哥德風橫向探索動作關卡（劇情與演出取自同名 MV）
-import { PART } from './part.js?v=86';
-import { isTouch } from './device.js?v=86';
-import { admin, initAdmin, verMark } from './admin.js?v=86';
-import { Rig, mix, facing } from './rig.js?v=86';
-import { CLIPS as CL0, clipPose, LOCO, stepRate, TUCK, FLIP, flipOn, flipTick, flipDraw, flipXf, flipVel, flipApply, TURN, turnYaw } from './moves.js?v=86';
-import { whirl } from './whirl.js?v=86';
-import { handstand, standing } from './handstand.js?v=86';
-import { stride, solve, drawLeg, loadLegs, sideLegs } from './walk.js?v=86';
-import { ROOMS } from './level.js?v=86';
-import { STAGES, CHAPTERS, chapterOf } from './stages.js?v=86';
-import { DOJO, createTutor } from './tutor.js?v=86';
-import { createRecall } from './recall.js?v=86';
-import { createBeasts, KIND } from './beasts.js?v=86';
-import { createTalk } from './talk.js?v=86';
-import { createVoice } from './voice.js?v=86';
-import { HOOK } from './story.js?v=86';
-import { createTouch } from './touch.js?v=86';
-import { loadPose, hasPose, lordDraw, lordCut, koDraw } from './pose.js?v=86';
-import { createSiege } from './siege.js?v=86';
-import { createRaid, loadRaid } from './raid.js?v=86';
-import { createSky, loadSky } from './sky.js?v=86';
-import { createScene } from './scene.js?v=86';
-import { createPvp, CHARS, HELP, UNLOCK, pkCast, pkNew } from './pvp.js?v=86';
-import { loadFoes, drawBat } from './foes.js?v=86';
-import { cloth, limb, loadKin, gearDown } from './kin.js?v=86';
-import { createTitle } from './title.js?v=86'; import { loadLive } from './live.js?v=86'; import { createLoading } from './loading.js?v=86';
-import { createSave } from './save.js?v=86';
-import { createSystem, SET, hurtK, shakeK, cap, padTip } from './system.js?v=86';
-import { drawGate, drawDoor, stepGates } from './gate.js?v=86';
-import { extend, rest, createAmbush, backup } from './more.js?v=86';
-import { SK, setupRewards, createReward } from './reward.js?v=86';
-import { createGallery } from './gallery.js?v=86';
-import { createOrca } from './orca.js?v=86';
-import { createField } from './field.js?v=86';
-import { createStatus } from './status.js?v=86';
-import { loadLevi } from './levi.js?v=86';
-import { loadCrew, NEXT2, crewTall } from './crew.js?v=86';
-import { createPanther } from './panther.js?v=86';
-import { createChain } from './chain.js?v=86';
-import { bladesMake, bladesStep, bladesDraw, bladesTime, chargeDraw, chLv, CH } from './blades.js?v=86';
-import { tigerMake, tigerStep, tigerDraw, tigerFront, RUSH, FIRE, REACH } from './tiger.js?v=86';
-import { outUltMake, outUltStep, outUltDraw, outUltHit, summonAdd, summonStep, summonDraw, dformStart, dformStep, dformDraw } from './outfx.js?v=86';
-import { riftMake, riftStep, riftDraw, riftPost, LEN as RLEN } from './rift.js?v=86';
-import { createBeat } from './beat.js?v=86';
-import { createBossUlt } from './bossult.js?v=86';
-import { DATA, OUT, HEROES, MOVES, NAMES, SHORT, tip, loadOutfits, outfitRig, drawShot } from './outfit.js?v=86';
-import { vitals, bossBar, keycap, gem, hint, drawText, title as bigTitle } from './hud.js?v=86';
+import { PART } from './part.js?v=87';
+import { isTouch } from './device.js?v=87';
+import { admin, initAdmin, verMark } from './admin.js?v=87';
+import { Rig, mix, facing } from './rig.js?v=87';
+import { CLIPS as CL0, clipPose, LOCO, stepRate, TUCK, FLIP, flipOn, flipTick, flipDraw, flipXf, flipVel, flipApply, TURN, turnYaw } from './moves.js?v=87';
+import { whirl } from './whirl.js?v=87';
+import { handstand, standing } from './handstand.js?v=87';
+import { stride, solve, drawLeg, loadLegs, sideLegs } from './walk.js?v=87';
+import { ROOMS } from './level.js?v=87';
+import { STAGES, CHAPTERS, chapterOf } from './stages.js?v=87';
+import { DOJO, createTutor } from './tutor.js?v=87';
+import { createRecall } from './recall.js?v=87';
+import { createBeasts, KIND } from './beasts.js?v=87';
+import { createTalk } from './talk.js?v=87';
+import { createVoice } from './voice.js?v=87';
+import { HOOK } from './story.js?v=87';
+import { createTouch } from './touch.js?v=87';
+import { loadPose, hasPose, lordDraw, lordCut, koDraw } from './pose.js?v=87';
+import { loadSpine, hasSpine, spineActor } from './spine.js?v=87';
+import { createSiege } from './siege.js?v=87';
+import { createRaid, loadRaid } from './raid.js?v=87';
+import { createSky, loadSky } from './sky.js?v=87';
+import { createScene } from './scene.js?v=87';
+import { createPvp, CHARS, HELP, UNLOCK, pkCast, pkNew } from './pvp.js?v=87';
+import { loadFoes, drawBat } from './foes.js?v=87';
+import { cloth, limb, loadKin, gearDown } from './kin.js?v=87';
+import { createTitle } from './title.js?v=87'; import { loadLive } from './live.js?v=87'; import { createLoading } from './loading.js?v=87';
+import { createSave } from './save.js?v=87';
+import { createSystem, SET, hurtK, shakeK, cap, padTip } from './system.js?v=87';
+import { drawGate, drawDoor, stepGates } from './gate.js?v=87';
+import { extend, rest, createAmbush, backup } from './more.js?v=87';
+import { SK, setupRewards, createReward } from './reward.js?v=87';
+import { createGallery } from './gallery.js?v=87';
+import { createOrca } from './orca.js?v=87';
+import { createField } from './field.js?v=87';
+import { createStatus } from './status.js?v=87';
+import { loadLevi } from './levi.js?v=87';
+import { loadCrew, NEXT2, crewTall } from './crew.js?v=87';
+import { createPanther } from './panther.js?v=87';
+import { createChain } from './chain.js?v=87';
+import { bladesMake, bladesStep, bladesDraw, bladesTime, chargeDraw, chLv, CH } from './blades.js?v=87';
+import { tigerMake, tigerStep, tigerDraw, tigerFront, RUSH, FIRE, REACH } from './tiger.js?v=87';
+import { outUltMake, outUltStep, outUltDraw, outUltHit, summonAdd, summonStep, summonDraw, dformStart, dformStep, dformDraw } from './outfx.js?v=87';
+import { riftMake, riftStep, riftDraw, riftPost, LEN as RLEN } from './rift.js?v=87';
+import { createBeat } from './beat.js?v=87';
+import { createBossUlt } from './bossult.js?v=87';
+import { DATA, OUT, HEROES, MOVES, NAMES, SHORT, tip, loadOutfits, outfitRig, drawShot } from './outfit.js?v=87';
+import { vitals, bossBar, keycap, gem, hint, drawText, title as bigTitle } from './hud.js?v=87';
 
 ROOMS.dojo = DOJO; Object.assign(ROOMS, STAGES); extend(ROOMS, CHAPTERS); rest(ROOMS); setupRewards(ROOMS, CHAPTERS);
 const VW = 1280, VH = 720, HS = .088, HIPY = 1222 * HS, GRAV = 2100, UP_GRAV = 2300, DN_GRAV = 3000, JUMP_V = -855, JUMP2_V = -912;
@@ -61,7 +62,7 @@ let LD = null; const load = (k, u) => { const q = new Promise(r => { const i = n
 async function loadAll() {
   await Promise.all(['tt_sky', 'pet_body', 'pet_wing'].map(k => load(k, `art/stage/${k}.webp${V}`))); // 載入畫面自己要用的先拿
   const DJ = await (await fetch('art/dragon/dragon.json' + V)).json(), SG = await (await fetch('art/stage/stage.json' + V)).json(); IMG.dg = DJ.parts; const DK = await (await fetch('art/drake/drake.json' + V)).json(); IMG.dk = DK.parts; IMG.dkl = DK.legs; SG.list = []; IMG.dm = SG.dm; const extra = SG.img.map(k => load(k, `art/stage/${k}.webp${V}`));
-  extra.push(...Object.keys(DK.parts).map(k => load('dk_' + k, `art/drake/${k}.webp${V}`)), ...DK.img.map(k => load(k, `art/drake/${k}.webp${V}`))); extra.push(...DJ.img.map(k => load('dg_' + k, `art/dragon/${k}.webp${V}`)), load('bg_d7', `art/dragon/bg_d7.webp${V}`)); const FJ = await (await fetch('art/front/front.json' + V)).json(); IMG.fr = FJ; extra.push(...FJ.img.map(k => load(k, `art/front/${k}.webp${V}`))); extra.push(loadLive(V, ['hong', ...(PART.out || OUT).filter(k => !PART.demo || k !== 'bloodmoon')]).catch(() => {})); META = await (await fetch('art/meta.json' + V)).json();
+  extra.push(...Object.keys(DK.parts).map(k => load('dk_' + k, `art/drake/${k}.webp${V}`)), ...DK.img.map(k => load(k, `art/drake/${k}.webp${V}`))); extra.push(...DJ.img.map(k => load('dg_' + k, `art/dragon/${k}.webp${V}`)), load('bg_d7', `art/dragon/bg_d7.webp${V}`)); const FJ = await (await fetch('art/front/front.json' + V)).json(); IMG.fr = FJ; extra.push(...FJ.img.map(k => load(k, `art/front/${k}.webp${V}`))); extra.push(loadSpine('knight', V).catch(e => console.warn('Spine 惡魔騎士讀不到，改用舊畫法', e))); extra.push(loadLive(V, ['hong', ...(PART.out || OUT).filter(k => !PART.demo || k !== 'bloodmoon')]).catch(() => {})); META = await (await fetch('art/meta.json' + V)).json();
   const n = [...Object.keys(META.rig).map(k => 'h_' + k), ...(META.fist || []), 'h_leg_far_red', 'h_leg_near_red', 'hs_leg_l_red', 'hs_leg_r_red', ...(META.flow ? ['h_flow'] : []), ...(META.look ? ['h_look', 'h_look_front'] : []), ...(META.whirl ? ['fx_whirl'] : []), ...(META.hs ? ['fx_spin', ...Object.keys(META.hs).map(k => 'hs_' + k)] : []), ...(META.split_f ? ['h_split_f', 'h_split_b'] : []), ...Object.entries(META.view || {}).flatMap(([v, o]) => Object.keys(o).map(n => `v_${v}_${n}`)), 'bg_plaza', 'bg_hall', 'bg_tower', 'bg_throne', 'fx_impact', 'fx_slash', 'fx_petal', ...SG.list, ...Object.keys(META.spr), 'bat_fly', 's_wind', 's_thrust', ...(META.walk ? ['s_top', 's_leg_far', 's_leg_near', ...(META.walk.knight ? ['k_top', 'k_leg_f', 'k_leg_b'] : [])] : []), ...Object.keys(META.knight || {}).filter(k => k !== 'pivot')];
   await Promise.all(['500 20px HongSans', '700 20px HongSans', '900 20px HongSans', '700 20px HongTitle', '900 20px HongTitle'].map(f => document.fonts.load(f, '紅').catch(() => {})));
   await Promise.all([...n.map(k => load(k, `art/${k}.webp${V}`)), loadFoes(load, V), loadOutfits(load, V, (PART.out || OUT).filter(k => !PART.demo || k !== 'bloodmoon')), loadKin(load, V, IMG), loadPose(load, V), PART.crew && loadCrew(load, V), PART.sea && loadLevi(load, V), PART.sea && loadRaid(load, V), PART.fly && loadSky(load, V), loadLegs(load, V, IMG), ...extra]); if (IMG.fx_whirl) Object.assign(IMG.fx_whirl, { ratio: META.whirl[0], cx: .5, cy: .5 });
@@ -645,7 +646,20 @@ function drawFoe(f) {
 }
 const KOK = b => crewTall(b.kind) ? [b.kind, crewTall(b.kind)] : b.form === 2 ? ['demon2', 250] : b.form === 1 ? ['demon1', 262] : { werewolf: ['hunter', 300], dire: ['dire', 450], king: ['king', 300], king2: ['king2', 440], elder: ['elder', 260], golem: ['golem', 470], troll: ['trollking', 340], colossus: ['colossus', 525], drake: ['drake', 330] }[b.kind];
 function fallen({ b, t }) { if (b.kind === 'levi') return beasts.levi.fall(b, t); const q = KOK(b); if (q && koDraw(ctx, IMG, q[0], b.x, 602, b.dir, t, q[1], 1.5)) return; ctx.save(); ctx.globalAlpha = Math.max(0, 1 - Math.max(0, t - .7) / .8); if (b.form || /^(king2|elder|golem|dire|colossus|dtail|drake)$/.test(b.kind)) { b.flash = .1; b.st = 'stagger'; b.vis = 1; if (!b.form && !/dtail|drake/.test(b.kind)) b.y = 600 + t * 34; beasts.draw(b); } else { const r = beasts.rig(b.kind); r.pose('ko', t * 1.2); r.render(); r.draw(ctx, b.x, 600, b.dir, b.k2 || b.k0); } ctx.restore(); }
-function drawBoss(b) {
+// 惡魔騎士：長相和每個動作都在 art/spine/knight（Spine 骨架，編輯器改完匯出覆蓋就好），這裡只決定「播哪個動作」。讀不到 Spine 才用 knightOld 的舊畫法
+const KN_POSE = ['wind', 'cut1', 'cut2', 'cut3', 'ko'], KN_PART = ['idle', 'walk', 'rest', 'stagger'], KN_WALK = 114, KN_S = 330 / 560, KN_ACT = new WeakMap();
+const KN_MIX = { def: .2, pairs: [...KN_POSE.flatMap(p => [...KN_PART, ...KN_POSE].flatMap(q => [[q, p, 0], [p, q, 0]]))] };
+function knightSpine(b) {
+  if (!hasSpine('knight')) return false; let A = KN_ACT.get(b); if (!A) { A = spineActor('knight', KN_MIX); if (!A) return false; KN_ACT.set(b, A); }
+  const s = b.st || 'idle', lord = s === 'slash1' && b.cn ? 'cut' + b.cn : /^(slash1|wave1|charge1|leap1)$/.test(s) ? 'wind' : s === 'slash2' ? 'cut' + ((b.cn || 0) + 1) : s === 'charge2' ? 'cut1' : s === 'wave2' ? 'cut3' : s === 'leap2' || s === 'rain1' ? 'cut2' : s === 'rest' && b.cut && b.a - b.cut.a < .5 ? 'cut' + (b.cut.n + 1) : '';
+  const go = Math.abs(b.vx) > 25 && b.y >= 599 && !/^(slash|leap|stagger|wave|rain)/.test(s) && !(b.dash > 0) && !b.act && !(b.stun > 0);
+  const name = lord || (s === 'stagger' ? 'stagger' : go ? 'walk' : s === 'rest' ? 'rest' : 'idle');
+  A.set(name, !/^cut/.test(name), name === 'walk' ? Math.abs(b.vx) / KN_WALK : 1); const dt = Math.min(.1, Math.max(0, b.a - (b.sa ?? b.a))); b.sa = b.a; A.update(dt);
+  ctx.save(); if (b.flash > 0) ctx.filter = 'brightness(2)'; if (/1$/.test(s) && b.t < .3) { ctx.shadowColor = '#ff2040'; ctx.shadowBlur = 40; }
+  const ok = A.draw(ctx, b.x, b.y, b.dir, KN_S); ctx.shadowBlur = 0; if (ok && lord) lordCut(ctx, b, 330); ctx.restore(); return ok;
+}
+function drawBoss(b) { if (b.kind) return beasts.draw(b); if (!knightSpine(b)) knightOld(b); }
+function knightOld(b) {
   if (b.kind) return beasts.draw(b);
   if (hasPose('knight_wind') && b.st) { const s = b.st, key = s === 'slash1' && b.cn ? 'cut' + b.cn : /^(slash1|wave1|charge1|leap1)$/.test(s) ? 'wind' : s === 'slash2' ? 'cut' + ((b.cn || 0) + 1) : s === 'charge2' ? 'cut1' : s === 'wave2' ? 'cut3' : s === 'leap2' || s === 'rain1' ? 'cut2' : s === 'rest' && b.cut && b.a - b.cut.a < .5 ? 'cut' + (b.cut.n + 1) : ''; ctx.save(); if (b.flash > 0) ctx.filter = 'brightness(2)'; if (/1$/.test(s) && b.t < .3) { ctx.shadowColor = '#ff2040'; ctx.shadowBlur = 40; } const ok = lordDraw(ctx, IMG, 'knight', b, key, 330); ctx.shadowBlur = 0; if (ok) lordCut(ctx, b, 330); ctx.restore(); if (ok) return; }
   const M = META.knight; ctx.save(); ctx.translate(b.x, b.y); const br = Math.sin(b.a * 2) * .006; ctx.scale(-b.dir, 1 + br); if (b.flash > 0) ctx.filter = 'brightness(2)'; if (/1$/.test(b.st) && b.t < .3) { ctx.shadowColor = '#ff2040'; ctx.shadowBlur = 40; }
@@ -833,6 +847,6 @@ const REC = G.recall = createRecall({ G, ui, menu, cards: (...a) => GAL.cards(..
 const scene = createScene({ G, IMG, ctx, VW, VH, glow });
 const touchSend = (k, d) => { if (G.mode === 'pvp') return pvp.touch(k, d); if (G.mode === 'siege') { const c = { ult: 'Space', check: 'ShiftLeft' }[k]; return c && siege.key(c, d); } if (G.mode === 'raid') return k === 'ult' && raid.key('Space', d); setKey(k, d); };
 createTouch({ G, $, send: touchSend, pause: () => pause(), energy: m => m === 'play' ? P?.en || 0 : m === 'pvp' ? pvp.M.f[0]?.en || 0 : m === 'siege' || m === 'front' ? siege.S?.en || 0 : m === 'raid' ? raid.S?.en || 0 : 0 });
-G.drawKnight = drawBoss; G.dev = { makeBoss, spawn, hitFoe, availHeroes }; Object.assign(G, { Snd, pause, snap, loadGame, setHero, draw, start, enter, title, video, ultimate, hitBoss, chapter, ROOMS, CHAPTERS, lesson, tutor });
+G.drawKnight = knightOld; G.dev = { makeBoss, spawn, hitFoe, availHeroes }; Object.assign(G, { Snd, pause, snap, loadGame, setHero, draw, start, enter, title, video, ultimate, hitBoss, chapter, ROOMS, CHAPTERS, lesson, tutor });
 LD = G.LD = createLoading({ IMG, ctx, VW, VH, DPR, glow }); ui.className = 'hide'; requestAnimationFrame(loop);
 loadAll().then(() => { SYS = G.sys = createSystem({ G, IMG, ctx, VW, VH, DPR, ui, Snd, video, vd, menu, drawText, face, glow, title, V, stage: $('stage'), prog: G.prog = () => prog.get() }); initAdmin({ G, ui, Snd, title, toast: SYS.toast, stage: $('stage') }); rig = G.rig = new Rig(META, IMG, .176); pvp = G.pvp = createPvp({ G, ctx, IMG, META, DPR, VW, VH, HS, Snd, face, trail, sheet, glow, petal, drawBoss, ledge, block, ember, burst, text, seq, single: KEY }); siege = G.siege = createSiege({ G, IMG, ctx, VW, VH, DPR, Snd, glow, drawText, vitals, bossBar, face, menu, title, talk, trail, CHARS, hero: () => hero, clear: () => G.replay ? REC.win(siege.S.time) : chapterClear(SIEGE), retry: () => loadGame(G.cp), hide: again }); raid = G.raid = (PART.fly ? createSky : createRaid)({ G, IMG, ctx, VW, VH, DPR, Snd, glow, drawText, vitals, bossBar, title: bigTitle, face, menu, trail, CHARS, hero: () => hero, hide: again, back: title, onWin: q => { Snd.music(null); if (G.replay) return REC.win(q.time); talk.start('raid_end', () => { G.rd = null; if (!PART.fly) return chapterClear(chapterOf('h5')); G.flags.flown = 1; G.cp = { ...G.cp, raid: 0, room: FLY.room, x: 160, y: 600, hp: 0, flags: { ...G.flags }, heard: { ...G.heard }, t: G.t }; store.set(G.cp); start(G.cp); }); } }); pvp.M.over = pkOver; let h0; try { h0 = localStorage.getItem(PART.key + '-hero'); } catch {} setHero(h0 || 'hong'); LD.ready = true; }).catch(e => { LD.fail = true; console.error(e); });

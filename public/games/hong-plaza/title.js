@@ -1,8 +1,8 @@
 // 標題畫面（乾淨版）：血月、放大的紅、素面斜切選單區；點選時踢擊斬開畫面、鏡頭衝進血月
 // 選角畫面：斜切色塊，後面是同一個人的單色大臉特寫，前面是立繪
-import { local } from './device.js?v=86';
-import { PART } from './part.js?v=86';
-import { live, hasLive, perch } from './live.js?v=86';
+import { local } from './device.js?v=87';
+import { PART } from './part.js?v=87';
+import { live, hasLive, perch } from './live.js?v=87';
 const { sin, cos, PI, min, max, random, exp } = Math, ease = u => 1 - Math.pow(1 - u, 3), rnd = (a, b) => a + random() * (b - a), clamp = (v, a, b) => min(b, max(a, v));
 // face：臉的中心與大小（圖高的比例，x 是圖寬的比例）；ax：立繪對準欄位中央的位置
 const WHO = {
