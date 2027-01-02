@@ -108,13 +108,12 @@ export function flipTick(o, dt) {
   if (o.fl === undefined) return; o.fl += dt;
   if (!flipOn(o)) { const u = Math.min(1, (o.fl - dt) / FLIP); o.ff = u < .96 && !(o.hurt > 0) && !(o.stun > 0) ? { q: spin(u), t: 0 } : null; o.fl = undefined; }
 }
-// 現在這一格怎麼畫：r＝轉角（弧度，含面向）、sx/sy＝縮放；tw＝長裙服裝原地旋身（不倒立）
-export function flipXf(o, tw) {
+// 現在這一格怎麼畫：r＝轉角（弧度，含面向）、sx/sy＝縮放。服裝也一樣真的往前翻（舊版服裝是左右壓扁假裝旋身，看起來像紙片）
+export function flipXf(o) {
   let u, q; const on = flipOn(o);
   if (on) { u = Math.min(1, o.fl / FLIP); q = spin(u); } else if (o.ff) { const v = Math.min(1, o.ff.t / FIN); u = 1; q = o.ff.q + (1 - o.ff.q) * (1 - (1 - v) * (1 - v)); } else return null;
   const st = on ? Math.sin(Math.min(1, o.fl / .14) * Math.PI) : 0, sy = 1 + .08 * st, sx = 1 - .05 * st;      // 蹬出去那一下縱向拉長再彈回
-  if (!tw) return { r: o.dir * q * Math.PI * 2, sx, sy, u, q };
-  const a = q * Math.PI * 4, k = Math.cos(a); return { r: 0, sx: sx * Math.sign(k || 1) * Math.max(.3, Math.abs(k)), sy, u, q, a };
+  return { r: o.dir * q * Math.PI * 2, sx, sy, u, q };
 }
 export function flipApply(c, x, y, X) { c.translate(x, y - 92); c.scale(X.sx, X.sy); if (X.r) c.rotate(X.r); c.translate(-x, -y + 92); }
 // 翻轉時給頭髮的速度（面向座標）：世界速度轉進身體座標，再加上翻轉本身帶的風，髮尾會往後甩，不再像黏在頭上
@@ -122,10 +121,11 @@ export function flipVel(o, vx, vy) {
   const X = flipXf(o); if (!X) return null; const a = X.q * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), w = flipOn(o) ? spinV(X.u) * Math.PI * 2 / FLIP : 0;
   return [c * vx + s * vy + w * 55, -s * vx + c * vy];
 }
+// tw＝光帶顏色：頭頂和腳尖畫過的兩道圓弧，跟著翻轉方向拖尾、越翻越淡
 export function flipDraw(c, o, draw, tw) {
-  const X = flipXf(o, tw); if (!X) return draw(); c.save();
-  if (!tw) { flipApply(c, o.x, o.y, X); draw(); c.restore(); return; }
-  const u = X.u, a = X.a; c.translate(o.x, o.y - 92);
-  const arc = f => { c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; for (const [y, r, w, d] of [[18, 82, 9, 0], [-34, 58, 6, 2.2]]) { c.globalAlpha = (1 - u) * .9; c.strokeStyle = tw; c.lineWidth = w * (1 - u * .6); c.beginPath(); const b = a * o.dir + d; for (let i = 0; i <= 14; i++) { const t = b - i * .16, z = Math.sin(t); if ((z > 0) !== f) { c.stroke(); c.beginPath(); continue; } c.lineTo(Math.cos(t) * r, y + z * r * .26); } c.stroke(); } c.restore(); };
-  arc(false); c.save(); c.scale(X.sx, X.sy); c.translate(-o.x, -o.y + 92); draw(); c.restore(); arc(true); c.restore();
+  const X = flipXf(o); if (!X) return draw(); c.save();
+  if (tw && X.u < 1) { c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.strokeStyle = tw; c.translate(o.x, o.y - 92);
+    for (const [R, w, b] of [[104, 9, -Math.PI / 2], [84, 6, Math.PI / 2]]) for (let i = 0; i < 18; i++) { const a0 = b + X.r - o.dir * i * .09; c.globalAlpha = (1 - X.u) * .85 * (1 - i / 18); c.lineWidth = w * (1 - i / 24); c.beginPath(); c.arc(0, 0, R, Math.min(a0, a0 - o.dir * .09), Math.max(a0, a0 - o.dir * .09)); c.stroke(); }
+    c.restore(); }
+  flipApply(c, o.x, o.y, X); draw(); c.restore();
 }

@@ -1,5 +1,5 @@
 // 紅的服裝系統：功夫紅（拳腳系）、羽毛禮服紅（法師系）、血月裝（二周目滑翔血月術）、龍裝（第二部龍威武鬥）、骨骸裝（第三部骸骨法杖）
-import { flipOn } from './moves.js?v=85';
+import { flipOn, FLIP } from './moves.js?v=85';
 import { addPose } from './pose.js?v=85';
 export const DATA = {}, OUT = ['kungfu', 'feather', 'bloodmoon', 'dragon', 'bone'], KEYOF = { kungfu: 'kf', feather: 'fd', bloodmoon: 'bm', dragon: 'dg', bone: 'nc' };
 export const HEROES = { hong: '原版紅', kungfu: '功夫紅', feather: '羽毛禮服紅', bloodmoon: '血月裝', dragon: '龍裝', bone: '骨骸裝' };
@@ -129,6 +129,9 @@ export function drawShot(ctx, IMG, s) { const im = IMG[{ fire: 'o_kungfu_shot', 
 const D = Math.PI / 180, L = 1650, LW = 2960, U = 2900, BT = 420;
 const at = (f, t, n) => { let i = 0; while (i < f.length - 1 && f[i + 1][0] <= t) i++; const a = f[i], b = f[i + 1]; if (!b) return a[n]; return a[n] + (b[n] - a[n]) * (t - a[0]) / (b[0] - a[0]); };
 const near = (a, b) => b - Math.round((b - a) / 360) * 360;
+// 二段跳空翻：所有服裝都真的往前翻一圈，翻的時候在跳躍姿勢上把腿收到胸前、手往內抱（角度，度；畫的時候才加，不改動作本身）
+const TUCKO = { hip: -8, chest: -10, head: -6, thigh_f: 96, shin_f: -118, foot_f: 20, thigh_b: 84, shin_b: -104, foot_b: 16, upper_f: -30, fore_f: 60, upper_b: -24, fore_b: 54 };
+const tuckW = u => { const a = Math.min(1, u / .2), b = Math.min(1, Math.max(0, (u - .64) / .36)); return a * a * (3 - 2 * a) * (1 - b * b * (3 - 2 * b) * .8); };
 export class OutfitRig {
   constructor(id, imgs, q = .185) {
     const d = this.d = DATA[id], im = imgs['o_' + id]; this.id = id; this.c = document.createElement('canvas'); this.res(q);
@@ -154,7 +157,7 @@ export class OutfitRig {
   }
   flush() {
     if (!this.dirty || !this.at) return; this.dirty = false; const gl = this.gl, W = []; gl.viewport(0, 0, this.c.width, this.c.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(this.l, this.L); gl.uniform4f(this.k, ...(this.tint || [0, 0, 0, 0]));
-    this.d.bones.forEach(([, p, bx, by], i) => { const [r, x, y, sx, sy] = this.b[i], c = Math.cos(r * D), s = Math.sin(r * D), m = [c * sx, s * sx, -s * sy, c * sy, bx + x, by + y], q = W[p]; W[i] = q ? [q[0] * m[0] + q[2] * m[1], q[1] * m[0] + q[3] * m[1], q[0] * m[2] + q[2] * m[3], q[1] * m[2] + q[3] * m[3], q[0] * m[4] + q[2] * m[5] + q[4], q[1] * m[4] + q[3] * m[5] + q[5]] : m; });
+    this.d.bones.forEach(([, p, bx, by], i) => { const [r0, x, y, sx, sy] = this.b[i], r = r0 + (this.tko ? this.tko[i] || 0 : 0), c = Math.cos(r * D), s = Math.sin(r * D), m = [c * sx, s * sx, -s * sy, c * sy, bx + x, by + y], q = W[p]; W[i] = q ? [q[0] * m[0] + q[2] * m[1], q[1] * m[0] + q[3] * m[1], q[0] * m[2] + q[2] * m[3], q[1] * m[2] + q[3] * m[3], q[0] * m[4] + q[2] * m[5] + q[4], q[1] * m[4] + q[3] * m[5] + q[5]] : m; });
     for (const [n, bone] of this.d.slots) { const a = this.m[n + '/' + this.at[n]], op = this.al[n] ?? 1; if (!a || op < .01 || (n === 'fx' && !this.fx)) continue; const P = [];
       if (a.box) { const [x, y, r, w, h] = a.box, c = Math.cos(r * D), s = Math.sin(r * D), m = W[bone]; for (const [u, v] of [[-w / 2, h / 2], [w / 2, h / 2], [w / 2, -h / 2], [-w / 2, -h / 2]]) { const X = x + u * c - v * s, Y = y + u * s + v * c; P.push(m[0] * X + m[2] * Y + m[4], m[1] * X + m[3] * Y + m[5]); } }
       else for (let j = 0; j < a.w.length; j++) { const v = a.w[j]; let x = a.off && this.lq ? a.off[j] * (n.startsWith('look') ? 1 - this.lq : this.lq) : 0, y = 0; for (let i = 0; i < v.length; i += 4) { const m = W[v[i]], w = v[i + 3]; x += (m[0] * v[i + 1] + m[2] * v[i + 2] + m[4]) * w; y += (m[1] * v[i + 1] + m[3] * v[i + 2] + m[5]) * w; } P.push(x, y); }
@@ -164,6 +167,7 @@ export class OutfitRig {
   draw(ctx, x, y, s, dir, src) { const z = s * 1.02; src ||= this.canvas; const w = src.width / src.height * (U + BT); ctx.save(); ctx.translate(x, y); ctx.scale(dir, 1); ctx.drawImage(src, -w / 2 * z, -U * z, w * z, (U + BT) * z); ctx.restore(); }
   // 依角色狀態選動作。o：遊戲裡的角色；back＝往後閃；win＝勝利；calm＝放鬆站姿
   live(o, dt, { back, win, calm, hurt, block, look } = {}) {
+    const tk = flipOn(o) ? tuckW(o.fl / FLIP) : 0; if (tk !== this.tk0) { this.tk0 = tk; this.tko = tk ? this.d.bones.map(b => (TUCKO[b[0]] || 0) * tk) : null; this.dirty = true; }      // 翻轉被打斷時也要馬上收掉
     this.lk = look ? Math.min(1, this.lk + dt * 2) : Math.max(0, this.lk - dt * 6); const mv = MOVES[this.id], c = o.act && mv[o.act], K = k => 1 - Math.exp(-k * dt); this.tint = o.flash > 0 ? [1, .1, .2, .35] : null; this.t += dt;
     const loop = (a, k, sp = 1) => { const an = this.d.anims[a] ? a : 'idle'; if (this.cur !== an) { this.cur = an; this.t = 0; } this.pose(an, this.t * sp % this.d.anims[an].d, K(k), { still: 1 }); };
     const melee = this.id === 'kungfu' || this.id === 'dragon';
@@ -173,7 +177,7 @@ export class OutfitRig {
     if (c?.seq) { this.cur = o.act; const q = c.seq.filter(s => s[0] <= o.at).pop() || c.seq[0]; let t = q[2] + (o.at - q[0]) * q[3]; if (q[4]) t = q[2] + (t - q[2]) % q[4][1]; return this.pose(q[1], t, K(q[4] ? 240 : 60), { still: 1, fx: !!q[4] }); }
     if (c) { this.cur = o.act; let t = (c.from || 0) + o.at * (c.sp || 1); if (c.map) t = at(c.map, o.at, 1); if (c.loop && t > c.loop[0]) t = c.loop[0] + (t - c.loop[0]) % c.loop[1]; return this.pose(c.an, t, K(o.act === 'mill' || o.act === 'hyaku' ? 240 : 70), { fx: melee ? o.act !== 'storm' && !c.outfx : (o.act === 'ult' && !c.blades && !c.outfx) || o.act === 'mill' }); }
     if (o.gliding && this.d.anims.glide) return loop('glide', 22);
-    if (flipOn(o)) { this.cur = 'twirl'; return melee ? this.pose('jump', .45, K(34), { still: 1 }) : this.pose('victory', 1, K(34), { still: 1 }); } if (!o.ground) return loop(o.vy < 0 ? 'rise' : 'fall', 18); if (o.crouch || (o.lock > .05 && o.slam)) return loop('crouch', 20);
+    if (flipOn(o)) { this.cur = 'twirl'; return this.pose('jump', .45, K(34), { still: 1 }); } if (!o.ground) return loop(o.vy < 0 ? 'rise' : 'fall', 18); if (o.crouch || (o.lock > .05 && o.slam)) return loop('crouch', 20);
     if (win) { if (this.cur !== 'win') { this.cur = 'win'; this.t = 0; } return this.pose('victory', Math.min(this.t, melee ? .95 : 1.3), K(16), { still: 1 }); }
     const v = o.vx * o.dir; if (Math.abs(v) > 45) { const a = v > 0 ? 'run' : 'walk', n = this.d.anims[a].d; this.cur = a; this.ph = (((this.ph || 0) + v * dt / (v > 0 ? 165 : 140)) % 1 + 1) % 1; return this.pose(a, this.ph * n, K(24)); }
     loop(calm ? 'idle' : 'ready_stance', 14);
