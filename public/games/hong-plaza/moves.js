@@ -98,7 +98,9 @@ const spin = u => .5 * (1 - (1 - u) * (1 - u)) + .5 * u * u * (3 - 2 * u), spinV
 const KICK = { lean: 6, chest: -4, head: -4, lFu: 24, lFl: -6, lFt: 8, lBu: -24, lBl: -42, lBt: -30, aFu: -70, aFl: -30, aBu: 50, aBl: 70 };      // 蹬空那一下：腳往下踩、手往上帶
 const TUCK0 = { lean: 30, chest: 14, head: 16, lFu: 112, lFl: -30, lFt: -14, lBu: 96, lBl: -44, lBt: -30, aFu: 62, aFl: 92, aBu: 54, aBl: 96 };
 const OPEN = { lean: 6, chest: 2, head: 2, lFu: 38, lFl: -28, lFt: -10, lBu: -6, lBl: -34, lBt: -26, aFu: -68, aFl: -44, aBu: 72, aBl: 94 };     // 翻完打開，跟下墜姿勢幾乎一樣，接過去不會跳
-export const TUCK = (u = .5) => { const w = sm01(0, .2, u), e = sm01(.64, 1, u), r = { plant: 0 }; for (const k in TUCK0) r[k] = KICK[k] + (TUCK0[k] - KICK[k]) * w + (OPEN[k] - TUCK0[k]) * e; return pose(r); };
+// 翻的途中身體順勢轉向鏡頭（換成斜正面的差分圖），不再只是一張側面圖在平面上轉
+export const TWIST = -44;
+export const TUCK = (u = .5, tw = 1) => { const w = sm01(0, .2, u), e = sm01(.64, 1, u), r = { plant: 0 }; for (const k in TUCK0) r[k] = KICK[k] + (TUCK0[k] - KICK[k]) * w + (OPEN[k] - TUCK0[k]) * e; const y = TWIST * Math.sin(Math.PI * sm01(.1, .82, u)) * tw; if (Math.abs(y) > 20) r.yaw = y; return pose(r); };
 export const flipOn = o => o.fl !== undefined && o.fl < FLIP && !o.ground && !o.act && !(o.dash > 0) && !(o.hurt > 0) && !(o.stun > 0);
 // 翻到一半被出招、衝刺或落地打斷：不瞬間轉正，FIN 秒內順著原方向轉完（受傷例外，直接切受傷）
 export function flipTick(o, dt) {
