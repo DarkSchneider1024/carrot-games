@@ -1,9 +1,9 @@
 // 劇情過場：全螢幕場景慢慢推鏡＋上下黑邊，左邊紅、右邊對方的大立繪，下方文字對話框
 // J／空白／Enter 下一句，T 自動播放，Esc 跳過整段
-import { PART } from './part.js?v=87';
-import { WHO, STORY, BACK } from './story.js?v=87';
-import { drawText, SANS, gem } from './hud.js?v=87';
-import { isTouch } from './device.js?v=87';
+import { PART } from './part.js?v=88';
+import { WHO, STORY, BACK } from './story.js?v=88';
+import { drawText, SANS, gem } from './hud.js?v=88';
+import { isTouch } from './device.js?v=88';
 const RED = new Set(['queen', 'moon', 'fake', 'liar']), TALL = { werewolf: 610, skeleton: 600, goblin: 560, troll: 690, knight: 620, dire: 520, king2: 660, colossus: 680, golem: 680, queen: 600, demon: 660, drake: 560, white: 620, pan: 600, pannet: 420 };
 const ease = u => u * u * (3 - 2 * u);
 export function createTalk({ G, IMG, ctx, VW, VH, Snd, hero, VO }) {
