@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://darkschneider1024.github.io/carrot-games/sitemap.xml
+Sitemap: https://games.carrot-atelier.online/sitemap.xml

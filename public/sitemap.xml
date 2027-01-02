@@ -1,47 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://darkschneider1024.github.io/carrot-games/</loc>
+    <loc>https://games.carrot-atelier.online/</loc>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://darkschneider1024.github.io/carrot-games/#/mahjong/ai</loc>
+    <loc>https://games.carrot-atelier.online/#/mahjong/ai</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://darkschneider1024.github.io/carrot-games/#/big-two/ai</loc>
+    <loc>https://games.carrot-atelier.online/#/big-two/ai</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://darkschneider1024.github.io/carrot-games/#/xiangqi/ai</loc>
+    <loc>https://games.carrot-atelier.online/#/xiangqi/ai</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://darkschneider1024.github.io/carrot-games/#/poker/ai</loc>
+    <loc>https://games.carrot-atelier.online/#/poker/ai</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://darkschneider1024.github.io/carrot-games/#/tetris/ai</loc>
+    <loc>https://games.carrot-atelier.online/#/tetris/ai</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://darkschneider1024.github.io/carrot-games/#/magic-fighter/ai</loc>
+    <loc>https://games.carrot-atelier.online/#/magic-fighter/ai</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://darkschneider1024.github.io/carrot-games/#/fruit-havoc/local</loc>
+    <loc>https://games.carrot-atelier.online/#/fruit-havoc/local</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://darkschneider1024.github.io/carrot-games/#/guide</loc>
+    <loc>https://games.carrot-atelier.online/#/guide</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

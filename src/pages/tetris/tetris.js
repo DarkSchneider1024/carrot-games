@@ -10,6 +10,7 @@ import { showToast } from '../../components/toast.js';
 import { showModal, closeModal } from '../../components/modal.js';
 import { SVG_ICONS } from '../../components/icons.js';
 import { initAuth, updateUserStats } from '../../network/auth-manager.js';
+import { characterArt } from '../../config/art.js';
 
 export async function renderTetris(container, params) {
   const mode = params.mode || 'ai'; // 'ai' or 'online'
@@ -421,7 +422,7 @@ function _renderAIPanel() {
     <div class="action-panel glass">
       <div class="tetris-character-matchup">
         <div class="tetris-char-card player">
-          <img src="./assets/images/characters/live2d_bobo.png" alt="兔子波波" class="tetris-char-avatar" />
+          <img src="${characterArt('bobo')}" alt="兔子波波" class="tetris-char-avatar" width="44" height="44" decoding="async" />
           <div class="tetris-char-info">
             <span class="tetris-char-name">兔子波波 (你)</span>
             <span class="tetris-char-tag">敏捷消除</span>
@@ -429,7 +430,7 @@ function _renderAIPanel() {
         </div>
         <div class="tetris-matchup-vs">VS</div>
         <div class="tetris-char-card opponent">
-          <img src="./assets/images/characters/live2d_carol.png" alt="新卡洛兒" class="tetris-char-avatar" />
+          <img src="${characterArt('carol')}" alt="新卡洛兒" class="tetris-char-avatar" width="44" height="44" decoding="async" />
           <div class="tetris-char-info">
             <span class="tetris-char-name">新卡洛兒 (AI)</span>
             <span class="tetris-char-tag">冷靜策略</span>
@@ -468,7 +469,7 @@ function _renderOnlinePanel() {
     <div class="action-panel glass">
       <div class="tetris-character-matchup">
         <div class="tetris-char-card player">
-          <img src="./assets/images/characters/live2d_bobo.png" alt="兔子波波" class="tetris-char-avatar" />
+          <img src="${characterArt('bobo')}" alt="兔子波波" class="tetris-char-avatar" width="44" height="44" decoding="async" />
           <div class="tetris-char-info">
             <span class="tetris-char-name">兔子波波 (你)</span>
             <span class="tetris-char-tag">HOST</span>
@@ -476,7 +477,7 @@ function _renderOnlinePanel() {
         </div>
         <div class="tetris-matchup-vs">VS</div>
         <div class="tetris-char-card opponent">
-          <img src="./assets/images/characters/live2d_carol.png" alt="新卡洛兒" class="tetris-char-avatar" />
+          <img src="${characterArt('carol')}" alt="新卡洛兒" class="tetris-char-avatar" width="44" height="44" decoding="async" />
           <div class="tetris-char-info">
             <span class="tetris-char-name">新卡洛兒 (小鎮對手)</span>
             <span class="tetris-char-tag">GUEST</span>

@@ -3,6 +3,7 @@
  * Renders Map, Walls, Carrot Base, Jet Sprites, Bullets, Shield & Explosion Particles.
  */
 
+import { characterArt, legacyCharacterArt } from '../../config/art.js';
 import {
   MAP_GRID_SIZE,
   TILE_EMPTY,
@@ -19,7 +20,8 @@ import {
 export class FighterRenderer {
   constructor() {
     this.playerImg = new Image();
-    this.playerImg.src = './assets/images/characters/live2d_carrot.png';
+    this.playerImg.onerror = () => { this.playerImg.onerror = null; this.playerImg.src = legacyCharacterArt('carrot'); };
+    this.playerImg.src = characterArt('carrot');
 
     this.wolfImg = new Image();
     this.wolfImg.src = './assets/images/characters/wolf.webp';
