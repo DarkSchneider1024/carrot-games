@@ -152,7 +152,7 @@ export class Rig {
   }
   // 踢中的反作用力：身體一頓，頭髮和裙襬因為慣性往前甩
   jolt(k) { for (const [id, g] of [['o', 1], ['n', .5], ['b', .15]]) this.hair[id].forEach((h, i) => { h.v -= k * g * (150 + i * 45); }); this.sk.forEach((c, i) => { c.v += k * 150 * (.4 + .6 * i / (NC - 1)); }); }
-  render(p, dt, vx = 0, vy = 0, tint = null) {           // vx,vy：角色速度（面向座標、px/s），給頭髮與裙子慣性
+  render(p, dt, vx = 0, vy = 0, tint = null, hv = null) {           // vx,vy：角色速度（面向座標、px/s），給頭髮與裙子慣性；hv＝只給頭髮的速度（二段跳翻轉時用，裙子照舊）
     const B = this.solve(p), gl = this.gl; dt = Math.min(dt, .033);
     const thF = p.lFu, thB = p.lBu; this.t = (this.t || 0) + dt;
     this.skirt(p, dt, vx, vy, Math.max(thF, thB), Math.min(thF, thB));
@@ -164,7 +164,7 @@ export class Rig {
     const vw = p.yaw != null && this.view.bk ? facing(p.yaw)[0] : null, up = !!this.by.flow && (!p.plant || Math.abs(vx) > 600 || p.yaw != null); this.wa = vw ? VIEW[vw].waist : null;
     this.fl += ((up ? 1 : 0)-this.fl)*(1-Math.exp(-(up ? 15 : 6)*dt)); if (p.yaw != null) this.fl = Math.max(this.fl, .9);
     if (this.by.flow) {
-      const to = p.yaw != null ? 4*Math.sin(this.t*11) : Math.max(-30, Math.min(48, vy*.045)); this.fa += (to-this.fa)*(1-Math.exp(-9*dt));
+      const to = p.yaw != null ? 4*Math.sin(this.t*11) : Math.max(-30, Math.min(48, (hv ? hv[1] : vy)*.045)); this.fa += (to-this.fa)*(1-Math.exp(-9*dt));
       let q = B.f = mul(B.head, rotAt((this.fa+(this.fl-1)*62)*.45, [FX0, FY0]));
       for (let i = 0; i < NFLOW; i++) q = B['f'+i] = mul(q, rotAt((this.fa+(this.fl-1)*62)*.11+Math.sin(this.t*8.5-i*.95)*(1.2+i*1.15), [FX0-i*FSTEP*FIT[0], FY0+((i ? 150 : 0)+20*i)*FIT[1]]));
     }
@@ -175,7 +175,7 @@ export class Rig {
       let par = B.head; const H = this.hair[id];
       for (let i = 0; i < NHAIR; i++) {
         const h = H[i], q = [700+px+(i ? -i*18*(px ? .4 : 1) : 0), 430+i*117];
-        const drag = Math.max(-75, Math.min(95, vx*.085 - vy*.01)) + Math.max(-60, Math.min(70, vy*.05)) + Math.sin(wind*1.7-i*.7-px*.01)*2.4;
+        const hx = hv ? hv[0] : vx, hy = hv ? hv[1] : vy, drag = Math.max(-75, Math.min(95, hx*.085 - hy*.01)) + Math.max(-60, Math.min(70, hy*.05)) + Math.sin(wind*1.7-i*.7-px*.01)*2.4;
         const want = (i ? 0 : -headA) + (drag+this.fl*55)*gain*(i ? .16 : .42), K = 90-i*7;
         h.v += ((want-h.a)*K-h.v*(9-i*.5))*dt; h.a = Math.max(-80, Math.min(i ? lim : lim+40, h.a+h.v*dt)); par = B[id+i] = mul(par, rotAt(h.a, q));
       }

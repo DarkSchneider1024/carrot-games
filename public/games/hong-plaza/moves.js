@@ -1,5 +1,5 @@
 // 紅的招式：關鍵姿勢＋補間（只用腳攻擊；一輪連段最多三腳）
-import { pose, mix, facing } from './rig.js?v=84';
+import { pose, mix, facing } from './rig.js?v=85';
 const K = (t, o) => [t, pose(o)];
 const GUARD = { fist: 1, lean: 6, aFu: 28, aFl: 105, aBu: 42, aBl: 118 };           // 手只做平衡，不出招
 export const CLIPS = {
@@ -90,15 +90,40 @@ export const LOCO = {
   crouch: () => pose({ lean: 24, lFu: 78, lFl: -34, lBu: 44, lBl: -62, lBt: -30, aFu: 10, aFl: 50, aBu: 30, aBl: 80, head: -8 }),
   hurt: () => pose({ lean: -22, chest: -8, head: -12, lFu: 26, lFl: -6, lBu: -14, lBl: -34, aFu: 34, aFl: 60, aBu: 56, aBl: 84 }),
 };
-// 二段跳：抱膝前空翻一圈再打開。o.fl＝翻了幾秒（沒在翻＝空的）
-export const FLIP = .44;
-export const TUCK = () => pose({ plant: 0, lean: 30, chest: 14, head: 16, lFu: 112, lFl: -30, lFt: -14, lBu: 96, lBl: -44, lBt: -30, aFu: 62, aFl: 92, aBu: 54, aBl: 96 });
+// 二段跳：蹬空→抱膝前空翻一圈→翻到最後把手腳打開，直接接上下墜姿勢。o.fl＝翻了幾秒（沒在翻＝空的）
+export const FLIP = .44, FIN = .12;
+const sm01 = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+// 轉速曲線：一按就開始轉、中段最快、最後放慢接回直立（舊版一開始就全速，第一格跳太大步）
+const spin = u => .5 * (1 - (1 - u) * (1 - u)) + .5 * u * u * (3 - 2 * u), spinV = u => (1 - u) * (1 + 3 * u);
+const KICK = { lean: 6, chest: -4, head: -4, lFu: 24, lFl: -6, lFt: 8, lBu: -24, lBl: -42, lBt: -30, aFu: -70, aFl: -30, aBu: 50, aBl: 70 };      // 蹬空那一下：腳往下踩、手往上帶
+const TUCK0 = { lean: 30, chest: 14, head: 16, lFu: 112, lFl: -30, lFt: -14, lBu: 96, lBl: -44, lBt: -30, aFu: 62, aFl: 92, aBu: 54, aBl: 96 };
+const OPEN = { lean: 6, chest: 2, head: 2, lFu: 38, lFl: -28, lFt: -10, lBu: -6, lBl: -34, lBt: -26, aFu: -68, aFl: -44, aBu: 72, aBl: 94 };     // 翻完打開，跟下墜姿勢幾乎一樣，接過去不會跳
+export const TUCK = (u = .5) => { const w = sm01(0, .2, u), e = sm01(.64, 1, u), r = { plant: 0 }; for (const k in TUCK0) r[k] = KICK[k] + (TUCK0[k] - KICK[k]) * w + (OPEN[k] - TUCK0[k]) * e; return pose(r); };
 export const flipOn = o => o.fl !== undefined && o.fl < FLIP && !o.ground && !o.act && !(o.dash > 0) && !(o.hurt > 0) && !(o.stun > 0);
-export function flipTick(o, dt) { if (o.fl === undefined) return; o.fl += dt; if (!flipOn(o)) o.fl = undefined; }
-// 學院服以腰為中心翻一圈；裙襬長的服裝改成原地旋身兩圈（tw＝光帶顏色），不會頭下腳上
+// 翻到一半被出招、衝刺或落地打斷：不瞬間轉正，FIN 秒內順著原方向轉完（受傷例外，直接切受傷）
+export function flipTick(o, dt) {
+  if (o.ff && ((o.ff.t += dt) >= FIN || flipOn(o))) o.ff = null;
+  if (o.fl === undefined) return; o.fl += dt;
+  if (!flipOn(o)) { const u = Math.min(1, (o.fl - dt) / FLIP); o.ff = u < .96 && !(o.hurt > 0) && !(o.stun > 0) ? { q: spin(u), t: 0 } : null; o.fl = undefined; }
+}
+// 現在這一格怎麼畫：r＝轉角（弧度，含面向）、sx/sy＝縮放；tw＝長裙服裝原地旋身（不倒立）
+export function flipXf(o, tw) {
+  let u, q; const on = flipOn(o);
+  if (on) { u = Math.min(1, o.fl / FLIP); q = spin(u); } else if (o.ff) { const v = Math.min(1, o.ff.t / FIN); u = 1; q = o.ff.q + (1 - o.ff.q) * (1 - (1 - v) * (1 - v)); } else return null;
+  const st = on ? Math.sin(Math.min(1, o.fl / .14) * Math.PI) : 0, sy = 1 + .08 * st, sx = 1 - .05 * st;      // 蹬出去那一下縱向拉長再彈回
+  if (!tw) return { r: o.dir * q * Math.PI * 2, sx, sy, u, q };
+  const a = q * Math.PI * 4, k = Math.cos(a); return { r: 0, sx: sx * Math.sign(k || 1) * Math.max(.3, Math.abs(k)), sy, u, q, a };
+}
+export function flipApply(c, x, y, X) { c.translate(x, y - 92); c.scale(X.sx, X.sy); if (X.r) c.rotate(X.r); c.translate(-x, -y + 92); }
+// 翻轉時給頭髮的速度（面向座標）：世界速度轉進身體座標，再加上翻轉本身帶的風，髮尾會往後甩，不再像黏在頭上
+export function flipVel(o, vx, vy) {
+  const X = flipXf(o); if (!X) return null; const a = X.q * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), w = flipOn(o) ? spinV(X.u) * Math.PI * 2 / FLIP : 0;
+  return [c * vx + s * vy + w * 55, -s * vx + c * vy];
+}
 export function flipDraw(c, o, draw, tw) {
-  if (!flipOn(o)) return draw(); const u = Math.min(1, o.fl / FLIP), q = 1 - (1 - u) * (1 - u); c.save(); c.translate(o.x, o.y - 92);
-  if (!tw) { c.rotate(o.dir * q * Math.PI * 2); c.translate(-o.x, -o.y + 92); draw(); c.restore(); return; }
-  const a = q * Math.PI * 4, k = Math.cos(a), sx = Math.sign(k || 1) * Math.max(.3, Math.abs(k)), arc = f => { c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; for (const [y, r, w, d] of [[18, 82, 9, 0], [-34, 58, 6, 2.2]]) { c.globalAlpha = (1 - u) * .9; c.strokeStyle = tw; c.lineWidth = w * (1 - u * .6); c.beginPath(); const b = a * o.dir + d; for (let i = 0; i <= 14; i++) { const t = b - i * .16, z = Math.sin(t); if ((z > 0) !== f) { c.stroke(); c.beginPath(); continue; } c.lineTo(Math.cos(t) * r, y + z * r * .26); } c.stroke(); } c.restore(); };
-  arc(false); c.save(); c.scale(sx, 1); c.translate(-o.x, -o.y + 92); draw(); c.restore(); arc(true); c.restore();
+  const X = flipXf(o, tw); if (!X) return draw(); c.save();
+  if (!tw) { flipApply(c, o.x, o.y, X); draw(); c.restore(); return; }
+  const u = X.u, a = X.a; c.translate(o.x, o.y - 92);
+  const arc = f => { c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; for (const [y, r, w, d] of [[18, 82, 9, 0], [-34, 58, 6, 2.2]]) { c.globalAlpha = (1 - u) * .9; c.strokeStyle = tw; c.lineWidth = w * (1 - u * .6); c.beginPath(); const b = a * o.dir + d; for (let i = 0; i <= 14; i++) { const t = b - i * .16, z = Math.sin(t); if ((z > 0) !== f) { c.stroke(); c.beginPath(); continue; } c.lineTo(Math.cos(t) * r, y + z * r * .26); } c.stroke(); } c.restore(); };
+  arc(false); c.save(); c.scale(X.sx, X.sy); c.translate(-o.x, -o.y + 92); draw(); c.restore(); arc(true); c.restore();
 }
