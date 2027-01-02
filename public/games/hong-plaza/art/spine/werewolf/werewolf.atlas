@@ -1,0 +1,31 @@
+werewolf.webp
+size: 2048,2048
+filter: Linear,Linear
+hd_helm
+bounds: 0,0,560,541
+wa_whx
+bounds: 564,0,280,520
+wa_asn
+bounds: 848,0,230,520
+claws
+bounds: 1082,0,391,420
+leg_f
+bounds: 1477,0,257,386
+leg_b
+bounds: 1738,0,242,377
+arm_f
+bounds: 0,545,230,361
+torso
+bounds: 234,545,241,360
+wt_wxb
+bounds: 479,545,640,301
+wshield
+bounds: 1123,545,299,300
+head
+bounds: 1426,545,302,289
+arm_b
+bounds: 0,910,341,272
+arm_b0
+bounds: 345,910,341,272
+arm_b1
+bounds: 690,910,341,272
