@@ -4,7 +4,7 @@
 //   發條城：轉齒輪也能換影子；大齒輪載著平台轉；鐘擺會打到人也會打到怪；踢懷錶，時間停一下；街上每到整點有一次強光
 //   白羽聖堂：踩到羽毛堆會冒出光柱；光雨來的時候，只有黑色羽毛的影子是安全的
 //   夜晚（放大招、踢響校鐘）：太陽退下去幾秒，敵人變慢，星星平台出現
-import { PART } from './part.js?v=85';
+import { PART } from './part.js?v=86';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), { sin, cos, PI, abs, max, min, random } = Math, ez = u => u * u * (3 - 2 * u);
 export function createShade({ G, IMG, ctx, VW, VH, Snd, banner, ember, hurt, glow, drawDoor, hitFoe, plBox, foeBox }) {
   let Q = null, R = null, st = 0, u = 0, cool = 0, nt = 0, nk = 0, where = 0, noon = null, bright = 0, stop = 0, hr = 0, ga = 0; const P = () => G.P, slow = () => stop > 0 ? R.boss ? .12 : 0 : 1 - .5 * nk;

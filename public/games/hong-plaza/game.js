@@ -1,51 +1,51 @@
 // 紅 三部曲共用引擎（各部內容在 part1～3） —— 哥德風橫向探索動作關卡（劇情與演出取自同名 MV）
-import { PART } from './part.js?v=85';
-import { isTouch } from './device.js?v=85';
-import { admin, initAdmin, verMark } from './admin.js?v=85';
-import { Rig, mix } from './rig.js?v=85';
-import { CLIPS as CL0, clipPose, LOCO, stepRate, TUCK, FLIP, flipOn, flipTick, flipDraw, flipXf, flipVel, flipApply } from './moves.js?v=85';
-import { whirl } from './whirl.js?v=85';
-import { handstand, standing } from './handstand.js?v=85';
-import { stride, solve, drawLeg, loadLegs, sideLegs } from './walk.js?v=85';
-import { ROOMS } from './level.js?v=85';
-import { STAGES, CHAPTERS, chapterOf } from './stages.js?v=85';
-import { DOJO, createTutor } from './tutor.js?v=85';
-import { createRecall } from './recall.js?v=85';
-import { createBeasts, KIND } from './beasts.js?v=85';
-import { createTalk } from './talk.js?v=85';
-import { createVoice } from './voice.js?v=85';
-import { HOOK } from './story.js?v=85';
-import { createTouch } from './touch.js?v=85';
-import { loadPose, hasPose, lordDraw, lordCut, koDraw } from './pose.js?v=85';
-import { createSiege } from './siege.js?v=85';
-import { createRaid, loadRaid } from './raid.js?v=85';
-import { createSky, loadSky } from './sky.js?v=85';
-import { createScene } from './scene.js?v=85';
-import { createPvp, CHARS, HELP, UNLOCK, pkCast, pkNew } from './pvp.js?v=85';
-import { loadFoes, drawBat } from './foes.js?v=85';
-import { cloth, limb, loadKin, gearDown } from './kin.js?v=85';
-import { createTitle } from './title.js?v=85'; import { loadLive } from './live.js?v=85'; import { createLoading } from './loading.js?v=85';
-import { createSave } from './save.js?v=85';
-import { createSystem, SET, hurtK, shakeK, cap, padTip } from './system.js?v=85';
-import { drawGate, drawDoor, stepGates } from './gate.js?v=85';
-import { extend, rest, createAmbush, backup } from './more.js?v=85';
-import { SK, setupRewards, createReward } from './reward.js?v=85';
-import { createGallery } from './gallery.js?v=85';
-import { createOrca } from './orca.js?v=85';
-import { createField } from './field.js?v=85';
-import { createStatus } from './status.js?v=85';
-import { loadLevi } from './levi.js?v=85';
-import { loadCrew, NEXT2, crewTall } from './crew.js?v=85';
-import { createPanther } from './panther.js?v=85';
-import { createChain } from './chain.js?v=85';
-import { bladesMake, bladesStep, bladesDraw, bladesTime, chargeDraw, chLv, CH } from './blades.js?v=85';
-import { tigerMake, tigerStep, tigerDraw, tigerFront, RUSH, FIRE, REACH } from './tiger.js?v=85';
-import { outUltMake, outUltStep, outUltDraw, outUltHit, summonAdd, summonStep, summonDraw, dformStart, dformStep, dformDraw } from './outfx.js?v=85';
-import { riftMake, riftStep, riftDraw, riftPost, LEN as RLEN } from './rift.js?v=85';
-import { createBeat } from './beat.js?v=85';
-import { createBossUlt } from './bossult.js?v=85';
-import { DATA, OUT, HEROES, MOVES, NAMES, SHORT, tip, loadOutfits, outfitRig, drawShot } from './outfit.js?v=85';
-import { vitals, bossBar, keycap, gem, hint, drawText, title as bigTitle } from './hud.js?v=85';
+import { PART } from './part.js?v=86';
+import { isTouch } from './device.js?v=86';
+import { admin, initAdmin, verMark } from './admin.js?v=86';
+import { Rig, mix, facing } from './rig.js?v=86';
+import { CLIPS as CL0, clipPose, LOCO, stepRate, TUCK, FLIP, flipOn, flipTick, flipDraw, flipXf, flipVel, flipApply, TURN, turnYaw } from './moves.js?v=86';
+import { whirl } from './whirl.js?v=86';
+import { handstand, standing } from './handstand.js?v=86';
+import { stride, solve, drawLeg, loadLegs, sideLegs } from './walk.js?v=86';
+import { ROOMS } from './level.js?v=86';
+import { STAGES, CHAPTERS, chapterOf } from './stages.js?v=86';
+import { DOJO, createTutor } from './tutor.js?v=86';
+import { createRecall } from './recall.js?v=86';
+import { createBeasts, KIND } from './beasts.js?v=86';
+import { createTalk } from './talk.js?v=86';
+import { createVoice } from './voice.js?v=86';
+import { HOOK } from './story.js?v=86';
+import { createTouch } from './touch.js?v=86';
+import { loadPose, hasPose, lordDraw, lordCut, koDraw } from './pose.js?v=86';
+import { createSiege } from './siege.js?v=86';
+import { createRaid, loadRaid } from './raid.js?v=86';
+import { createSky, loadSky } from './sky.js?v=86';
+import { createScene } from './scene.js?v=86';
+import { createPvp, CHARS, HELP, UNLOCK, pkCast, pkNew } from './pvp.js?v=86';
+import { loadFoes, drawBat } from './foes.js?v=86';
+import { cloth, limb, loadKin, gearDown } from './kin.js?v=86';
+import { createTitle } from './title.js?v=86'; import { loadLive } from './live.js?v=86'; import { createLoading } from './loading.js?v=86';
+import { createSave } from './save.js?v=86';
+import { createSystem, SET, hurtK, shakeK, cap, padTip } from './system.js?v=86';
+import { drawGate, drawDoor, stepGates } from './gate.js?v=86';
+import { extend, rest, createAmbush, backup } from './more.js?v=86';
+import { SK, setupRewards, createReward } from './reward.js?v=86';
+import { createGallery } from './gallery.js?v=86';
+import { createOrca } from './orca.js?v=86';
+import { createField } from './field.js?v=86';
+import { createStatus } from './status.js?v=86';
+import { loadLevi } from './levi.js?v=86';
+import { loadCrew, NEXT2, crewTall } from './crew.js?v=86';
+import { createPanther } from './panther.js?v=86';
+import { createChain } from './chain.js?v=86';
+import { bladesMake, bladesStep, bladesDraw, bladesTime, chargeDraw, chLv, CH } from './blades.js?v=86';
+import { tigerMake, tigerStep, tigerDraw, tigerFront, RUSH, FIRE, REACH } from './tiger.js?v=86';
+import { outUltMake, outUltStep, outUltDraw, outUltHit, summonAdd, summonStep, summonDraw, dformStart, dformStep, dformDraw } from './outfx.js?v=86';
+import { riftMake, riftStep, riftDraw, riftPost, LEN as RLEN } from './rift.js?v=86';
+import { createBeat } from './beat.js?v=86';
+import { createBossUlt } from './bossult.js?v=86';
+import { DATA, OUT, HEROES, MOVES, NAMES, SHORT, tip, loadOutfits, outfitRig, drawShot } from './outfit.js?v=86';
+import { vitals, bossBar, keycap, gem, hint, drawText, title as bigTitle } from './hud.js?v=86';
 
 ROOMS.dojo = DOJO; Object.assign(ROOMS, STAGES); extend(ROOMS, CHAPTERS); rest(ROOMS); setupRewards(ROOMS, CHAPTERS);
 const VW = 1280, VH = 720, HS = .088, HIPY = 1222 * HS, GRAV = 2100, UP_GRAV = 2300, DN_GRAV = 3000, JUMP_V = -855, JUMP2_V = -912;
@@ -382,7 +382,7 @@ function updPlayer(dt) {
       P.vy = Math.min(P.act === 'dive' ? 1250 : P.gliding ? 92 : wet ? 210 : 1050, P.vy + pg * dt);
     }
   }
-  if (P.dir !== (P.pdir || P.dir)) { P.turnFrom = P.pdir || P.dir; P.pdir = P.dir; P.turnT = .10; if (!hrig && rig) rig.jolt(.36); }
+  if (P.dir !== (P.pdir || P.dir)) { P.turnFrom = P.pdir || P.dir; P.pdir = P.dir; P.turnT = TURN; if (!hrig && rig) rig.jolt(.36); }
   P.dropT = Math.max(0, (P.dropT || 0) - dt); const wasAir = !P.ground, x0 = P.x, y0 = P.y, on0 = P.on, vyPre = P.vy; moveP(dt);
   if (!wasAir && !P.ground && P.act && P.act !== 'mill' && !P.dash && P.hurt <= 0 && P.vy >= 0) { P.x = x0 + (on0 && on0.T ? on0.x - on0.px : 0); P.y = on0 ? on0.y : y0; P.vx = P.vy = 0; P.ground = true; P.on = on0; }        // 踢腿踢到平台邊緣會停住，不會掉下去
   if (wasAir && P.ground) { P.jumps = 0; if (P.act === 'dive') { P.act = null; P.lock = .22; P.slam = 1; G.shake = 14; Snd.fx('big'); G.fx.push({ k: 'impact', x: P.x, y: P.y - 10, s: 360, t: 0, T: .4 }); strike([P.x - 130, P.y - 90, P.x + 130, P.y + 10], 14 + fallK(), 1); } else { if (P.act === 'air') P.act = null; if (P.jbuf > 0 && !P.lock) { P.jbuf = 0; P.vy = JUMP_V; P.ground = false; P.jumps = 1; P.coy = 0; Snd.fx('jump'); for (let i = 0; i < 3; i++) dust(P.x + rnd(-14, 14), P.y - 2, rnd(-55, 55), rnd(-22, -6)); } else if (vyPre > 180) { P.land = Math.min(.14, vyPre / 5200); for (let i = 0; i < 4; i++) dust(P.x + rnd(-18, 18), P.y - 2, rnd(-75, 75), rnd(-32, -8)); } } }
@@ -531,12 +531,12 @@ function step(dt) {
 function cam(dt, snap) { const D = G.boss, tx = clamp(D?.form === 4 ? Math.min(P.x - 150, 130 + P.x * .3) : P.x + P.dir * 90 + (D?.kind === 'dtail' ? 130 : 0) - VW / 2, 0, R.w - VW), ty = clamp(P.y - 430, 0, R.h - VH), k = snap ? 1 : 1 - Math.exp(-5 * dt); G.cam.x = lerp(G.cam.x, tx, k); G.cam.y = lerp(G.cam.y, ty, k); }
 function ghost(t, col, xf, a) { const c = P.ghosts.length < 5 ? document.createElement('canvas') : P.ghosts.shift().c, src = (hrig || rig).canvas; c.width = src.width; c.height = src.height; const g = c.getContext('2d'); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); P.ghosts.push({ c, x: P.x, y: P.y, d: P.dir, t, xf, a }); }
 function anim(dt) {
-  flipTick(P, dt); const tLook = P.turnT > 0 ? Math.sin((1 - P.turnT / .10) * Math.PI) * .85 : 0;
+  flipTick(P, dt); const tLook = P.turnT > 0 ? Math.sin((1 - P.turnT / TURN) * Math.PI) * .85 : 0;
   if (hrig) { P.still = P.ground && !P.act && Math.abs(P.vx) < 12 ? (P.still || 0) + dt : 0; hrig.live(P, dt, { hurt: P.dead || P.hurt > 0, calm: !G.boss && P.still > .8, look: P.still > 2 || tLook > .25 }); if (P.dash > 0) { P.gt = (P.gt || 0) - dt; if (P.gt <= 0) { P.gt = .06; ghost(.28, { feather: '#ffe2a0a0', bloodmoon: '#e01848a0', dragon: '#ff8020a0', bone: '#60e8ffa0' }[hero] || '#ff1f44a0'); } } else if (flipOn(P) && P.fl < FLIP * .6) { P.gt = (P.gt || 0) - dt; if (P.gt <= 0) { P.gt = .04; ghost(.12, { feather: '#ffe2a0', bloodmoon: '#e01848', dragon: '#ff8020', bone: '#60e8ff' }[hero] || '#ff1f44', flipXf(P), .3); } } for (const g of P.ghosts) g.t -= dt; P.ghosts = P.ghosts.filter(g => g.t > 0); return; }
   let q, k = 18; if (P.dead || P.hurt > 0) q = LOCO.hurt(); else if (P.dash > 0) { q = LOCO.dash(); k = 34; } else if (P.act) { q = clipPose(P.act, P.at); k = P.act === 'hyaku' ? 240 : 60; } else if (flipOn(P)) { q = TUCK(P.fl / FLIP); k = 42; } else if (!P.ground) q = P.vy < 0 ? LOCO.rise() : LOCO.fall(); else if (P.crouch || P.lock > .05) q = LOCO.crouch(); else if (P.land > 0 && Math.abs(P.vx) < 90) { q = mix(LOCO.idle(G.t), LOCO.crouch(), Math.min(.55, P.land * 5)); k = 28; } else if (Math.abs(P.vx) > 45) { const v = P.vx * P.dir; P.ph += v * dt * stepRate(v); q = LOCO.move(P.ph, v); if (P.brake) q = { ...q, lean: q.lean - 7, head: q.head - 4 }; else if (Math.abs(P.vx) < 170) q = { ...q, lean: q.lean + 4 }; k = 24; } else q = LOCO.idle(G.t);
   // 站著不動 2 秒：轉頭 45 度看鏡頭；一有動作就轉回去；轉身時也經由斜正面平滑轉過去
   P.still = P.ground && !P.act && !P.dead && P.hurt <= 0 && P.dash <= 0 && !P.crouch && !P.lock && Math.abs(P.vx) < 12 ? (P.still || 0) + dt : 0; if (P.still > 2) { const u = Math.min(1, (P.still - 2) / .5); P.look = u * u * (3 - 2 * u); } else P.look = Math.max(0, (P.look || 0) - dt * 6);
-  const pl = P.pose.plant, m = mix(P.pose, q, 1 - Math.exp(-k * dt)); if (P.act === 'mill') m.sx = q.sx; else m.sx = 1; if (pl !== q.plant) m.y = q.plant ? 0 : m.y; m.look = Math.max(P.look, tLook); if (m.look) m.head += 3 * Math.sin(m.look * Math.PI) - 2 * m.look; P.pose = m;
+  const pl = P.pose.plant, m = mix(P.pose, q, 1 - Math.exp(-k * dt)); if (P.act === 'mill') m.sx = q.sx; else m.sx = 1; if (pl !== q.plant) m.y = q.plant ? 0 : m.y; m.look = Math.max(P.look, tLook); if (m.look) m.head += 3 * Math.sin(m.look * Math.PI) - 2 * m.look; P.ty = !P.act && !flipOn(P) && !(P.dash > 0) && !(P.hurt > 0) && !P.dead ? turnYaw(P) : null; if (P.ty != null) { m.yaw = P.ty; m.va = 10; m.look = 0; } P.pose = m;      // 轉身用差分圖真的轉過去
   rig.red = !!G.flags.relic; rig.render(m, dt, P.vx * P.dir + (P.turnT > 0 ? 180 : 0), P.vy, P.flash > 0 ? [1, .1, .2, .35] : null, flipVel(P, P.vx * P.dir, P.vy));
   if (P.dash > 0) { P.gt = (P.gt || 0) - dt; if (P.gt <= 0) { P.gt = .045; ghost(.32, '#ff1f44c0'); } }
   else if (flipOn(P) && P.fl < FLIP * .6) { P.gt = (P.gt || 0) - dt; if (P.gt <= 0) { P.gt = .04; ghost(.12, G.flags.relic ? '#ff3a58' : '#ff8aa0', flipXf(P), .32); } }      // 翻轉殘影：留下前幾格的影子，轉動才有速度感
@@ -710,7 +710,7 @@ function draw(dt) {
   if (P.act === 'ult') { ctx.fillStyle = 'rgba(8,0,12,.5)'; ctx.fillRect(cx - 40, cy - 40, VW + 80, VH + 80); }
   if (BL) (BL.outfx ? outUltDraw : BL.tiger ? tigerDraw : bladesDraw)(ctx, IMG, BL, BT, 0); if (G.rift) riftDraw(ctx, IMG, G.rift, 0);
   if (P.dform > 0 || P.dfPillars?.length) dformDraw(ctx, IMG, P, G.t, 0);
-  const tu = P.turnT > 0 ? 1 - P.turnT / .10 : 1, dDir = P.turnT > 0 && tu < .45 ? (P.turnFrom || P.dir) : P.dir, tSx = P.turnT > 0 ? .74 + .26 * Math.abs(tu - .45) / .55 : 1, lu = P.land > 0 ? Math.sin(clamp(P.land / .14, 0, 1) * Math.PI) : 0, pSx = tSx * (1 + .05 * lu), pSy = 1 - .06 * lu;
+  const tu = P.turnT > 0 ? 1 - P.turnT / TURN : 1, yt = !hrig && P.ty != null && P.turnT > 0, dDir = yt ? facing(P.ty)[1] : P.turnT > 0 && tu < .45 ? (P.turnFrom || P.dir) : P.dir, tSx = yt ? 1 : P.turnT > 0 ? .74 + .26 * Math.abs(tu - .45) / .55 : 1, lu = P.land > 0 ? Math.sin(clamp(P.land / .14, 0, 1) * Math.PI) : 0, pSx = tSx * (1 + .05 * lu), pSy = 1 - .06 * lu;
   const drawP = fn => { if (pSx === 1 && pSy === 1) return fn(); ctx.save(); ctx.translate(P.x, P.y); ctx.scale(pSx, pSy); ctx.translate(-P.x, -P.y); fn(); ctx.restore(); };
   if (P.dead) P.kt = P.kt >= 0 ? P.kt + dt : P.ground ? 0 : -1; else P.kt = -1; if (P.kt >= 0 && koDraw(ctx, IMG, hero === 'hong' && G.flags.relic ? 'hong_red' : hero, P.x, P.y, P.dir, P.kt, 178)) ; else if (P.dform > 0) { dformDraw(ctx, IMG, P, G.t, 1); } else if (hrig) { if (!(P.inv > 0 && !P.nb && P.act !== 'ult' && P.hurt <= 0 && P.dash <= 0 && G.t * 14 % 2 < .7)) drawP(() => flipDraw(ctx, P, () => hrig.draw(ctx, P.x, P.y, HS, dDir), { feather: '#ffe9b0', bloodmoon: '#ff3060', dragon: '#ff9638', bone: '#78eeff' }[hero] || '#ff5040')); }
   else if (!(P.inv > 0 && !P.nb && P.hurt <= 0 && P.dash <= 0 && G.t * 14 % 2 < .7)) { const w = f => P.act === 'mill' && whirl(ctx, IMG.fx_whirl, P.x, P.y + 6, P.at, 1.15, f); w(0); if (P.act === 'mill' && META.hs) { ctx.globalAlpha = standing(P.at); if (ctx.globalAlpha > .01) rig.draw(ctx, P.x, P.y, HS, P.dir); ctx.globalAlpha = 1; handstand(ctx, IMG, META.hs, P.x, P.y, HS, P.dir, P.at, G.flags.relic); } else drawP(() => flipDraw(ctx, P, () => rig.draw(ctx, P.x, P.y, HS, dDir))); w(1); }

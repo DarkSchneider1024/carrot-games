@@ -1,5 +1,5 @@
 // 紅的招式：關鍵姿勢＋補間（只用腳攻擊；一輪連段最多三腳）
-import { pose, mix, facing } from './rig.js?v=85';
+import { pose, mix, facing } from './rig.js?v=86';
 const K = (t, o) => [t, pose(o)];
 const GUARD = { fist: 1, lean: 6, aFu: 28, aFl: 105, aBu: 42, aBl: 118 };           // 手只做平衡，不出招
 export const CLIPS = {
@@ -90,6 +90,9 @@ export const LOCO = {
   crouch: () => pose({ lean: 24, lFu: 78, lFl: -34, lBu: 44, lBl: -62, lBt: -30, aFu: 10, aFl: 50, aBu: 30, aBl: 80, head: -8 }),
   hurt: () => pose({ lean: -22, chest: -8, head: -12, lFu: 26, lFl: -6, lBu: -14, lBl: -34, aFu: 34, aFl: 60, aBu: 56, aBl: 84 }),
 };
+// 轉身：學院服有斜背、背面、斜正面的差分圖，轉身時真的轉過去（朝右轉朝左經過背面、朝左轉朝右經過正面），不再左右壓扁。回傳 yaw（度，0＝朝右）
+export const TURN = .13;
+export function turnYaw(o) { if (!(o.turnT > 0)) return null; const u = Math.min(1, Math.max(0, 1 - o.turnT / TURN)), e = u * u * (3 - 2 * u); return (o.turnFrom || o.dir) > 0 ? 180 * e : 180 + 180 * e; }
 // 二段跳：蹬空→抱膝前空翻一圈→翻到最後把手腳打開，直接接上下墜姿勢。o.fl＝翻了幾秒（沒在翻＝空的）
 export const FLIP = .44, FIN = .12;
 const sm01 = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -100,7 +103,7 @@ const TUCK0 = { lean: 30, chest: 14, head: 16, lFu: 112, lFl: -30, lFt: -14, lBu
 const OPEN = { lean: 6, chest: 2, head: 2, lFu: 38, lFl: -28, lFt: -10, lBu: -6, lBl: -34, lBt: -26, aFu: -68, aFl: -44, aBu: 72, aBl: 94 };     // 翻完打開，跟下墜姿勢幾乎一樣，接過去不會跳
 // 翻的途中身體順勢轉向鏡頭（換成斜正面的差分圖），不再只是一張側面圖在平面上轉
 export const TWIST = -44;
-export const TUCK = (u = .5, tw = 1) => { const w = sm01(0, .2, u), e = sm01(.64, 1, u), r = { plant: 0 }; for (const k in TUCK0) r[k] = KICK[k] + (TUCK0[k] - KICK[k]) * w + (OPEN[k] - TUCK0[k]) * e; const y = TWIST * Math.sin(Math.PI * sm01(.1, .82, u)) * tw; if (Math.abs(y) > 20) r.yaw = y; return pose(r); };
+export const TUCK = (u = .5, tw = 1) => { const w = sm01(0, .2, u), e = sm01(.64, 1, u), r = { plant: 0 }; for (const k in TUCK0) r[k] = KICK[k] + (TUCK0[k] - KICK[k]) * w + (OPEN[k] - TUCK0[k]) * e; const y = TWIST * Math.sin(Math.PI * sm01(.1, .82, u)) * tw; if (Math.abs(y) > 20) { r.yaw = y; r.va = 70; } return pose(r); };      // va＝斜正面差分圖的手舉多高
 export const flipOn = o => o.fl !== undefined && o.fl < FLIP && !o.ground && !o.act && !(o.dash > 0) && !(o.hurt > 0) && !(o.stun > 0);
 // 翻到一半被出招、衝刺或落地打斷：不瞬間轉正，FIN 秒內順著原方向轉完（受傷例外，直接切受傷）
 export function flipTick(o, dt) {
