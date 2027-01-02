@@ -12,7 +12,7 @@ for (const k of ['armF', 'armB', 'legF', 'legB']) REST[k] = [abs(J[k][0], J[k][1
 export const BASE = { x: 0, y: 0, rot: 0, sx: 1, lean: 0, chest: 0, head: 0, aFu: -8, aFl: 8, aBu: 10, aBl: 28,
   lFu: -6, lFl: -16, lFt: 0, lBu: 14, lBl: 4, lBt: 0, look: 0, br: 0, hop: 0, plant: 1 };
 export const pose = o => Object.assign({}, BASE, o);
-export function mix(a, b, t) { const r = {}; for (const k in BASE) r[k] = a[k] + (b[k] - a[k]) * t; r.plant = b.plant; r.fist = b.fist; r.yaw = b.yaw; r.kick = b.kick; return r; }
+export function mix(a, b, t) { const r = {}; for (const k in BASE) r[k] = a[k] + (b[k] - a[k]) * t; r.plant = b.plant; r.fist = b.fist; r.yaw = b.yaw; r.va = b.va; r.kick = b.kick; return r; }
 // 2D 仿射 [a,b,c,d,e,f]
 const mul = (m, n) => [m[0]*n[0]+m[2]*n[1], m[1]*n[0]+m[3]*n[1], m[0]*n[2]+m[2]*n[3], m[1]*n[2]+m[3]*n[3], m[0]*n[4]+m[2]*n[5]+m[4], m[1]*n[4]+m[3]*n[5]+m[5]];
 const rotAt = (deg, p) => { const c = Math.cos(deg*D), s = Math.sin(deg*D); return [c, s, -s, c, p[0]-c*p[0]+s*p[1], p[1]-s*p[0]-c*p[1]]; };
@@ -135,12 +135,12 @@ export class Rig {
       B.root = root;
       B.hip = mul(root, rotAt(p.lean*.55, J.hip)); B.chest = mul(B.hip, mul([1, 0, 0, 1, 0, -p.br], rotAt(p.lean*.45+p.chest, J.chest))); B.head = mul(B.chest, rotAt(p.head-p.lean*.6, J.neck));
       for (const [k, u, l, par] of [['armF', p.aFu, p.aFl, B.chest], ['armB', p.aBu, p.aBl, B.chest], ['legF', p.lFu, p.lFl, root], ['legB', p.lBu, p.lBl, root]]) {
-        // 角度是絕對角：抵銷父骨旋轉，只取父骨帶到的關節位置
+        // 角度是絕對角：抵銷父骨旋轉，只取父骨帶到的關節位置；轉身（yaw）時只有往前後伸的腿會變短，站直的腿維持原長
         const j = J[k], R = REST[k], lin = k[0] === 'l' ? root : [root[0], root[1], root[2], root[3], 0, 0];
-        const at = (P, rot, w) => { let m = mul([lin[0], lin[1], lin[2], lin[3], 0, 0], rotAt(rot, [0, 0])); if (ext < 1 && k[0] === 'l') m = mul(m, [1, 0, 0, ext, 0, 0]); return [m[0], m[1], m[2], m[3], w[0]-m[0]*P[0]-m[2]*P[1], w[1]-m[1]*P[0]-m[3]*P[1]]; };
-        const s = ap(k[0] === 'l' ? B.hip : par, ...j[0]); if (k[0] === 'a') { const h = sm(60, 170, Math.abs(u)); s[1] -= 26*h; } B[k+'0'] = at(j[0], -(u-R[0]), s);
-        const e = ap(B[k+'0'], ...j[1]); B[k+'1'] = at(j[1], -(l-R[1]), e); if (k[0] === 'l') B[k+'K'] = t => at(j[1], -((u-R[0])*(1-t)+(l-R[1])*t), e);
-        if (k[0] === 'l') B[k+'2'] = at(j[2], -(k === 'legF' ? p.lFt : p.lBt), ap(B[k+'1'], ...j[2]));
+        const at = (P, rot, w, a = 90) => { let m = mul([lin[0], lin[1], lin[2], lin[3], 0, 0], rotAt(rot, [0, 0])); if (ext < 1 && k[0] === 'l') m = mul(m, [1, 0, 0, 1-(1-ext)*Math.abs(Math.sin(a*D)), 0, 0]); return [m[0], m[1], m[2], m[3], w[0]-m[0]*P[0]-m[2]*P[1], w[1]-m[1]*P[0]-m[3]*P[1]]; };
+        const s = ap(k[0] === 'l' ? B.hip : par, ...j[0]); if (k[0] === 'a') { const h = sm(60, 170, Math.abs(u)); s[1] -= 26*h; } B[k+'0'] = at(j[0], -(u-R[0]), s, u);
+        const e = ap(B[k+'0'], ...j[1]); B[k+'1'] = at(j[1], -(l-R[1]), e, l); if (k[0] === 'l') B[k+'K'] = t => at(j[1], -((u-R[0])*(1-t)+(l-R[1])*t), e, u*(1-t)+l*t);
+        if (k[0] === 'l') B[k+'2'] = at(j[2], -(k === 'legF' ? p.lFt : p.lBt), ap(B[k+'1'], ...j[2]), l);
       }
     };
     build(place(p.x, p.y));
@@ -168,7 +168,7 @@ export class Rig {
       let q = B.f = mul(B.head, rotAt((this.fa+(this.fl-1)*62)*.45, [FX0, FY0]));
       for (let i = 0; i < NFLOW; i++) q = B['f'+i] = mul(q, rotAt((this.fa+(this.fl-1)*62)*.11+Math.sin(this.t*8.5-i*.95)*(1.2+i*1.15), [FX0-i*FSTEP*FIT[0], FY0+((i ? 150 : 0)+20*i)*FIT[1]]));
     }
-    if (vw) for (const [b, n] of [['va', 'arm_near'], ['vb', 'arm_far']]) { const [x, y, r0, sd] = VIEW[vw][n], s = ap(B.chest, x, y), m = mul([B.root[0], B.root[1], B.root[2], B.root[3], 0, 0], rotAt(-(sd*(146+5*Math.sin(this.t*9))-r0), [0, 0])); B[b] = [m[0], m[1], m[2], m[3], s[0]-m[0]*x-m[2]*y, s[1]-24-m[1]*x-m[3]*y]; }
+    if (vw) for (const [b, n] of [['va', 'arm_near'], ['vb', 'arm_far']]) { const [x, y, r0, sd] = VIEW[vw][n], s = ap(B.chest, x, y), m = mul([B.root[0], B.root[1], B.root[2], B.root[3], 0, 0], rotAt(-(sd*(p.va ?? 146)+sd*5*Math.sin(this.t*9)*(p.va ?? 146)/146-r0), [0, 0])); B[b] = [m[0], m[1], m[2], m[3], s[0]-m[0]*x-m[2]*y, s[1]-24-m[1]*x-m[3]*y]; }
     const headA = Math.atan2(B.head[1], B.head[0]*Math.sign(p.sx || 1))/D, wind = this.t;
     // 頭髮三條鏈：o＝外側（甩最大）、n＝內側（貼著背）、b＝底層（補在後面，永遠蓋住背與髮之間）
     for (const [id, gain, lim, px] of [['o', 1, 95, 0], ['n', .5, 46, 90], ['b', .16, 16, 60]]) {

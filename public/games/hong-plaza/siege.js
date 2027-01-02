@@ -1,13 +1,13 @@
-import { isTouch } from './device.js?v=85';
-import { createJolt } from './jolt.js?v=85';
-import { createFront, FX } from './front.js?v=85';
-import { shakeK, hurtK } from './system.js?v=85';
+import { isTouch } from './device.js?v=86';
+import { createJolt } from './jolt.js?v=86';
+import { createFront, FX } from './front.js?v=86';
+import { shakeK, hurtK } from './system.js?v=86';
 // 第五章　圍城之夜：站在高牆上往下守城。怪物從城門湧出 → 跑到牆腳 → 哥布林扛梯子來架 → 沿梯子爬上來；射斷梯子，上面的全部摔下去
 // 按住滑鼠＝起身拉弓、放開＝躲回城垛並裝填，R 裝填，空白鍵＝月光大招。擊倒怪物累積月光，月之弓分五型越來越強
-import { foeRig, drawBat } from './foes.js?v=85';
-import { koDraw, hasPose, poseOf } from './pose.js?v=85';
-import { KIND } from './beasts.js?v=85';
-import { equip, gearDown, armsOf } from './kin.js?v=85';
+import { foeRig, drawBat } from './foes.js?v=86';
+import { koDraw, hasPose, poseOf } from './pose.js?v=86';
+import { KIND } from './beasts.js?v=86';
+import { equip, gearDown, armsOf } from './kin.js?v=86';
 const WEAR = { mage: KIND.gmage };   // 圍城的法師和地面關卡同一套帽子、法杖、披風
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), rnd = (a, b) => a + Math.random() * (b - a), mix = (a, b, u) => a + (b - a) * u, TAU = Math.PI * 2;
 const ART = { werewolf: 208, skeleton: 190, troll: 356, goblin: 128 };
